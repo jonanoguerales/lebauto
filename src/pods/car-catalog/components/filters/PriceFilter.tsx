@@ -8,19 +8,27 @@ import {
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { DollarSign } from "lucide-react";
+import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";
+import { useResettableState } from "@/common/hooks/useResettableState";
+import { useFilterStore } from "../../car-catalog.store";
+import type { FilterResets } from "../../car-catalog.filters";
+import { getRangeFilters, rangeFilterHandlers } from "../carFilterRanges";
 
-interface PriceFilterProps {
-  config: {
-    minPrice: string;
-    setMinPrice: (value: string) => void;
-    maxPrice: string;
-    setMaxPrice: (value: string) => void;
-    debouncedValidateMinPrice: (value: string) => void;
-    debouncedValidateMaxPrice: (value: string) => void;
-  };
-}
-export function PriceFilter( { config }: PriceFilterProps) {
-  const { minPrice, setMinPrice, maxPrice, setMaxPrice, debouncedValidateMinPrice, debouncedValidateMaxPrice } = config;
+export function PriceFilter({ resets }: { resets: FilterResets }) {
+  const { filters, setFilter } = useFilterStore();
+  const [minPrice, setMinPrice] = useResettableState(filters.minPrice?.toString() || "0", "0", resets.price);
+  const [maxPrice, setMaxPrice] = useResettableState(
+    filters.maxPrice?.toString() || "100000",
+    "100000",
+    resets.price
+  );
+  const { validateMin: debouncedValidateMinPrice, validateMax: debouncedValidateMaxPrice } = useDebouncedRange({
+    min: minPrice,
+    max: maxPrice,
+    setMin: setMinPrice,
+    setMax: setMaxPrice,
+    ...rangeFilterHandlers(getRangeFilters(new Date().getFullYear()).price, setFilter),
+  });
   return (
     <AccordionItem value="precio">
       <AccordionTrigger className="py-3">

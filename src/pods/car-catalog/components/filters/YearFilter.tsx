@@ -8,27 +8,28 @@ import {
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Calendar1 } from "lucide-react";
-interface YearFilterProps {
-  config: {
-    minYear: string;
-    setMinYear: (value: string) => void;
-    maxYear: string;
-    setMaxYear: (value: string) => void;
-    debouncedValidateMinYear: (value: string) => void;
-    debouncedValidateMaxYear: (value: string) => void;
-    currentYear: number;
-  };
-}
-export function YearFilter({ config }: YearFilterProps) {
-  const {
-    minYear,
-    setMinYear,
-    maxYear,
-    setMaxYear,
-    debouncedValidateMinYear,
-    debouncedValidateMaxYear,
-    currentYear,
-  } = config;
+import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";
+import { useResettableState } from "@/common/hooks/useResettableState";
+import { useFilterStore } from "../../car-catalog.store";
+import type { FilterResets } from "../../car-catalog.filters";
+import { getRangeFilters, rangeFilterHandlers } from "../carFilterRanges";
+
+export function YearFilter({ resets }: { resets: FilterResets }) {
+  const { filters, setFilter } = useFilterStore();
+  const currentYear = new Date().getFullYear();
+  const [minYear, setMinYear] = useResettableState(filters.minYear?.toString() || "1990", "1990", resets.year);
+  const [maxYear, setMaxYear] = useResettableState(
+    filters.maxYear?.toString() || currentYear.toString(),
+    currentYear.toString(),
+    resets.year
+  );
+  const { validateMin: debouncedValidateMinYear, validateMax: debouncedValidateMaxYear } = useDebouncedRange({
+    min: minYear,
+    max: maxYear,
+    setMin: setMinYear,
+    setMax: setMaxYear,
+    ...rangeFilterHandlers(getRangeFilters(currentYear).year, setFilter),
+  });
   return (
     <AccordionItem value="año">
       <AccordionTrigger className="py-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useViewStore, useFilterStore } from "../car-catalog.store";
 import type { CarCatalogProps } from "../car-catalog.component";
 import { Button } from "@/common/components/ui/button";
@@ -18,26 +18,10 @@ import { Badge } from "@/common/components/ui/badge";
 import { useResponsiveView } from "../car-catalog.hooks";
 import { LoadingVehicles } from "./LoadingCars";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
+import { getInitialFilterEntries } from "../car-catalog.url";
+import { sortCars } from "../car-catalog.sort";
 
 export default function CatalogClient({ allCars, initialCars, filters }: CarCatalogProps) {
-  const {
-    brand,
-    model,
-    fuel,
-    color,
-    location,
-    maxKm,
-    minKm,
-    maxPrice,
-    minPrice,
-    maxYear,
-    minYear,
-    bodyType,
-    doorFrom,
-    doorTo,
-    seatFrom,
-    seatTo,
-  } = filters;
   const { view, setView } = useViewStore();
   const {
     filteredCars,
@@ -53,69 +37,7 @@ export default function CatalogClient({ allCars, initialCars, filters }: CarCata
 
   useEffect(() => {
     clearFilters();
-
-    const brandrc = brand?.toString() || "";
-    const modelrc = model?.toString() || "";
-    const brandArray = brandrc.split(",").filter(Boolean);
-    const modelArray = modelrc.split(",").filter(Boolean);
-    if (brand) {
-      brandArray.forEach((b) => setFilter("brand", b));
-    }
-    if (model) {
-      modelArray.forEach((m) => setFilter("model", m));
-    }
-    const fuelrc = fuel?.toString() || "";
-    const colorrc = color?.toString() || "";
-    const locationrc = location?.toString() || "";
-    const fuelArray = fuelrc.split(",").filter(Boolean);
-    const colorArray = colorrc.split(",").filter(Boolean);
-    const locationArray = locationrc.split(",").filter(Boolean);
-    if (fuel) {
-      fuelArray.forEach((f) => setFilter("fuel", f));
-    }
-    if (color) {
-      colorArray.forEach((c) => setFilter("color", c));
-    }
-    if (location) {
-      locationArray.forEach((l) => setFilter("location", l));
-    }
-    if (maxKm) {
-      setFilter("maxKm", maxKm);
-    }
-    if (minKm) {
-      setFilter("minKm", minKm);
-    }
-    if (maxPrice) {
-      setFilter("maxPrice", maxPrice);
-    }
-    if (minPrice) {
-      setFilter("minPrice", minPrice);
-    }
-    if (maxYear) {
-      setFilter("maxYear", maxYear);
-    }
-    if (minYear) {
-      setFilter("minYear", minYear);
-    }
-    const bodyTyperc = bodyType?.toString() || "";
-    const bodyArray = bodyTyperc.split(",").filter(Boolean);
-
-    if (bodyType) {
-      bodyArray.forEach((b) => setFilter("bodyType", b));
-    }
-    if (doorFrom) {
-      setFilter("doorFrom", doorFrom);
-    }
-    if (doorTo) {
-      setFilter("doorTo", doorTo);
-    }
-    if (seatFrom) {
-      setFilter("seatFrom", seatFrom);
-    }
-    if (seatTo) {
-      setFilter("seatTo", seatTo);
-    }
-
+    getInitialFilterEntries(filters).forEach(([key, value]) => setFilter(key, value));
     setAllCars(allCars);
     setFilteredCars(initialCars);
   }, []);
@@ -132,19 +54,7 @@ export default function CatalogClient({ allCars, initialCars, filters }: CarCata
 
   useResponsiveView();
 
-  const sortedCars = useMemo(() => {
-    const cars = [...filteredCars];
-    switch (sortOrder) {
-      case "price-asc":
-        return cars.sort((a, b) => a.price - b.price);
-      case "price-desc":
-        return cars.sort((a, b) => b.price - a.price);
-      case "km-asc":
-        return cars.sort((a, b) => a.mileage - b.mileage);
-      default:
-        return cars;
-    }
-  }, [filteredCars, sortOrder]);
+  const sortedCars = sortCars(filteredCars, sortOrder);
 
   const isMobile = useMediaQuery("(max-width: 767px)");
   // Estado derivado: la barra de orden se pega justo debajo de la navbar (50 px en móvil, 80 px en escritorio).

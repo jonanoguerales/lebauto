@@ -10,44 +10,59 @@ import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { CarIcon, ChevronDown, ChevronRight, ListTodo, Search, X } from "lucide-react";
-import type { FiltersData } from "../../car-catalog.vm";
+import { useState } from "react";
+import { useResettableState } from "@/common/hooks/useResettableState";
+import { useFilterStore } from "../../car-catalog.store";
+import {
+  filterBrandsBySearch,
+  getAllModelsState,
+  getBrandModels,
+  type FilterResets,
+} from "../../car-catalog.filters";
 
-interface BrandModelFilterProps {
-  config: {
-    filters: FiltersData;
-    searchTerm: string;
-    setSearchTerm: (value: string) => void;
-    displayedBrands: string[];
-    modelsByBrand: Record<string, string[]>;
-    expandedBrands: Record<string, boolean>;
-    handleBrandClick: (brand: string) => void;
-    lowerSearch: string;
-    selectAllModelsState: Record<string, boolean>;
-    handleSelectAllModels: (brand: string, checked: boolean) => void;
-    handleModelChange: (model: string, brand: string, checked: boolean) => void;
-    filteredBrands: string[];
-    showAllBrands: boolean;
-    setShowAllBrands: (value: boolean) => void;
+export function BrandModelFilter({ resets }: { resets: FilterResets }) {
+  const { filters, allCars, setFilter, removeFilter } = useFilterStore();
+  const [searchTerm, setSearchTerm] = useResettableState("", "", resets.brand);
+  const [expandedBrands, setExpandedBrands] = useResettableState<Record<string, boolean>>({}, {}, resets.brand);
+  const [showAllBrands, setShowAllBrands] = useState<boolean>(false);
+
+  const lowerSearch = searchTerm.toLowerCase();
+  const { brands, modelsByBrand } = getBrandModels(allCars);
+  const filteredBrands = filterBrandsBySearch(brands, modelsByBrand, searchTerm);
+  const displayedBrands = showAllBrands ? filteredBrands : filteredBrands.slice(0, 6);
+  const selectAllModelsState = getAllModelsState(filters, modelsByBrand);
+
+  const handleBrandClick = (brand: string) => {
+    setExpandedBrands((prev) => ({ ...prev, [brand]: !prev[brand] }));
   };
-}
 
-export function BrandModelFilter({ config }: BrandModelFilterProps) {
-  const {
-    filters,
-    searchTerm,
-    setSearchTerm,
-    displayedBrands,
-    modelsByBrand,
-    expandedBrands,
-    handleBrandClick,
-    lowerSearch,
-    selectAllModelsState,
-    handleSelectAllModels,
-    handleModelChange,
-    filteredBrands,
-    showAllBrands,
-    setShowAllBrands,
-  } = config;
+  const handleSelectAllModels = (brand: string, checked: boolean) => {
+    if (checked) {
+      modelsByBrand[brand].forEach((model) => {
+        if (filters.model?.includes(model)) removeFilter("model", model);
+      });
+      if (!filters.brand?.includes(brand)) {
+        setFilter("brand", brand);
+      }
+    } else {
+      removeFilter("brand", brand);
+      modelsByBrand[brand].forEach((model) => {
+        if (filters.model?.includes(model)) removeFilter("model", model);
+      });
+    }
+  };
+
+  const handleModelChange = (model: string, brand: string, checked: boolean) => {
+    if (checked) {
+      if (filters.brand?.includes(brand)) {
+        removeFilter("brand", brand);
+      }
+      setFilter("model", model);
+    } else {
+      removeFilter("model", model);
+    }
+  };
+
   return (
     <AccordionItem value="marca">
       <AccordionTrigger className="py-3">

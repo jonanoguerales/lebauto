@@ -7,8 +7,9 @@ import {
 } from "@/common/components/ui/accordion";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { Label } from "@/common/components/ui/label";
-import type { FiltersData } from "../../car-catalog.vm";
 import { Palette } from "lucide-react";
+import { useFilterStore } from "../../car-catalog.store";
+import { getUniqueColors } from "../../car-catalog.filters";
 
 const colorMap: Record<string, string> = {
   Amarillo: "#FFD700",
@@ -26,12 +27,14 @@ const colorMap: Record<string, string> = {
   "Violeta / Lila": "#8F00FF",
 };
 
-interface ColorFilterProps {
-    uniqueColors: string[];
-    filters: FiltersData;
-    handleColorChange: (color: string, checked: boolean) => void;
-}
-export function ColorFilter({ uniqueColors, filters, handleColorChange }: ColorFilterProps) {
+export function ColorFilter() {
+  const { filters, allCars, setFilter, removeFilter } = useFilterStore();
+  const uniqueColors = getUniqueColors(allCars);
+
+  const handleColorChange = (color: string, checked: boolean) => {
+    if (checked) setFilter("color", color);
+    else removeFilter("color", color);
+  };
 
   return (
     <AccordionItem value="color">

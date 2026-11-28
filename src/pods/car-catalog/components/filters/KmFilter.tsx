@@ -8,26 +8,23 @@ import {
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Gauge } from "lucide-react";
+import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";
+import { useResettableState } from "@/common/hooks/useResettableState";
+import { useFilterStore } from "../../car-catalog.store";
+import type { FilterResets } from "../../car-catalog.filters";
+import { getRangeFilters, rangeFilterHandlers } from "../carFilterRanges";
 
-interface KmFilterProps {
-  config: {
-    minKm: string;
-    setMinKm: (value: string) => void;
-    maxKm: string;
-    setMaxKm: (value: string) => void;
-    debouncedValidateMinKm: (value: string) => void;
-    debouncedValidateMaxKm: (value: string) => void;
-  };
-}
-export function KmFilter({ config }: KmFilterProps) {
-  const {
-    minKm,
-    setMinKm,
-    maxKm,
-    setMaxKm,
-    debouncedValidateMinKm,
-    debouncedValidateMaxKm,
-  } = config;
+export function KmFilter({ resets }: { resets: FilterResets }) {
+  const { filters, setFilter } = useFilterStore();
+  const [minKm, setMinKm] = useResettableState(filters.minKm?.toString() || "0", "0", resets.km);
+  const [maxKm, setMaxKm] = useResettableState(filters.maxKm?.toString() || "500000", "500000", resets.km);
+  const { validateMin: debouncedValidateMinKm, validateMax: debouncedValidateMaxKm } = useDebouncedRange({
+    min: minKm,
+    max: maxKm,
+    setMin: setMinKm,
+    setMax: setMaxKm,
+    ...rangeFilterHandlers(getRangeFilters(new Date().getFullYear()).km, setFilter),
+  });
   return (
     <AccordionItem value="km">
       <AccordionTrigger className="py-3">

@@ -15,42 +15,60 @@ import {
   SelectContent,
   SelectItem,
 } from "@/common/components/ui/select";
-import type { FiltersData } from "../../car-catalog.vm";
 import { CarFront } from "lucide-react";
+import { useResettableState } from "@/common/hooks/useResettableState";
+import { useFilterStore } from "../../car-catalog.store";
+import type { FilterResets } from "../../car-catalog.filters";
 
-export interface BodyTypeOption {
+interface BodyTypeOption {
   value: string;
   label: string;
   image: string;
 }
 
-export interface BodyTypeDoorsSeatsFilterProps {
-  filters: FiltersData;
-  uniqueBodyTypes: BodyTypeOption[];
-  doorFrom: number;
-  doorTo: number;
-  seatFrom: number;
-  seatTo: number;
-  setDoorFrom: (value: number) => void;
-  setDoorTo: (value: number) => void;
-  setSeatFrom: (value: number) => void;
-  setSeatTo: (value: number) => void;
-  handleBodyTypeChange: (bodyType: string, checked: boolean) => void;
-}
+const uniqueBodyTypes: BodyTypeOption[] = [
+  { value: "SUV", label: "SUV", image: "/tipo-carroceria/body-4x4-suv.png" },
+  { value: "Berlina", label: "Berlina", image: "/tipo-carroceria/body-berlina.png" },
+  { value: "Compacto", label: "Compacto", image: "/tipo-carroceria/body-compacto.png" },
+  { value: "Cabrio", label: "Cabrio", image: "/tipo-carroceria/body-cabrio.png" },
+  { value: "Coupe", label: "Coupe", image: "/tipo-carroceria/body-coupe.png" },
+  { value: "Familiar", label: "Familiar", image: "/tipo-carroceria/body-familiar.png" },
+  { value: "Monovolumen", label: "Monovolumen", image: "/tipo-carroceria/body-monovolumen.png" },
+  { value: "Pickup", label: "Pick-up", image: "/tipo-carroceria/body-pick-up.png" },
+];
 
-export function BodyFilter({
-  filters,
-  uniqueBodyTypes,
-  doorFrom,
-  doorTo,
-  seatFrom,
-  seatTo,
-  setDoorFrom,
-  setDoorTo,
-  setSeatFrom,
-  setSeatTo,
-  handleBodyTypeChange,
-}: BodyTypeDoorsSeatsFilterProps) {
+export function BodyFilter({ resets }: { resets: FilterResets }) {
+  const { filters, setFilter, removeFilter } = useFilterStore();
+  const [doorFrom, setDoorFromState] = useResettableState(filters.doorFrom || 2, 2, resets.doors);
+  const [doorTo, setDoorToState] = useResettableState(filters.doorTo || 5, 5, resets.doors);
+  const [seatFrom, setSeatFromState] = useResettableState(filters.seatFrom || 2, 2, resets.seats);
+  const [seatTo, setSeatToState] = useResettableState(filters.seatTo || 5, 5, resets.seats);
+
+  const setDoorFrom = (value: number) => {
+    setDoorFromState(value);
+    setFilter("doorFrom", value);
+  };
+  const setDoorTo = (value: number) => {
+    setDoorToState(value);
+    setFilter("doorTo", value);
+  };
+  const setSeatFrom = (value: number) => {
+    setSeatFromState(value);
+    setFilter("seatFrom", value);
+  };
+  const setSeatTo = (value: number) => {
+    setSeatToState(value);
+    setFilter("seatTo", value);
+  };
+
+  const handleBodyTypeChange = (bodyType: string, checked: boolean) => {
+    if (checked) {
+      setFilter("bodyType", bodyType);
+    } else {
+      removeFilter("bodyType", bodyType);
+    }
+  };
+
   const doorOptions = [2, 3, 4, 5];
   const seatOptions = [2, 3, 4, 5, 6, 7, 8, 9];
 

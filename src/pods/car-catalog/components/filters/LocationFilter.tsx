@@ -7,16 +7,18 @@ import {
 } from "@/common/components/ui/accordion";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { Label } from "@/common/components/ui/label";
-import type { FiltersData } from "../../car-catalog.vm";
-
 import { MapPin } from "lucide-react";
+import { useFilterStore } from "../../car-catalog.store";
+import { getUniqueLocations } from "../../car-catalog.filters";
 
-interface LocationFilterProps {
-    uniqueLocations: string[];
-    filters: FiltersData;
-    handleLocationChange: (location: string, checked: boolean) => void;
-}
-export function LocationFilter({ uniqueLocations, filters, handleLocationChange }: LocationFilterProps) {
+export function LocationFilter() {
+  const { filters, allCars, setFilter, removeFilter } = useFilterStore();
+  const uniqueLocations = getUniqueLocations(allCars);
+
+  const handleLocationChange = (location: string, checked: boolean) => {
+    if (checked) setFilter("location", location);
+    else removeFilter("location", location);
+  };
 
   return (
     <AccordionItem value="ubicacion" className="mb-4">

@@ -1,0 +1,152 @@
+import { describe, expect, it } from "vitest";
+import type { CatalogCar } from "./car-catalog.vm";
+import {
+  filterBrandsBySearch,
+  getActiveFilters,
+  getAllModelsState,
+  getBrandModels,
+  getFilterRemovals,
+  getUniqueColors,
+  getUniqueLocations,
+  isDraftFilter,
+} from "./car-catalog.filters";
+
+// T-07b · AC-4: opciones de los filtros, etiquetas de «Tu búsqueda» y qué se quita al eliminar una etiqueta.
+const car = (overrides: Partial<CatalogCar>): CatalogCar => ({
+  id: "x",
+  brand: "Tesla",
+  model: "Model 3",
+  condition: "Seminuevo",
+  price: 30000,
+  images: [],
+  year: 2022,
+  mileage: 10000,
+  fuel: "Eléctrico",
+  bodyType: "Berlina",
+  transmission: "Automático",
+  environmentalTag: "CERO",
+  color: "Blanco",
+  doors: 4,
+  seats: 5,
+  ...overrides,
+});
+
+const cars = [
+  car({ id: "1", brand: "Tesla", model: "Model 3", location: "Madrid" }),
+  car({ id: "2", brand: "BMW", model: "X1", color: "Negro" }),
+  car({ id: "3", brand: "Tesla", model: "Model Y", location: "Valencia" }),
+  car({ id: "4", brand: "BMW", model: "X1", location: "Madrid" }),
+];
+const { brands, modelsByBrand } = getBrandModels(cars);
+
+describe("opciones de los filtros", () => {
+  it("AC-4: marcas en orden de aparición y modelos de cada marca sin repetir", () => {
+    expect(brands).toEqual(["Tesla", "BMW"]);
+    expect(modelsByBrand).toEqual({ Tesla: ["Model 3", "Model Y"], BMW: ["X1"] });
+  });
+
+  it("AC-4: el buscador encuentra por marca o por modelo, sin distinguir mayúsculas", () => {
+    expect(filterBrandsBySearch(brands, modelsByBrand, "")).toEqual(["Tesla", "BMW"]);
+    expect(filterBrandsBySearch(brands, modelsByBrand, "bm")).toEqual(["BMW"]);
+    expect(filterBrandsBySearch(brands, modelsByBrand, "model y")).toEqual(["Tesla"]);
+    expect(filterBrandsBySearch(brands, modelsByBrand, "zzz")).toEqual([]);
+  });
+
+  it("AC-4: «Todos los modelos» solo en las marcas elegidas sin un modelo concreto", () => {
+    expect(getAllModelsState({ brand: ["Tesla", "BMW"], model: ["X1"] }, modelsByBrand)).toEqual({
+      Tesla: true,
+      BMW: false,
+    });
+  });
+
+  it("AC-4: colores y ubicaciones únicos (los coches sin ubicación no cuentan)", () => {
+    expect(getUniqueColors(cars)).toEqual(["Blanco", "Negro"]);
+    expect(getUniqueLocations(cars)).toEqual(["Madrid", "Valencia"]);
+  });
+});
+
+describe("getActiveFilters", () => {
+  it("AC-4: sin filtros no hay etiquetas", () => {
+    expect(getActiveFilters({}, modelsByBrand, 2026)).toEqual([]);
+  });
+
+  it("AC-4: una marca con modelo elegido solo muestra el modelo", () => {
+    expect(getActiveFilters({ brand: ["Tesla", "BMW"], model: ["X1"] }, modelsByBrand, 2026)).toEqual([
+      { type: "model", value: "X1" },
+      { type: "brand", value: "Tesla" },
+    ]);
+  });
+
+  it("AC-4: rangos con sus valores por defecto y textos", () => {
+    expect(
+      getActiveFilters(
+        { maxPrice: 20000, minYear: 2015, minKm: 1000, doorTo: 3, seatFrom: 4, maxPower: 200, minEngineDisplacement: 1600 },
+        modelsByBrand,
+        2026
+      ).map((f) => f.value)
+    ).toEqual([
+      "Precio: 0€ - 20000€",
+      "Año: 2015 - 2026",
+      "Km: 1000 - 500000",
+      "Puertas: 2 - 3",
+      "Plazas: 4 - 5",
+      "Potencia: 0 - 200",
+      "Capacidad: 1600 - 10000",
+    ]);
+  });
+
+  it("AC-4: listas en el orden de los filtros", () => {
+    expect(
+      getActiveFilters(
+        {
+          drivetrain: ["4x4"],
+          environmentalTag: ["ECO"],
+          transmission: ["Manual"],
+          bodyType: ["SUV"],
+          location: ["Madrid"],
+          fuel: ["Diésel"],
+          color: ["Rojo"],
+        },
+        modelsByBrand,
+        2026
+      ).map((f) => f.type)
+    ).toEqual(["color", "fuel", "location", "bodyType", "transmission", "environmentalTag", "drivetrain"]);
+  });
+});
+
+describe("getFilterRemovals", () => {
+  it("AC-4: quitar una marca quita también sus modelos elegidos", () => {
+    expect(
+      getFilterRemovals("brand", "Tesla", { brand: ["Tesla"], model: ["Model Y", "X1"] }, brands, modelsByBrand)
+    ).toEqual([
+      { key: "brand", value: "Tesla" },
+      { key: "model", value: "Model Y" },
+    ]);
+  });
+
+  it("AC-4: quitar un modelo calcula sobre los filtros de antes, así que no quita la marca", () => {
+    expect(
+      getFilterRemovals("model", "X1", { brand: ["BMW"], model: ["X1"] }, brands, modelsByBrand)
+    ).toEqual([{ key: "model", value: "X1" }]);
+  });
+
+  it("AC-4: listas quitan su valor y rangos sus dos extremos", () => {
+    expect(getFilterRemovals("environmentalTag", "ECO", {}, brands, modelsByBrand)).toEqual([
+      { key: "environmentalTag", value: "ECO" },
+    ]);
+    expect(getFilterRemovals("doors", "Puertas: 2 - 3", {}, brands, modelsByBrand)).toEqual([
+      { key: "doorFrom" },
+      { key: "doorTo" },
+    ]);
+    expect(getFilterRemovals("engineDisplacement", "x", {}, brands, modelsByBrand)).toEqual([
+      { key: "minEngineDisplacement" },
+      { key: "maxEngineDisplacement" },
+    ]);
+    expect(getFilterRemovals("unknown", "x", {}, brands, modelsByBrand)).toEqual([]);
+  });
+
+  it("AC-4: solo precio, año, km, puertas y plazas reinician su estado local", () => {
+    expect(["price", "year", "km", "doors", "seats"].every(isDraftFilter)).toBe(true);
+    expect(["brand", "power", "color"].some(isDraftFilter)).toBe(false);
+  });
+});
