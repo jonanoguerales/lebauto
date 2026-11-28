@@ -124,6 +124,7 @@ Siguiendo las skills `nextjs-rendering-strategy` y `next-cache-components-*`:
   **Pendiente de T-04b (D-26, `persistent-toast-notifications`):** el resultado de contacto y venta no puede vivir solo en el aviso de sonner, que se cierra solo; hay que mostrarlo también como mensaje en la página.
 - **Navegación:** `<ViewTransition>` de React en lugar de `next-view-transitions`. framer-motion → `motion` solo donde aporte (el menú curvo); el resto con CSS y `prefers-reduced-motion`.
 - **Modern Web Guidance:** `<dialog>`/popover nativos donde se pueda, `next/image` con `sizes` en todas las imágenes (quedan `<img>` sueltos en `HeroSection`, `TestimonialsSection` y `MotorFilter`), LCP del hero con `preload`, accesibilidad, 375 px y skeletons con la forma del contenido.
+  **Pendiente de T-08b (galería de la ficha):** Enter no abre el visor con el foco en la imagen principal; el foco no vuelve al invocador al cerrar; hay dos botones de cerrar; controles anidados en un `role="button"`; el botón de ampliar solo se ve con hover; flechas de 32 px; faltan `role="status"` y `aria-roledescription`; el slide sin reduced motion; Escape duplicado y bloqueo de scroll con `overflow` en `body`. Todo se resuelve al pasar a `<dialog>` nativo.
   **Pendiente de T-03/T-04b:** los avisos de sonner deben usar `popover="manual"` y no cerrarse solos los importantes (MANDATORY de `persistent-toast-notifications`), y la X del aviso debe medir 44 px. Hay que reactivar `animate-spin`/`animate-pulse` con `motion-safe`, poner las animaciones de tw-animate-css con `prefers-reduced-motion` y subir el contraste del scrollbar a 3:1.
 - **SEO:** JSON-LD real (hoy tiene teléfono y dirección falsos). Se crea `/cargadores/cargador-opengraph.png`, que no existe, o se genera con `opengraph-image.tsx`. `sitemap.ts` y `robots.ts`.
 
@@ -177,7 +178,7 @@ Al terminar cada fase:
 - [x] T-05 core/ (supabase, auth, mail, env) y common/ (helpers, hooks unificados)
 - [x] T-06 layouts/ (site, dashboard, auth)
 - [x] T-07 pod car-catalog (filtros por componente, estado en URL)
-- [ ] T-08 pod car-detail
+- [x] T-08 pod car-detail
 - [ ] T-09 pods charger-list y charger-detail
 - [ ] T-10 pods home, renting
 - [ ] T-11 pods sell-car, contact, chatbot, sign-in
