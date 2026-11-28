@@ -146,4 +146,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-9; sin cambio de comportamiento)
 - Vuelta 1 · Develop: `CarGallery` pasa de 342 a 36 líneas (isla) y compone `CarGalleryMain`, `CarGalleryThumbnails`, `CarGalleryLightbox` y `CarGallerySkeleton` (sin `'use client'`); el estado va en `useCarGallery` (`car-detail.hooks.ts`); la lógica pura en `car-detail.gallery.ts` (18 tests) · Testing: PASS (JSX, `next/image`, motion y efectos equivalentes línea a línea; navegador idéntico a HEAD en 37 pasos)
 - Observaciones: 11 problemas de accesibilidad heredados de la galería (Enter no abre el visor, foco al cerrar, doble cerrar, controles anidados, etc.) → anotados en la Fase 5 del plan; indentación irregular del JSX movido; `wrapIndex` sin protección para `total <= 0`.
-- Commit: (ver siguiente)
+- Commit: 3729a6e
