@@ -4,15 +4,13 @@ import { Badge } from '@/common/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import type { RentingOffer } from '../renting.vm';
 
-const mockOffers = [
-  { id: 1, brand: "Tesla", model: "Model 3", image: "/coches/tesla-model-3.jpg", fee: 450, term: 48, tag: "CERO" },
-  { id: 2, brand: "BMW", model: "i4", image: "/coches/bmw-i4.jpg", fee: 520, term: 48, tag: "CERO" },
-  { id: 3, brand: "Audi", model: "A4", image: "/coches/audi-a4.jpg", fee: 480, term: 36, tag: "ECO" },
-  { id: 4, brand: "Porsche", model: "Taycan", image: "/coches/porsche-taycan.jpg", fee: 1250, term: 48, tag: "CERO" },
-];
+interface FeaturedOffersProps {
+  offers: RentingOffer[];
+}
 
-export function FeaturedOffers() {
+export function FeaturedOffers({ offers }: FeaturedOffersProps) {
   return (
     <section id="ofertas-renting" className="py-20 bg-muted/30">
       <div className="container mx-auto">
@@ -29,10 +27,10 @@ export function FeaturedOffers() {
           </Button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {mockOffers.map((offer) => (
+          {offers.map((offer) => (
             <Card key={offer.id} className="overflow-hidden group">
               <div className="relative h-48">
-                <Image src={offer.image} alt={`${offer.brand} ${offer.model}`} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                <Image src={offer.image} alt={`${offer.brand} ${offer.model}`} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover group-hover:scale-105 transition-transform duration-300" />
                 <Badge className="absolute top-2 right-2">{offer.tag}</Badge>
               </div>
               <CardContent className="p-4">

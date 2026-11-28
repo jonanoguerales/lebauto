@@ -1,16 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/common/components/ui/card';
-import { ShieldCheck, Wrench, Landmark, LifeBuoy, Replace, FileText } from 'lucide-react';
+import type { RentingFeature } from '../renting.vm';
 
-const services = [
-  { icon: Wrench, title: "Mantenimiento y Averías", description: "Todas las revisiones, mantenimientos y reparaciones están cubiertas." },
-  { icon: ShieldCheck, title: "Seguro a Todo Riesgo", description: "Conduce con total tranquilidad con un seguro completo sin franquicia." },
-  { icon: Landmark, title: "Impuestos Incluidos", description: "Nos encargamos del pago de impuestos como el de circulación." },
-  { icon: LifeBuoy, title: "Asistencia en Carretera", description: "Servicio de asistencia 24/7, los 365 días del año, desde el km 0." },
-  { icon: Replace, title: "Cambio de Neumáticos", description: "Sustitución de neumáticos por desgaste según el kilometraje contratado." },
-  { icon: FileText, title: "Gestión de Multas", description: "Te ayudamos a gestionar cualquier multa de tráfico que puedas recibir." },
-];
+interface IncludedServicesProps {
+  services: RentingFeature[];
+}
 
-export function IncludedServices() {
+export function IncludedServices({ services }: IncludedServicesProps) {
   return (
     <section className="py-20">
       <div className="container mx-auto">

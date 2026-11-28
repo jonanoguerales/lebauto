@@ -153,3 +153,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `src/pods/charger-list` y `src/pods/charger-detail` con api (`"use cache"` + `cacheLife("minutes")`, `core/supabase/public`), api-model, vm, mappers (+test), `metadata.ts` puro (+test), containers, components y barrels; páginas finas; `ChargerCard` y `ChargerCardSkeleton` a `common/components`; la portada usa `mapChargerToCardData` (pasará al pod home en T-10); errata `ElectricShargersSection` → `ElectricChargersSection`; `'use client'` quitado de dos componentes sin interactividad; `fetchChargerDetailsBySlug` sale de `supabase.ts`; `<a>` interno → `<Link>`. El Orquestador acepta unas 320 líneas escritas a mano · Testing: PASS (mismas consultas, VM completos, tabla de rutas igual: `/cargadores` ○ 1m 1h, ficha ◐ 1d 1w; capturas idénticas a HEAD)
 - Observaciones: el slug inexistente responde 200 → Fase 4; kW sin formato español, `{x && …}` pintaría «0» y falta la OG del listado → Fase 5; `ChargerCategory` duplicado entre `common` y el pod (aceptable); los informes de Develop deben decir qué guías de Modern Web Guidance consultó.
 - Commit: ac7b124
+
+## T-10a · Pod renting
+- Spec: specs/001-lebauto.md (AC-13)
+- Vuelta 1 · Develop: `src/pods/renting/` con component (Server Component), vm, `renting.data.ts` (ofertas, servicios, pasos y FAQ tipados) con test de integridad, components y barrel; sin `api/` ni container porque no hay datos remotos; página fina; `'use client'` quitado de `RentingFaq` (la isla sigue siendo el Accordion de shadcn); `sizes` en las imágenes de las ofertas (D-29) · Testing: PASS (datos idénticos a HEAD, marcado igual salvo `sizes`, `/renting` ○ 1d 1w)
+- Observaciones: la FAQ con `<details>` nativos, jerarquía de encabezados del hero y `bg-grid-white/[0.05]` sin efecto → Fase 5; afinar `sizes` en pantallas anchas → Fase 4; el enlace `?tipo=renting` del catálogo no está soportado (de antes).
+- Commit: (ver siguiente)

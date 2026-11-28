@@ -1,24 +1,10 @@
-import { Car, FileText, CalendarDays } from 'lucide-react';
+import type { RentingFeature } from '../renting.vm';
 
-const processSteps = [
-  {
-    icon: Car,
-    title: "Elige tu Coche",
-    description: "Explora nuestro catálogo y elige el vehículo que mejor se adapta a ti, desde eléctricos hasta SUVs.",
-  },
-  {
-    icon: CalendarDays,
-    title: "Personaliza tu Plan",
-    description: "Selecciona el plazo de tu contrato (de 12 a 60 meses) y el kilometraje anual que necesitas.",
-  },
-  {
-    icon: FileText,
-    title: "Envía la Documentación",
-    description: "Completa un sencillo formulario online y adjunta la documentación necesaria para el estudio de viabilidad.",
-  },
-];
+interface RentingProcessProps {
+  steps: RentingFeature[];
+}
 
-export function RentingProcess() {
+export function RentingProcess({ steps }: RentingProcessProps) {
   return (
     <section className="py-20 bg-muted/30">
       <div className="container mx-auto">
@@ -29,7 +15,7 @@ export function RentingProcess() {
           </p>
         </div>
         <div className="grid md:grid-cols-3 gap-8 text-center">
-          {processSteps.map((step, index) => (
+          {steps.map((step, index) => (
             <div key={index} className="p-6">
               <div className="flex justify-center mb-6">
                 <div className="bg-primary/10 p-4 rounded-full">

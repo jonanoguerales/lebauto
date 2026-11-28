@@ -1,9 +1,4 @@
-import { FeaturedOffers } from '@/features/renting/components/FeaturedOffers';
-import { FinalCta } from '@/features/renting/components/FinalCta';
-import { IncludedServices } from '@/features/renting/components/IncludedServices';
-import { RentingFaq } from '@/features/renting/components/RentingFaq';
-import { RentingHero } from '@/features/renting/components/RentingHero';
-import { RentingProcess } from '@/features/renting/components/RentingProcess';
+import { Renting } from '@/pods/renting';
 import type { Metadata } from 'next';
 
 
@@ -14,14 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function RentingPage() {
-  return (
-    <div className="bg-background">
-      <RentingHero />
-      <RentingProcess />
-      <IncludedServices />
-      <FeaturedOffers />
-      <RentingFaq />
-      <FinalCta />
-    </div>
-  );
+  return <Renting />;
 }
