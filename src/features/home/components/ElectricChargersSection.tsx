@@ -14,16 +14,16 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/common/components/ui/carousel";
-import type { Charger } from "@/lib/definitions";
 import { fetchChargers } from "@/app/supabase/supabase";
-import ChargerCard from "@/features/chargers/components/ChargerCard";
-import { ChargerCardSkeleton } from "@/features/chargers/skeletons/ChargerSkeletons";
+import ChargerCard, { type ChargerCardData } from "@/common/components/ChargerCard";
+import { ChargerCardSkeleton } from "@/common/components/ChargerCardSkeleton";
+import { mapChargerToCardData } from "@/features/home/utils/mapChargerToCardData";
 import { useCarouselStore } from "@/lib/carouselStore";
 
 const CHARGERS_SECTION_CAROUSEL_ID = "homeChargersSectionCarousel";
 
 export default function ElectricChargersSection() {
-  const [chargers, setChargers] = useState<Charger[]>([]);
+  const [chargers, setChargers] = useState<ChargerCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
@@ -41,7 +41,7 @@ export default function ElectricChargersSection() {
     const loadChargers = async () => {
       try {
         const fetchedChargers = await fetchChargers();
-        const itemsToDisplay = fetchedChargers.slice(0, 8);
+        const itemsToDisplay = fetchedChargers.slice(0, 8).map(mapChargerToCardData);
         setChargers(itemsToDisplay);
 
         const numItems = itemsToDisplay.length;

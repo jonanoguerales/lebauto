@@ -689,23 +689,3 @@ export async function deleteCharger(id: string): Promise<boolean> {
     return false;
   }
 }
-
-// Función para obtener detalles de un cargador por su slug (para la página pública)
-export async function fetchChargerDetailsBySlug(slug: string): Promise<Charger | null> {
-  try {
-    const { data, error } = await supabaseClient
-      .from("chargers")
-      .select("*")
-      .eq("slug", slug)
-      .single();
-
-    if (error) {
-      console.error("Error fetching charger details by slug:", error);
-      return null;
-    }
-    return data;
-  } catch (error) {
-    console.error("Error in fetchChargerDetailsBySlug:", error);
-    return null;
-  }
-}

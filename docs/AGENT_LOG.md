@@ -147,3 +147,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `CarGallery` pasa de 342 a 36 líneas (isla) y compone `CarGalleryMain`, `CarGalleryThumbnails`, `CarGalleryLightbox` y `CarGallerySkeleton` (sin `'use client'`); el estado va en `useCarGallery` (`car-detail.hooks.ts`); la lógica pura en `car-detail.gallery.ts` (18 tests) · Testing: PASS (JSX, `next/image`, motion y efectos equivalentes línea a línea; navegador idéntico a HEAD en 37 pasos)
 - Observaciones: 11 problemas de accesibilidad heredados de la galería (Enter no abre el visor, foco al cerrar, doble cerrar, controles anidados, etc.) → anotados en la Fase 5 del plan; indentación irregular del JSX movido; `wrapIndex` sin protección para `total <= 0`.
 - Commit: 3729a6e
+
+## T-09 · Pods charger-list y charger-detail
+- Spec: specs/001-lebauto.md (AC-11, AC-12)
+- Vuelta 1 · Develop: `src/pods/charger-list` y `src/pods/charger-detail` con api (`"use cache"` + `cacheLife("minutes")`, `core/supabase/public`), api-model, vm, mappers (+test), `metadata.ts` puro (+test), containers, components y barrels; páginas finas; `ChargerCard` y `ChargerCardSkeleton` a `common/components`; la portada usa `mapChargerToCardData` (pasará al pod home en T-10); errata `ElectricShargersSection` → `ElectricChargersSection`; `'use client'` quitado de dos componentes sin interactividad; `fetchChargerDetailsBySlug` sale de `supabase.ts`; `<a>` interno → `<Link>`. El Orquestador acepta unas 320 líneas escritas a mano · Testing: PASS (mismas consultas, VM completos, tabla de rutas igual: `/cargadores` ○ 1m 1h, ficha ◐ 1d 1w; capturas idénticas a HEAD)
+- Observaciones: el slug inexistente responde 200 → Fase 4; kW sin formato español, `{x && …}` pintaría «0» y falta la OG del listado → Fase 5; `ChargerCategory` duplicado entre `common` y el pod (aceptable); los informes de Develop deben decir qué guías de Modern Web Guidance consultó.
+- Commit: (ver siguiente)

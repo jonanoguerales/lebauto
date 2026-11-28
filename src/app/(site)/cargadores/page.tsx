@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import ChargersListLoader from "./ChargersListLoader";
+import Link from "next/link";
+import { ChargerListContainer } from "@/pods/charger-list";
 
 export const metadata: Metadata = {
   title: "Cargadores para Vehículos Eléctricos - Lebauto",
@@ -34,7 +35,7 @@ export default async function ChargersCatalogPage() {
       </header>
 
       <div className="container mx-auto px-4 py-12">
-        <ChargersListLoader />
+        <ChargerListContainer />
       </div>
 
       <section className="py-16 bg-muted/30">
@@ -43,12 +44,12 @@ export default async function ChargersCatalogPage() {
           <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
             Nuestro equipo de expertos está listo para asesorarte y encontrar el cargador que mejor se adapte a tus necesidades y a tu vehículo.
           </p>
-          <a
+          <Link
             href="/contacto"
             className="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primary/90"
           >
             Contacta con nosotros
-          </a>
+          </Link>
         </div>
       </section>
     </div>

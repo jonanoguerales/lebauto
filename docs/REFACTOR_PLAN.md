@@ -179,7 +179,7 @@ Al terminar cada fase:
 - [x] T-06 layouts/ (site, dashboard, auth)
 - [x] T-07 pod car-catalog (filtros por componente, estado en URL)
 - [x] T-08 pod car-detail
-- [ ] T-09 pods charger-list y charger-detail
+- [x] T-09 pods charger-list y charger-detail
 - [ ] T-10 pods home, renting
 - [ ] T-11 pods sell-car, contact, chatbot, sign-in
 - [ ] T-12 pods del dashboard (vehicles, chargers, features, overview)

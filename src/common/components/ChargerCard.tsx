@@ -1,28 +1,47 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Charger } from "@/lib/definitions";
 import { Badge } from "@/common/components/ui/badge";
 import { Zap, Settings, Home, Building2 } from "lucide-react";
 import { formatPrice } from "@/common/helpers/format-price";
 
-interface ChargerCardProps {
-  charger: Charger;
+// Tarjeta de cargador: la usan el listado de /cargadores y la portada, así que vive en common con su propio
+// contrato de datos (cualquier VM con estos campos sirve), con el mismo criterio que CarCardGrid.
+export type ChargerCategory = "home" | "community" | "business";
+
+export interface ChargerCardData {
+  id: string;
+  slug?: string;
+  name: string;
+  brand?: string;
+  powerKw: number;
+  connectorType: string;
+  priceEur: number;
+  installationCostEur?: number;
+  features: string[];
+  description?: string;
+  imageUrl?: string;
+  category: ChargerCategory;
 }
 
-const categoryIcons = {
+interface ChargerCardProps {
+  charger: ChargerCardData;
+}
+
+const categoryIcons: Record<ChargerCategory, ReactNode> = {
   home: <Home className="h-4 w-4 mr-1.5" />,
   community: <Building2 className="h-4 w-4 mr-1.5" />,
   business: <Zap className="h-4 w-4 mr-1.5" />,
 };
 
-const categoryLabels = {
+const categoryLabels: Record<ChargerCategory, string> = {
   home: "Doméstico",
   community: "Comunitario",
   business: "Empresarial",
 };
 
 export default function ChargerCard({ charger }: ChargerCardProps) {
-  const imageUrl = charger.image_url || "/placeholder.svg";
+  const imageUrl = charger.imageUrl || "/placeholder.svg";
 
   return (
     <Link
@@ -55,17 +74,17 @@ export default function ChargerCard({ charger }: ChargerCardProps) {
         
         <div className="flex items-center text-sm text-muted-foreground mb-3">
           <Zap className="h-4 w-4 mr-1.5 text-primary" />
-          <span>{charger.power_kw} kW</span>
+          <span>{charger.powerKw} kW</span>
           <span className="mx-1.5">|</span>
           <Settings className="h-4 w-4 mr-1.5 text-primary" />
-          <span>{charger.connector_type}</span>
+          <span>{charger.connectorType}</span>
         </div>
 
         <p className="text-sm text-muted-foreground mb-4 line-clamp-3 grow">
           {charger.description || "Solución de carga eficiente y fiable para tu vehículo eléctrico."}
         </p>
 
-        {charger.features && charger.features.length > 0 && (
+        {charger.features.length > 0 && (
           <div className="mb-4">
             <p className="text-xs font-medium text-muted-foreground mb-1">Características destacadas:</p>
             <div className="flex flex-wrap gap-1.5">
@@ -81,12 +100,12 @@ export default function ChargerCard({ charger }: ChargerCardProps) {
           <div className="flex justify-between items-center">
             <span className="text-sm text-muted-foreground">Precio</span>
             <span className="text-xl font-bold text-primary">
-              {formatPrice(charger.price_eur)} €
+              {formatPrice(charger.priceEur)} €
             </span>
           </div>
-          {charger.installation_cost_eur !== undefined && charger.installation_cost_eur > 0 && (
+          {charger.installationCostEur !== undefined && charger.installationCostEur > 0 && (
              <p className="text-xs text-muted-foreground text-right mt-0.5">
-              Instalación desde {formatPrice(charger.installation_cost_eur)} €
+              Instalación desde {formatPrice(charger.installationCostEur)} €
             </p>
           )}
         </div>

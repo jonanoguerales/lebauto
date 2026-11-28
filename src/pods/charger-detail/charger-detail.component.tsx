@@ -1,31 +1,31 @@
-"use client";
-
+import type { ReactNode } from "react";
 import Image from "next/image";
-import type { Charger } from "@/lib/definitions";
+import type { ChargerDetail, ChargerDetailCategory } from "./charger-detail.vm";
 import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { Zap, Settings, ShieldCheck, Package, Home, Building2, Tag, CalendarDays, Palette } from "lucide-react";
 import { formatPrice } from "@/common/helpers/format-price";
 
-interface ChargerDetailDisplayProps {
-  charger: Charger;
+interface ChargerDetailViewProps {
+  charger: ChargerDetail;
 }
 
-const categoryIcons = {
+const categoryIcons: Record<ChargerDetailCategory, ReactNode> = {
   home: <Home className="h-5 w-5 mr-2" />,
   community: <Building2 className="h-5 w-5 mr-2" />,
   business: <Zap className="h-5 w-5 mr-2" />,
 };
 
-const categoryLabels = {
+const categoryLabels: Record<ChargerDetailCategory, string> = {
   home: "Uso Doméstico",
   community: "Comunidades y Parkings",
   business: "Empresas y Comercios",
 };
 
-export default function ChargerDetailDisplay({ charger }: ChargerDetailDisplayProps) {
-  const imageUrl = charger.image_url || "/placeholder.svg";
+// Sin estado ni efectos: Server Component (el antiguo ChargerDetailDisplay llevaba 'use client' sin necesitarlo).
+export function ChargerDetailView({ charger }: ChargerDetailViewProps) {
+  const imageUrl = charger.imageUrl || "/placeholder.svg";
 
   return (
     <section className="animate-fadeInAfterLoad">
@@ -58,12 +58,12 @@ export default function ChargerDetailDisplay({ charger }: ChargerDetailDisplayPr
               <div className="flex flex-col sm:flex-row justify-between items-baseline mb-2">
                 <div>
                   <p className="text-sm text-muted-foreground">Precio del equipo</p>
-                  <p className="text-4xl font-bold text-primary">{formatPrice(charger.price_eur)} €</p>
+                  <p className="text-4xl font-bold text-primary">{formatPrice(charger.priceEur)} €</p>
                 </div>
-                {charger.installation_cost_eur !== undefined && charger.installation_cost_eur > 0 && (
+                {charger.installationCostEur !== undefined && charger.installationCostEur > 0 && (
                   <div className="text-right mt-2 sm:mt-0">
                     <p className="text-sm text-muted-foreground">Instalación desde</p>
-                    <p className="text-xl font-semibold">{formatPrice(charger.installation_cost_eur)} €</p>
+                    <p className="text-xl font-semibold">{formatPrice(charger.installationCostEur)} €</p>
                   </div>
                 )}
               </div>
@@ -80,12 +80,12 @@ export default function ChargerDetailDisplay({ charger }: ChargerDetailDisplayPr
             <div>
               <h2 className="text-xl font-semibold mb-3 border-b pb-2">Especificaciones Técnicas</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
-                <SpecItem icon={<Zap className="text-primary"/>} label="Potencia" value={`${charger.power_kw} kW`} />
-                <SpecItem icon={<Settings className="text-primary"/>} label="Tipo de Conector" value={charger.connector_type} />
+                <SpecItem icon={<Zap className="text-primary"/>} label="Potencia" value={`${charger.powerKw} kW`} />
+                <SpecItem icon={<Settings className="text-primary"/>} label="Tipo de Conector" value={charger.connectorType} />
                 {charger.efficiency && <SpecItem icon={<ShieldCheck className="text-primary"/>} label="Eficiencia" value={`${charger.efficiency}%`} />}
                 {charger.dimensions && <SpecItem icon={<Package className="text-primary"/>} label="Dimensiones" value={charger.dimensions} />}
-                {charger.weight_kg && <SpecItem icon={<Palette className="text-primary"/>} label="Peso" value={`${charger.weight_kg} kg`} />}
-                {charger.warranty_years && <SpecItem icon={<CalendarDays className="text-primary"/>} label="Garantía" value={`${charger.warranty_years} años`} />}
+                {charger.weightKg && <SpecItem icon={<Palette className="text-primary"/>} label="Peso" value={`${charger.weightKg} kg`} />}
+                {charger.warrantyYears && <SpecItem icon={<CalendarDays className="text-primary"/>} label="Garantía" value={`${charger.warrantyYears} años`} />}
               </div>
             </div>
 
@@ -96,7 +96,7 @@ export default function ChargerDetailDisplay({ charger }: ChargerDetailDisplayPr
               </div>
             )}
 
-            {charger.features && charger.features.length > 0 && (
+            {charger.features.length > 0 && (
               <div>
                 <h2 className="text-xl font-semibold mb-3 border-b pb-2">Características Destacadas</h2>
                 <ul className="space-y-2">
@@ -110,10 +110,10 @@ export default function ChargerDetailDisplay({ charger }: ChargerDetailDisplayPr
               </div>
             )}
             
-            {charger.compatibility_notes && (
+            {charger.compatibilityNotes && (
                <div>
                 <h2 className="text-xl font-semibold mb-3 border-b pb-2">Notas de Compatibilidad</h2>
-                <p className="text-muted-foreground whitespace-pre-line leading-relaxed">{charger.compatibility_notes}</p>
+                <p className="text-muted-foreground whitespace-pre-line leading-relaxed">{charger.compatibilityNotes}</p>
               </div>
             )}
           </div>
@@ -124,7 +124,7 @@ export default function ChargerDetailDisplay({ charger }: ChargerDetailDisplayPr
 }
 
 interface SpecItemProps {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: string | number;
 }
