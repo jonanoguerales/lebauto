@@ -165,4 +165,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `src/pods/home/` con component (orden, comentarios y JSON-LD con el escape de `<` de la guía de Next), `home.data.ts` + `home.vm.ts` (hero, marcas, testimonios, ubicaciones, vender y JSON-LD), `home.savings.ts` y `home.mappers.ts` (con tests), 17 componentes y barrel; página fina; sin container hasta T-10c; inventario de secciones frente a AC-1 · Testing: PASS (datos y marcado idénticos a HEAD, props serializables hacia las islas, capturas con 0 píxeles distintos)
 - Decisiones del humano (tras el inventario): añadir a la portada `CategoriesSection` y `SubsidiesSection` (AC-1 pide «categorías» y «ayudas»); borrar `WhyElectricSection`, `RentingInfoSection` y `SearchSection` → T-10d.
 - Observaciones: el comentario de `scripts/seed/catalog-values.ts:8` apunta a rutas que ya no existen; quitar los `'use client'` que sobran (SellYourCar, RentingBanner y los dos AdvisorBanner) → T-20; accesibilidad de los carruseles y pausa de los testimonios → T-22.
-- Commit: (ver siguiente)
+- Commit: 1ae98b8
