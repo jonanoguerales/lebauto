@@ -16,9 +16,7 @@ import {
   SelectItem,
 } from "@/common/components/ui/select";
 import { CarFront } from "lucide-react";
-import { useResettableState } from "@/common/hooks/useResettableState";
-import { useFilterStore } from "../../car-catalog.store";
-import type { FilterResets } from "../../car-catalog.filters";
+import { useCatalogFilters } from "../../car-catalog.hooks";
 
 interface BodyTypeOption {
   value: string;
@@ -37,29 +35,17 @@ const uniqueBodyTypes: BodyTypeOption[] = [
   { value: "Pickup", label: "Pick-up", image: "/tipo-carroceria/body-pick-up.png" },
 ];
 
-export function BodyFilter({ resets }: { resets: FilterResets }) {
-  const { filters, setFilter, removeFilter } = useFilterStore();
-  const [doorFrom, setDoorFromState] = useResettableState(filters.doorFrom || 2, 2, resets.doors);
-  const [doorTo, setDoorToState] = useResettableState(filters.doorTo || 5, 5, resets.doors);
-  const [seatFrom, setSeatFromState] = useResettableState(filters.seatFrom || 2, 2, resets.seats);
-  const [seatTo, setSeatToState] = useResettableState(filters.seatTo || 5, 5, resets.seats);
-
-  const setDoorFrom = (value: number) => {
-    setDoorFromState(value);
-    setFilter("doorFrom", value);
-  };
-  const setDoorTo = (value: number) => {
-    setDoorToState(value);
-    setFilter("doorTo", value);
-  };
-  const setSeatFrom = (value: number) => {
-    setSeatFromState(value);
-    setFilter("seatFrom", value);
-  };
-  const setSeatTo = (value: number) => {
-    setSeatToState(value);
-    setFilter("seatTo", value);
-  };
+export function BodyFilter() {
+  const { filters, setFilter, removeFilter } = useCatalogFilters();
+  // Puertas y plazas se leen directamente de la URL (los selects aplican al elegir, sin borrador).
+  const doorFrom = filters.doorFrom || 2;
+  const doorTo = filters.doorTo || 5;
+  const seatFrom = filters.seatFrom || 2;
+  const seatTo = filters.seatTo || 5;
+  const setDoorFrom = (value: number) => setFilter("doorFrom", value);
+  const setDoorTo = (value: number) => setFilter("doorTo", value);
+  const setSeatFrom = (value: number) => setFilter("seatFrom", value);
+  const setSeatTo = (value: number) => setFilter("seatTo", value);
 
   const handleBodyTypeChange = (bodyType: string, checked: boolean) => {
     if (checked) {

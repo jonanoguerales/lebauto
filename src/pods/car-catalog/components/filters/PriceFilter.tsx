@@ -9,19 +9,15 @@ import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { DollarSign } from "lucide-react";
 import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";
-import { useResettableState } from "@/common/hooks/useResettableState";
-import { useFilterStore } from "../../car-catalog.store";
-import type { FilterResets } from "../../car-catalog.filters";
+import { useDraftState } from "@/common/hooks/useDraftState";
+import { useCatalogFilters } from "../../car-catalog.hooks";
 import { getRangeFilters, rangeFilterHandlers } from "../carFilterRanges";
 
-export function PriceFilter({ resets }: { resets: FilterResets }) {
-  const { filters, setFilter } = useFilterStore();
-  const [minPrice, setMinPrice] = useResettableState(filters.minPrice?.toString() || "0", "0", resets.price);
-  const [maxPrice, setMaxPrice] = useResettableState(
-    filters.maxPrice?.toString() || "100000",
-    "100000",
-    resets.price
-  );
+// Los campos son un borrador de la URL: arrancan con su valor y vuelven a él cuando cambia (quitar o limpiar).
+export function PriceFilter() {
+  const { filters, setFilter } = useCatalogFilters();
+  const [minPrice, setMinPrice] = useDraftState(filters.minPrice?.toString() || "0");
+  const [maxPrice, setMaxPrice] = useDraftState(filters.maxPrice?.toString() || "100000");
   const { validateMin: debouncedValidateMinPrice, validateMax: debouncedValidateMaxPrice } = useDebouncedRange({
     min: minPrice,
     max: maxPrice,

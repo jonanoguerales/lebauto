@@ -8,7 +8,9 @@ import {
   getFilterRemovals,
   getUniqueColors,
   getUniqueLocations,
-  isDraftFilter,
+  countActiveFilters,
+  withFilter,
+  withoutFilter,
 } from "./car-catalog.filters";
 
 // T-07b · AC-4: opciones de los filtros, etiquetas de «Tu búsqueda» y qué se quita al eliminar una etiqueta.
@@ -144,9 +146,34 @@ describe("getFilterRemovals", () => {
     ]);
     expect(getFilterRemovals("unknown", "x", {}, brands, modelsByBrand)).toEqual([]);
   });
+});
 
-  it("AC-4: solo precio, año, km, puertas y plazas reinician su estado local", () => {
-    expect(["price", "year", "km", "doors", "seats"].every(isDraftFilter)).toBe(true);
-    expect(["brand", "power", "color"].some(isDraftFilter)).toBe(false);
+// T-07c · AC-4: cómo cambian los filtros de la URL al poner o quitar uno (antes, setFilter/removeFilter del store).
+describe("withFilter / withoutFilter", () => {
+  it("AC-4: añade valores a una lista sin repetirlos ni mutar el original", () => {
+    const base = { color: ["Blanco"] };
+    expect(withFilter(base, "color", "Negro")).toEqual({ color: ["Blanco", "Negro"] });
+    expect(withFilter(base, "color", "Blanco")).toBe(base);
+    expect(withFilter({}, "brand", "Tesla")).toEqual({ brand: ["Tesla"] });
+    expect(base).toEqual({ color: ["Blanco"] });
+  });
+
+  it("AC-4: los números se fijan (también 0) y sustituyen al anterior", () => {
+    expect(withFilter({ minPrice: 1000 }, "minPrice", 5000)).toEqual({ minPrice: 5000 });
+    expect(withFilter({}, "minPrice", 0)).toEqual({ minPrice: 0 });
+  });
+
+  it("AC-4: quita un valor, la clave si la lista queda vacía o la clave entera sin valor", () => {
+    expect(withoutFilter({ color: ["Blanco", "Negro"] }, "color", "Blanco")).toEqual({ color: ["Negro"] });
+    expect(withoutFilter({ color: ["Blanco"], fuel: ["Diésel"] }, "color", "Blanco")).toEqual({ fuel: ["Diésel"] });
+    expect(withoutFilter({ color: ["Blanco"] }, "color")).toEqual({});
+    expect(withoutFilter({ minPower: 100, maxPower: 300 }, "minPower", "x")).toEqual({ maxPower: 300 });
+  });
+});
+
+describe("countActiveFilters", () => {
+  it("AC-4: cuenta cada valor de lista y cada número (insignia del botón de filtros)", () => {
+    expect(countActiveFilters({})).toBe(0);
+    expect(countActiveFilters({ brand: ["Tesla", "BMW"], minPrice: 0, doorTo: 4 })).toBe(4);
   });
 });

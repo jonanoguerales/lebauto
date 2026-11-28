@@ -11,19 +11,15 @@ import { Label } from "@/common/components/ui/label";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { CarIcon, ChevronDown, ChevronRight, ListTodo, Search, X } from "lucide-react";
 import { useState } from "react";
-import { useResettableState } from "@/common/hooks/useResettableState";
-import { useFilterStore } from "../../car-catalog.store";
-import {
-  filterBrandsBySearch,
-  getAllModelsState,
-  getBrandModels,
-  type FilterResets,
-} from "../../car-catalog.filters";
+import { useCatalogFilters } from "../../car-catalog.hooks";
+import { filterBrandsBySearch, getAllModelsState, getBrandModels } from "../../car-catalog.filters";
+import type { CatalogCar } from "../../car-catalog.vm";
 
-export function BrandModelFilter({ resets }: { resets: FilterResets }) {
-  const { filters, allCars, setFilter, removeFilter } = useFilterStore();
-  const [searchTerm, setSearchTerm] = useResettableState("", "", resets.brand);
-  const [expandedBrands, setExpandedBrands] = useResettableState<Record<string, boolean>>({}, {}, resets.brand);
+// El buscador y las marcas desplegadas son estado local; «Eliminar filtros» los reinicia remontando (`key`).
+export function BrandModelFilter({ allCars }: { allCars: CatalogCar[] }) {
+  const { filters, setFilter, removeFilter } = useCatalogFilters();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [expandedBrands, setExpandedBrands] = useState<Record<string, boolean>>({});
   const [showAllBrands, setShowAllBrands] = useState<boolean>(false);
 
   const lowerSearch = searchTerm.toLowerCase();

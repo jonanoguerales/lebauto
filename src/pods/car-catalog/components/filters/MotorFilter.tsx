@@ -14,7 +14,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/common/components/ui/select";
-import { useFilterStore } from "../../car-catalog.store";
+import { useCatalogFilters } from "../../car-catalog.hooks";
 import { Wrench } from "lucide-react";
 import {
   displacementOptions,
@@ -28,7 +28,7 @@ import {
 } from "./motor-filter.options";
 
 export function MotorFilter() {
-  const { filters, setFilter, removeFilter, applyFilters } = useFilterStore();
+  const { filters, setFilter, removeFilter } = useCatalogFilters();
 
   const handleCheckboxChange = (
     key: "transmission" | "fuel" | "environmentalTag" | "drivetrain",
@@ -40,7 +40,6 @@ export function MotorFilter() {
     } else {
       removeFilter(key, value);
     }
-    applyFilters();
   };
 
   const isChecked = (
@@ -63,7 +62,6 @@ export function MotorFilter() {
     } else {
       setFilter(key, Number(value));
     }
-    applyFilters();
   };
 
   return (

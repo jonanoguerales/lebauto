@@ -8,11 +8,12 @@ import {
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { Label } from "@/common/components/ui/label";
 import { MapPin } from "lucide-react";
-import { useFilterStore } from "../../car-catalog.store";
+import { useCatalogFilters } from "../../car-catalog.hooks";
+import type { CatalogCar } from "../../car-catalog.vm";
 import { getUniqueLocations } from "../../car-catalog.filters";
 
-export function LocationFilter() {
-  const { filters, allCars, setFilter, removeFilter } = useFilterStore();
+export function LocationFilter({ allCars }: { allCars: CatalogCar[] }) {
+  const { filters, setFilter, removeFilter } = useCatalogFilters();
   const uniqueLocations = getUniqueLocations(allCars);
 
   const handleLocationChange = (location: string, checked: boolean) => {

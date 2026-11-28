@@ -1,7 +1,7 @@
-import type { CatalogCar, FilterKey, FiltersData } from "./car-catalog.vm";
+import type { ArrayFilterKey, CatalogCar, FilterKey, FiltersData } from "./car-catalog.vm";
 
-// Lógica pura de los filtros del catálogo: opciones disponibles, etiquetas de «Tu búsqueda» y qué quitar del
-// store al eliminar una etiqueta. Sacada tal cual de CarFilters (T-07b); el comportamiento no cambia.
+// Lógica pura de los filtros del catálogo: opciones disponibles, etiquetas de «Tu búsqueda», qué quitar al
+// eliminar una etiqueta y cómo cambia `FiltersData` al poner o quitar un filtro (antes, el store).
 
 export interface ActiveFilter {
   type: string;
@@ -11,19 +11,6 @@ export interface ActiveFilter {
 export interface FilterRemoval {
   key: FilterKey;
   value?: string;
-}
-
-/** Filtros con estado local en su componente (campos de texto o selects) que hay que reiniciar a mano. */
-export const DRAFT_FILTERS = ["price", "year", "km", "doors", "seats"] as const;
-export type DraftFilterName = (typeof DRAFT_FILTERS)[number];
-
-/** Contadores de reinicio del estado local de cada filtro (`brand` = buscador y marcas desplegadas). */
-export type FilterResets = Record<DraftFilterName | "brand", number>;
-
-export const INITIAL_FILTER_RESETS: FilterResets = { brand: 0, price: 0, year: 0, km: 0, doors: 0, seats: 0 };
-
-export function isDraftFilter(type: string): type is DraftFilterName {
-  return (DRAFT_FILTERS as readonly string[]).includes(type);
 }
 
 /** Marcas (en orden de aparición) y modelos de cada marca, sin repetir. */
@@ -160,4 +147,39 @@ export function getFilterRemovals(
   if (LIST_TYPES.has(type)) return [{ key: type as FilterKey, value }];
   const range = RANGE_KEYS[type];
   return range ? range.map((key) => ({ key })) : [];
+}
+
+const ARRAY_KEYS = new Set<FilterKey>([
+  "brand",
+  "model",
+  "fuel",
+  "location",
+  "color",
+  "bodyType",
+  "transmission",
+  "environmentalTag",
+  "drivetrain",
+] satisfies ArrayFilterKey[]);
+
+/** Añade un valor a una lista (sin repetir) o fija un número, sin mutar `filters`. */
+export function withFilter(filters: FiltersData, key: FilterKey, value: string | number): FiltersData {
+  if (!ARRAY_KEYS.has(key)) return { ...filters, [key]: Number(value) };
+  const list = (filters[key] as string[] | undefined) ?? [];
+  return list.includes(String(value)) ? filters : { ...filters, [key]: [...list, String(value)] };
+}
+
+/** Quita un valor de una lista (y la clave si queda vacía) o la clave entera si no se indica valor. */
+export function withoutFilter(filters: FiltersData, key: FilterKey, value?: string): FiltersData {
+  const { [key]: current, ...rest } = filters;
+  if (!ARRAY_KEYS.has(key) || value === undefined) return rest;
+  const list = (current as string[] | undefined)?.filter((v) => v !== value) ?? [];
+  return list.length > 0 ? { ...rest, [key]: list } : rest;
+}
+
+/** Número de la insignia del botón de filtros: cada valor de una lista cuenta uno, y cada número también. */
+export function countActiveFilters(filters: FiltersData): number {
+  return Object.values(filters).reduce<number>(
+    (count, value) => count + (Array.isArray(value) ? value.length : value !== undefined ? 1 : 0),
+    0,
+  );
 }

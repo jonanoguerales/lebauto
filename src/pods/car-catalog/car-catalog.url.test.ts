@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalogHref, getInitialFilterEntries } from "./car-catalog.url";
+import { buildCatalogHref, parseCatalogUrl } from "./car-catalog.url";
+import type { FiltersData } from "./car-catalog.vm";
 
-// T-07b · AC-4: los filtros viven en la URL (enlace compartible) y se cargan desde ella.
+// T-07b/T-07c · AC-4 y AC-5: los filtros y el orden viven en la URL (enlace compartible) y se leen de ella.
 describe("buildCatalogHref", () => {
   it("AC-4: sin filtros, la URL del catálogo sin parámetros", () => {
     expect(buildCatalogHref({})).toBe("/coches-segunda-mano");
@@ -21,36 +22,83 @@ describe("buildCatalogHref", () => {
   });
 });
 
-describe("getInitialFilterEntries", () => {
-  it("AC-4: sin filtros en la URL no se carga nada", () => {
-    expect(getInitialFilterEntries({})).toEqual([]);
+describe("buildCatalogHref con orden", () => {
+  it("AC-5: el orden va al final como ?sort= y «más recientes» no aparece", () => {
+    expect(buildCatalogHref({}, "recent")).toBe("/coches-segunda-mano");
+    expect(buildCatalogHref({}, "km-asc")).toBe("/coches-segunda-mano?sort=km-asc");
+    expect(buildCatalogHref({ color: ["Blanco"] }, "price-desc")).toBe(
+      "/coches-segunda-mano?color=Blanco&sort=price-desc"
+    );
+  });
+});
+
+const parse = (query: string) => parseCatalogUrl(new URLSearchParams(query));
+
+describe("parseCatalogUrl", () => {
+  it("AC-4/AC-5: sin parámetros no hay filtros y el orden es «más recientes»", () => {
+    expect(parse("")).toEqual({ filters: {}, sort: "recent" });
   });
 
-  it("AC-4: reparte las listas, pasa los rangos tal cual y respeta el orden de carga", () => {
+  it("AC-4: lee todas las claves de siempre (también environmental_tag, motor y tracción)", () => {
     expect(
-      getInitialFilterEntries({
-        seatTo: 7,
-        bodyType: "SUV,,Berlina",
-        minPrice: "5000",
-        maxKm: "80000",
-        location: "Madrid",
-        model: "X1",
-        brand: "Tesla,BMW",
-      })
-    ).toEqual([
-      ["brand", "Tesla"],
-      ["brand", "BMW"],
-      ["model", "X1"],
-      ["location", "Madrid"],
-      ["maxKm", "80000"],
-      ["minPrice", "5000"],
-      ["bodyType", "SUV"],
-      ["bodyType", "Berlina"],
-      ["seatTo", 7],
-    ]);
+      parse(
+        "brand=Tesla,BMW&model=X1&bodyType=SUV&minPrice=0&maxPrice=30000&minYear=2018&maxYear=2024&minKm=10&maxKm=80000" +
+          "&doorFrom=3&doorTo=5&seatFrom=2&seatTo=7&fuel=Di%C3%A9sel&location=Madrid&color=Gris+%2F+Plata" +
+          "&minPower=100&maxPower=300&minEngineDisplacement=1000&maxEngineDisplacement=2000" +
+          "&transmission=Manual&environmental_tag=ECO,C&drivetrain=4x4"
+      ).filters
+    ).toEqual({
+      brand: ["Tesla", "BMW"],
+      model: ["X1"],
+      bodyType: ["SUV"],
+      minPrice: 0,
+      maxPrice: 30000,
+      minYear: 2018,
+      maxYear: 2024,
+      minKm: 10,
+      maxKm: 80000,
+      doorFrom: 3,
+      doorTo: 5,
+      seatFrom: 2,
+      seatTo: 7,
+      fuel: ["Diésel"],
+      location: ["Madrid"],
+      color: ["Gris / Plata"],
+      minPower: 100,
+      maxPower: 300,
+      minEngineDisplacement: 1000,
+      maxEngineDisplacement: 2000,
+      transmission: ["Manual"],
+      environmentalTag: ["ECO", "C"],
+      drivetrain: ["4x4"],
+    });
   });
 
-  it("AC-4: ignora valores vacíos, 0 o que no son número", () => {
-    expect(getInitialFilterEntries({ brand: "", minKm: "", doorFrom: 0, doorTo: Number.NaN })).toEqual([]);
+  it("AC-4: ignora vacíos, repetidos dentro de la lista, números inválidos y claves desconocidas", () => {
+    expect(parse("brand=&bodyType=SUV,,SUV,Berlina&minKm=abc&doorTo=&foo=bar").filters).toEqual({
+      bodyType: ["SUV", "Berlina"],
+    });
+  });
+
+  it("AC-5: solo acepta los órdenes que existen", () => {
+    expect(parse("sort=price-asc").sort).toBe("price-asc");
+    expect(parse("sort=price-desc").sort).toBe("price-desc");
+    expect(parse("sort=km-asc").sort).toBe("km-asc");
+    expect(parse("sort=otro").sort).toBe("recent");
+  });
+
+  it("AC-4/AC-5: ida y vuelta URL → filtros → URL sin perder nada", () => {
+    const filters: FiltersData = {
+      brand: ["Audi", "Tesla"],
+      maxPrice: 60000,
+      seatFrom: 5,
+      color: ["Gris / Plata", "Negro"],
+      minPower: 300,
+      environmentalTag: ["CERO"],
+    };
+    const href = buildCatalogHref(filters, "price-desc");
+    const back = parseCatalogUrl(new URL(href, "https://lebauto.test").searchParams);
+    expect(back).toEqual({ filters, sort: "price-desc" });
+    expect(buildCatalogHref(back.filters, back.sort)).toBe(href);
   });
 });

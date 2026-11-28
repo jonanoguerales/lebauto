@@ -1,18 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Accordion } from "@/common/components/ui/accordion";
-import { useFilterStore } from "../car-catalog.store";
-import {
-  getActiveFilters,
-  getBrandModels,
-  getFilterRemovals,
-  INITIAL_FILTER_RESETS,
-  isDraftFilter,
-  type FilterResets,
-} from "../car-catalog.filters";
-import { buildCatalogHref } from "../car-catalog.url";
+import { useCatalogFilters } from "../car-catalog.hooks";
+import { getActiveFilters, getBrandModels, getFilterRemovals } from "../car-catalog.filters";
+import type { CatalogCar } from "../car-catalog.vm";
 import { ActiveFilters } from "./filters/ActiveFilters";
 import { BrandModelFilter } from "./filters/BrandModelFilter";
 import { PriceFilter } from "./filters/PriceFilter";
@@ -23,58 +15,42 @@ import { KmFilter } from "./filters/KmFilter";
 import { ColorFilter } from "./filters/ColorFilter";
 import { LocationFilter } from "./filters/LocationFilter";
 
-// Compone el panel de filtros. Cada filtro lee y escribe el store por su cuenta; aquí solo quedan «Tu búsqueda»,
-// la sincronización con la URL y los contadores que reinician el estado local de los filtros que lo tienen.
-export default function CarFilters() {
-  const router = useRouter();
-  const { filters, removeFilter, clearFilters, allCars } = useFilterStore();
-  const [resets, setResets] = useState<FilterResets>(INITIAL_FILTER_RESETS);
+// Compone el panel de filtros. Cada filtro lee y escribe la URL por su cuenta (useCatalogFilters); aquí quedan
+// «Tu búsqueda» y el reinicio del buscador de marcas al limpiar. Los rangos vuelven solos al valor de la URL.
+export default function CarFilters({ allCars }: { allCars: CatalogCar[] }) {
+  const { filters, removeFilters, clearFilters } = useCatalogFilters();
+  const [brandSearchKey, setBrandSearchKey] = useState(0);
 
   const { brands, modelsByBrand } = getBrandModels(allCars);
   const activeFilters = getActiveFilters(filters, modelsByBrand, new Date().getFullYear());
 
-  useEffect(() => {
-    router.replace(buildCatalogHref(filters), { scroll: false });
-  }, [filters]);
-
   const handleClearFilters = () => {
     clearFilters();
-    setResets((prev) => ({
-      brand: prev.brand + 1,
-      price: prev.price + 1,
-      year: prev.year + 1,
-      km: prev.km + 1,
-      doors: prev.doors + 1,
-      seats: prev.seats + 1,
-    }));
-    router.push("/coches-segunda-mano");
+    setBrandSearchKey((key) => key + 1);
   };
 
   const handleRemoveFilter = (type: string, value: string) => {
-    getFilterRemovals(type, value, filters, brands, modelsByBrand).forEach((removal) =>
-      removeFilter(removal.key, removal.value)
-    );
-    if (isDraftFilter(type)) setResets((prev) => ({ ...prev, [type]: prev[type] + 1 }));
+    removeFilters(getFilterRemovals(type, value, filters, brands, modelsByBrand));
   };
 
   return (
     <div className="space-y-6 pl-4 pr-[1.8rem] py-2">
       <ActiveFilters activeFilters={activeFilters} onRemove={handleRemoveFilter} onClear={handleClearFilters} />
       <Accordion type="multiple" defaultValue={["marca"]}>
-        <BrandModelFilter resets={resets} />
+        <BrandModelFilter key={brandSearchKey} allCars={allCars} />
 
-        <PriceFilter resets={resets} />
+        <PriceFilter />
 
-        <YearFilter resets={resets} />
+        <YearFilter />
 
-        <BodyFilter resets={resets} />
+        <BodyFilter />
         <MotorFilter />
 
-        <KmFilter resets={resets} />
+        <KmFilter />
 
-        <ColorFilter />
+        <ColorFilter allCars={allCars} />
 
-        <LocationFilter />
+        <LocationFilter allCars={allCars} />
       </Accordion>
     </div>
   );

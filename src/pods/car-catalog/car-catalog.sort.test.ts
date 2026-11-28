@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogCar } from "./car-catalog.vm";
-import { sortCars } from "./car-catalog.sort";
+import { parseSort, sortCars } from "./car-catalog.sort";
 
 // T-07b · AC-5: orden del listado del catálogo.
 const car = (id: string, price: number, mileage: number) => ({ id, price, mileage }) as CatalogCar;
@@ -18,5 +18,13 @@ describe("sortCars", () => {
     expect(ids(sortCars(cars, "price-desc"))).toEqual(["c", "a", "b"]);
     expect(ids(sortCars(cars, "km-asc"))).toEqual(["c", "a", "b"]);
     expect(ids(cars)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("parseSort", () => {
+  it("AC-5: un valor desconocido o ausente es «más recientes»", () => {
+    expect(parseSort("km-asc")).toBe("km-asc");
+    expect(parseSort(null)).toBe("recent");
+    expect(parseSort("precio")).toBe("recent");
   });
 });

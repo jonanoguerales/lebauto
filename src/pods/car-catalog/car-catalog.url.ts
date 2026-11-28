@@ -1,8 +1,9 @@
 import type { Route } from "next";
-import type { CatalogUrlFilters, FilterKey, FiltersData } from "./car-catalog.vm";
+import type { ArrayFilterKey, FiltersData } from "./car-catalog.vm";
+import { DEFAULT_SORT, parseSort, type CatalogSort } from "./car-catalog.sort";
 
-// Paso entre los filtros del store y la URL del catálogo (ida y vuelta). Sacado de CarFilters y CatalogClient
-// en T-07b sin cambiar el comportamiento; T-07c hará de la URL la única fuente de verdad.
+// La URL es la única fuente de verdad de los filtros y del orden del catálogo (AC-4, AC-5): aquí se pasa de la
+// URL a `FiltersData` y vuelta, con las mismas claves, el mismo orden y comas para varios valores.
 
 const CATALOG_PATH = "/coches-segunda-mano";
 
@@ -33,8 +34,20 @@ const URL_PARAMS: [keyof FiltersData, string][] = [
   ["drivetrain", "drivetrain"],
 ];
 
-/** URL del catálogo con los filtros activos: listas separadas por comas y números como texto. */
-export function buildCatalogHref(filters: FiltersData): Route {
+const LIST_KEYS = new Set<keyof FiltersData>([
+  "brand",
+  "model",
+  "bodyType",
+  "fuel",
+  "location",
+  "color",
+  "transmission",
+  "environmentalTag",
+  "drivetrain",
+] satisfies ArrayFilterKey[]);
+
+/** URL del catálogo con los filtros activos (listas separadas por comas) y el orden si no es el de por defecto. */
+export function buildCatalogHref(filters: FiltersData, sort: CatalogSort = DEFAULT_SORT): Route {
   const params = new URLSearchParams();
   for (const [key, param] of URL_PARAMS) {
     const value = filters[key];
@@ -44,34 +57,30 @@ export function buildCatalogHref(filters: FiltersData): Route {
       params.set(param, value.toString());
     }
   }
+  if (sort !== DEFAULT_SORT) params.set("sort", sort);
   return params.toString() ? `${CATALOG_PATH}?${params.toString()}` : CATALOG_PATH;
 }
 
-const LIST_KEYS = ["brand", "model", "fuel", "color", "location"] as const;
-const RANGE_KEYS = ["maxKm", "minKm", "maxPrice", "minPrice", "maxYear", "minYear"] as const;
-const COUNT_KEYS = ["doorFrom", "doorTo", "seatFrom", "seatTo"] as const;
-
-function splitList(value: string | undefined) {
-  return (value?.toString() || "").split(",").filter(Boolean);
+export interface CatalogUrlState {
+  filters: FiltersData;
+  sort: CatalogSort;
 }
 
 /**
- * Llamadas a `setFilter`, en orden, para cargar en el store los filtros que llegan en la URL. Los rangos se
- * pasan tal cual llegan (texto) y solo se aplica lo que no está vacío ni es 0, como hasta ahora.
+ * Filtros y orden a partir de la query de la URL. Las listas se separan por comas (sin vacíos ni repetidos) y
+ * los números que no lo son se ignoran; si un parámetro se repite, cuenta el primero.
  */
-export function getInitialFilterEntries(urlFilters: CatalogUrlFilters): [FilterKey, string | number][] {
-  const entries: [FilterKey, string | number][] = [];
-  for (const key of LIST_KEYS) {
-    if (urlFilters[key]) splitList(urlFilters[key]).forEach((value) => entries.push([key, value]));
+export function parseCatalogUrl(params: Pick<URLSearchParams, "get">): CatalogUrlState {
+  const filters: FiltersData = {};
+  for (const [key, param] of URL_PARAMS) {
+    const raw = params.get(param);
+    if (!raw) continue;
+    if (LIST_KEYS.has(key)) {
+      const values = [...new Set(raw.split(",").filter(Boolean))];
+      if (values.length > 0) Object.assign(filters, { [key]: values });
+    } else if (Number.isFinite(Number(raw))) {
+      Object.assign(filters, { [key]: Number(raw) });
+    }
   }
-  for (const key of RANGE_KEYS) {
-    const value = urlFilters[key];
-    if (value) entries.push([key, value]);
-  }
-  if (urlFilters.bodyType) splitList(urlFilters.bodyType).forEach((value) => entries.push(["bodyType", value]));
-  for (const key of COUNT_KEYS) {
-    const value = urlFilters[key];
-    if (value) entries.push([key, value]);
-  }
-  return entries;
+  return { filters, sort: parseSort(params.get("sort")) };
 }

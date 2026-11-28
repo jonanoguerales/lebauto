@@ -27,30 +27,7 @@ export interface CatalogCar {
   seats: number;
 }
 
-/**
- * Filtros tal y como llegan en la URL del catálogo: texto separado por comas (marcas, modelos…) o
- * números aún sin convertir (precio, año, km); puertas y plazas ya convertidos a número.
- */
-export interface CatalogUrlFilters {
-  brand?: string;
-  model?: string;
-  fuel?: string;
-  color?: string;
-  location?: string;
-  bodyType?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  minYear?: string;
-  maxYear?: string;
-  minKm?: string;
-  maxKm?: string;
-  doorFrom?: number;
-  doorTo?: number;
-  seatFrom?: number;
-  seatTo?: number;
-}
-
-/** Filtros activos en el cliente (store del catálogo). */
+/** Filtros activos del catálogo, leídos de la URL (`parseCatalogUrl`). */
 export interface FiltersData {
   brand?: string[];
   model?: string[];
@@ -107,20 +84,3 @@ export type NumberFilterKey =
   | "maxEngineDisplacement";
 
 export type FilterKey = ArrayFilterKey | NumberFilterKey;
-
-export interface FilterStateStore {
-  filters: FiltersData;
-  filteredCars: CatalogCar[];
-  allCars: CatalogCar[];
-  isLoading: boolean;
-  getActiveFiltersCount: () => number;
-  // setFilter recibe la clave y el valor (string o number)
-  setFilter: (key: FilterKey, value: string | number) => void;
-  // removeFilter: clave y valor string (en caso de arrays). Si es numérico, se ignora el value.
-  removeFilter: (key: FilterKey, value?: string) => void;
-  clearFilters: () => void;
-  setFilteredCars: (cars: CatalogCar[]) => void;
-  setAllCars: (cars: CatalogCar[]) => void;
-  setIsLoading: (isLoading: boolean) => void;
-  applyFilters: () => void;
-}

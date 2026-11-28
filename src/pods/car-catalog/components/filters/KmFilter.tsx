@@ -9,15 +9,15 @@ import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Gauge } from "lucide-react";
 import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";
-import { useResettableState } from "@/common/hooks/useResettableState";
-import { useFilterStore } from "../../car-catalog.store";
-import type { FilterResets } from "../../car-catalog.filters";
+import { useDraftState } from "@/common/hooks/useDraftState";
+import { useCatalogFilters } from "../../car-catalog.hooks";
 import { getRangeFilters, rangeFilterHandlers } from "../carFilterRanges";
 
-export function KmFilter({ resets }: { resets: FilterResets }) {
-  const { filters, setFilter } = useFilterStore();
-  const [minKm, setMinKm] = useResettableState(filters.minKm?.toString() || "0", "0", resets.km);
-  const [maxKm, setMaxKm] = useResettableState(filters.maxKm?.toString() || "500000", "500000", resets.km);
+// Los campos son un borrador de la URL: arrancan con su valor y vuelven a él cuando cambia (quitar o limpiar).
+export function KmFilter() {
+  const { filters, setFilter } = useCatalogFilters();
+  const [minKm, setMinKm] = useDraftState(filters.minKm?.toString() || "0");
+  const [maxKm, setMaxKm] = useDraftState(filters.maxKm?.toString() || "500000");
   const { validateMin: debouncedValidateMinKm, validateMax: debouncedValidateMaxKm } = useDebouncedRange({
     min: minKm,
     max: maxKm,

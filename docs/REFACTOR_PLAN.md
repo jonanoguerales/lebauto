@@ -95,6 +95,7 @@ Orden: un pod por tarea, empezando por `car-catalog` y `car-detail`, que son el 
   - En el servidor, siempre el cliente de `core/supabase/server.ts`.
   - Quitar el N+1 con un select con joins: `cars(*, car_images(*), car_features(features(*)))`.
   - Fusionar `fetchCarById` con `fetchCarDetailsBySlug`.
+  - **Pendiente de T-07c:** el estado vacío del catálogo no ofrece «limpiar filtros» (AC-7, ya fallaba antes); al pasar el filtrado al servidor hay que cambiar `history.replaceState` por `router.replace` dentro de `startTransition`, recuperar el skeleton de recarga (AC-8) y quitar `filterCars` del cliente; unificar el valor por defecto de precio máximo (el campo muestra 100000 pero se aplica 1000000).
   - Filtrar **solo en el servidor** desde `searchParams`, con paginación por `range()`. Se eliminan `useFilterStore.applyFilters` y la segunda llamada a `fetchCars()` de `LoadingContent.tsx`.
 - **T-15 Mutaciones del dashboard:**
   - Server Actions con Zod, autorización del admin en el servidor (`core/auth`) y `updateTag()`/`revalidateTag()` del catálogo o del coche afectado.
@@ -175,7 +176,7 @@ Al terminar cada fase:
 - [x] T-04 shadcn para React 19 + nuevos alias
 - [x] T-05 core/ (supabase, auth, mail, env) y common/ (helpers, hooks unificados)
 - [x] T-06 layouts/ (site, dashboard, auth)
-- [ ] T-07 pod car-catalog (filtros por componente, estado en URL)
+- [x] T-07 pod car-catalog (filtros por componente, estado en URL)
 - [ ] T-08 pod car-detail
 - [ ] T-09 pods charger-list y charger-detail
 - [ ] T-10 pods home, renting

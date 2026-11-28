@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useViewStore, useFilterStore } from "../car-catalog.store";
+import { useEffect, useState } from "react";
+import { useViewStore } from "../car-catalog.store";
 import type { CarCatalogProps } from "../car-catalog.component";
 import { Button } from "@/common/components/ui/button";
 import { Filter, Grid, List, X } from "lucide-react";
@@ -15,52 +15,29 @@ import {
   SelectItem,
 } from "@/common/components/ui/select";
 import { Badge } from "@/common/components/ui/badge";
-import { useResponsiveView } from "../car-catalog.hooks";
-import { LoadingVehicles } from "./LoadingCars";
+import { useCatalogFilters, useResponsiveView } from "../car-catalog.hooks";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
-import { getInitialFilterEntries } from "../car-catalog.url";
-import { sortCars } from "../car-catalog.sort";
+import { parseSort, sortCars } from "../car-catalog.sort";
+import { filterCars } from "../car-catalog.filter-cars";
+import { countActiveFilters } from "../car-catalog.filters";
 
-export default function CatalogClient({ allCars, initialCars, filters }: CarCatalogProps) {
+// Filtros y orden salen de la URL (única fuente de verdad); hasta T-14 se filtra aquí, sobre `allCars`.
+export default function CatalogClient({ allCars }: CarCatalogProps) {
   const { view, setView } = useViewStore();
-  const {
-    filteredCars,
-    setFilteredCars,
-    setFilter,
-    setAllCars,
-    clearFilters,
-    isLoading,
-  } = useFilterStore();
+  const { filters, sort, setSort } = useCatalogFilters();
   const [isOpen, setIsOpen] = useState(false);
-  const [sortOrder, setSortOrder] = useState("recent");
-  const [showLoader, setShowLoader] = useState(false);
-
-  useEffect(() => {
-    clearFilters();
-    getInitialFilterEntries(filters).forEach(([key, value]) => setFilter(key, value));
-    setAllCars(allCars);
-    setFilteredCars(initialCars);
-  }, []);
-
-  // El loader aparece si la carga dura más de 300 ms; al terminar se oculta ajustando el estado en render.
-  useEffect(() => {
-    if (!isLoading) return;
-    const timeout = setTimeout(() => setShowLoader(true), 300);
-    return () => clearTimeout(timeout);
-  }, [isLoading]);
-  if (!isLoading && showLoader) {
-    setShowLoader(false);
-  }
 
   useResponsiveView();
 
-  const sortedCars = sortCars(filteredCars, sortOrder);
+  // Calculado en cada render a partir de la URL: sin copia en un store ni efectos de sincronización.
+  const sortedCars = sortCars(filterCars(allCars, filters), sort);
+  const activeFiltersCount = countActiveFilters(filters);
 
   const isMobile = useMediaQuery("(max-width: 767px)");
   // Estado derivado: la barra de orden se pega justo debajo de la navbar (50 px en móvil, 80 px en escritorio).
   const stickyHeaderTop = isMobile ? 50 : 80;
 
-  const toggleMenu = useCallback(() => {
+  const toggleMenu = () => {
     setIsOpen((prev) => {
       const newIsOpen = !prev;
       if (newIsOpen && isMobile) {
@@ -68,12 +45,7 @@ export default function CatalogClient({ allCars, initialCars, filters }: CarCata
       }
       return newIsOpen;
     });
-  }, [isMobile]);
-
-  const activeFiltersCount = useFilterStore((state) =>
-    state.getActiveFiltersCount()
-  );
-
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -97,7 +69,7 @@ export default function CatalogClient({ allCars, initialCars, filters }: CarCata
     >
       <aside className="hidden lg:block lg:w-80 lg:min-w-80">
         <div className="sticky top-24 bg-white rounded-lg border shadow-md max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
-          <CarFilters />
+          <CarFilters allCars={allCars} />
         </div>
       </aside>
 
@@ -110,14 +82,14 @@ export default function CatalogClient({ allCars, initialCars, filters }: CarCata
             </Button>
           </div>
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <CarFilters />
+            <CarFilters allCars={allCars} />
           </div>
           <div className="p-4 border-t bg-white">
             <Button
               onClick={toggleMenu}
               className="w-full bg-gray-900 text-white h-10"
             >
-              Ver resultados ({filteredCars.length})
+              Ver resultados ({sortedCars.length})
             </Button>
           </div>
         </div>
@@ -179,7 +151,7 @@ export default function CatalogClient({ allCars, initialCars, filters }: CarCata
                   </Badge>
                 )}
               </Button>
-              <Select value={sortOrder} onValueChange={setSortOrder}>
+              <Select value={sort} onValueChange={(value) => setSort(parseSort(value))}>
                 <SelectTrigger aria-label="Ordenar vehículos por">
                   <SelectValue placeholder="Ordenar resultados" />
                 </SelectTrigger>
@@ -201,13 +173,7 @@ export default function CatalogClient({ allCars, initialCars, filters }: CarCata
         </div>
 
         <div>
-          {isLoading && showLoader ? (
-            <LoadingVehicles />
-          ) : (
-            <div className="transition-opacity duration-300 ease-in-out opacity-100">
-              <CarList cars={sortedCars} />
-            </div>
-          )}
+          <CarList cars={sortedCars} />
         </div>
       </section>
     </div>

@@ -9,20 +9,16 @@ import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Calendar1 } from "lucide-react";
 import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";
-import { useResettableState } from "@/common/hooks/useResettableState";
-import { useFilterStore } from "../../car-catalog.store";
-import type { FilterResets } from "../../car-catalog.filters";
+import { useDraftState } from "@/common/hooks/useDraftState";
+import { useCatalogFilters } from "../../car-catalog.hooks";
 import { getRangeFilters, rangeFilterHandlers } from "../carFilterRanges";
 
-export function YearFilter({ resets }: { resets: FilterResets }) {
-  const { filters, setFilter } = useFilterStore();
+// Los campos son un borrador de la URL: arrancan con su valor y vuelven a él cuando cambia (quitar o limpiar).
+export function YearFilter() {
+  const { filters, setFilter } = useCatalogFilters();
   const currentYear = new Date().getFullYear();
-  const [minYear, setMinYear] = useResettableState(filters.minYear?.toString() || "1990", "1990", resets.year);
-  const [maxYear, setMaxYear] = useResettableState(
-    filters.maxYear?.toString() || currentYear.toString(),
-    currentYear.toString(),
-    resets.year
-  );
+  const [minYear, setMinYear] = useDraftState(filters.minYear?.toString() || "1990");
+  const [maxYear, setMaxYear] = useDraftState(filters.maxYear?.toString() || currentYear.toString());
   const { validateMin: debouncedValidateMinYear, validateMax: debouncedValidateMaxYear } = useDebouncedRange({
     min: minYear,
     max: maxYear,
