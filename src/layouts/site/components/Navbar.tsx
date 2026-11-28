@@ -6,7 +6,7 @@ import { Menu, MessageSquare, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
-import CurvedNavPanel from "../curved-mobile-menu/components/CurvedNavPanel";
+import CurvedNavPanel from "./curved-mobile-menu/components/CurvedNavPanel";
 import { Button } from "@/common/components/ui/button";
 import {
   Tooltip,
@@ -65,7 +65,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav id="main-navbar" className={navbarClasses}>
+      <nav id="main-navbar" aria-label="Principal" className={navbarClasses}>
         <div
           className={`container mx-auto flex items-center h-[50px] md:h-20 ${
             menuOpen

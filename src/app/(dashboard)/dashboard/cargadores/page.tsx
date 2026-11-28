@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { DashboardHeader } from "@/features/dashboard/DashboardHeader";
+import { DashboardHeader } from "@/layouts/dashboard";
 import { Button } from "@/common/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import {

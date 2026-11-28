@@ -174,7 +174,7 @@ Al terminar cada fase:
 - [x] T-03 Tailwind 4
 - [x] T-04 shadcn para React 19 + nuevos alias
 - [x] T-05 core/ (supabase, auth, mail, env) y common/ (helpers, hooks unificados)
-- [ ] T-06 layouts/ (site, dashboard, auth)
+- [x] T-06 layouts/ (site, dashboard, auth)
 - [ ] T-07 pod car-catalog (filtros por componente, estado en URL)
 - [ ] T-08 pod car-detail
 - [ ] T-09 pods charger-list y charger-detail

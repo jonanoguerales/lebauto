@@ -85,7 +85,7 @@ export default function SellCarPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-background scroll-smooth">
+    <div className="min-h-screen bg-background scroll-smooth">
       <section className="relative mt-[50px] md:mt-20 py-24 bg-linear-to-br from-primary via-primary/90 to-primary/70 text-white overflow-hidden">
         <div className="absolute inset-0 bg-grid-white/[0.05] bg-size-[20px_20px]"></div>
         <div className="container mx-auto relative z-10">
@@ -303,7 +303,7 @@ export default function SellCarPage() {
           }),
         }}
       />
-    </main>
+    </div>
   )
 }
 

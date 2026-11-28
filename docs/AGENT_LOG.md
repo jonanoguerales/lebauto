@@ -110,3 +110,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `useMediaQuery` a `common/hooks` (sin `"use client"`, igual que `use-mobile`); los 3 hooks de debounce pasan a `useDebouncedRange` (genérico, con la lógica pura separada y 500 ms), y lo de dominio va a `carFilterRanges.ts` junto a `CarFilters`; `useResponsiveView` se apoya en `useMediaQuery` y se queda en `src/hooks/` (depende de `useViewStore`) · Testing: PASS (los 6 casos de rango idénticos en texto, corrección, URL y orden; sin salto en escritorio)
 - Observaciones: el retardo del hook sin test con timers (falta jsdom/`@testing-library/react`) → con los e2e del catálogo; salto de lista a cuadrícula al hidratar en móvil (de antes) y `CarFilters` de 634 líneas → T-07.
 - Commit: 36e5b49
+
+## T-06 · layouts/ (site, dashboard, auth)
+- Spec: specs/001-lebauto.md (AC-29, AC-30, AC-31)
+- Vuelta 1 · Develop: `layouts/site` (Navbar con la errata `Nvbar` corregida, menú curvo, Footer, SocialIcons), `layouts/dashboard` (Sidebar, DashboardHeader, AuthButton) y `layouts/auth`, cada uno con su barrel; los `layout.tsx` de grupo quedan finos; un solo `<main>` por ruta (se quita el del layout raíz; 5 páginas y `not-found` con un cambio de etiqueta); `<header>` y `aria-label` en los dos `nav`; `global.css` solo en el raíz; `GlobalChatButton` se queda en `src/components` hasta T-11 · Testing: PASS (8 capturas idénticas píxel a píxel, CSS igual, tabla de rutas igual)
+- Observaciones: skip link → Fase 5; el menú curvo (framer-motion) sin reduced motion → Fase 5; `/sign-in` sin navbar ni footer, con la altura calculada para el footer y el título en inglés («Sign in», D-25) → T-17/Fase 5; `GlobalChatButton` al barrel de `pods/chatbot` → T-11.
+- Commit: (ver siguiente)

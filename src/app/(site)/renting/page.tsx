@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 
 export default function RentingPage() {
   return (
-    <main className="bg-background">
+    <div className="bg-background">
       <RentingHero />
       <RentingProcess />
       <IncludedServices />
       <FeaturedOffers />
       <RentingFaq />
       <FinalCta />
-    </main>
+    </div>
   );
 }

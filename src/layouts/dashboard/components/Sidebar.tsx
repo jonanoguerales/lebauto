@@ -56,7 +56,7 @@ export function Sidebar() {
             <h2 className="font-bold text-2xl">Lebauto</h2>
           </div>
 
-          <div className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
+          <nav aria-label="Panel de administración" className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -71,7 +71,7 @@ export function Sidebar() {
                 {item.title}
               </Link>
             ))}
-          </div>
+          </nav>
             <AuthButton />
         </div>
       </div>

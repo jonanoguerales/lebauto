@@ -1,4 +1,4 @@
-import { DashboardHeader } from "@/features/dashboard/DashboardHeader";
+import { DashboardHeader } from "@/layouts/dashboard";
 import { StatsCards } from "@/features/dashboard/home/StatsCards";
 import { SalesChart } from "@/features/dashboard/home/SalesChart";
 import { VehicleDistributionChart } from "@/features/dashboard/home/VehicleDistributionChart";

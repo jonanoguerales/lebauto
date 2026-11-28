@@ -44,9 +44,8 @@ export default function RootLayout({
       <body
         className={`${inter.className} antialiased flex flex-col min-h-screen overflow-x-hidden bg-background text-foreground`}
       >
-        <main className="flex-1" role="main">
-          <ViewTransition>{children}</ViewTransition>
-        </main>
+        {/* Cada layout de grupo (site, dashboard, auth) pone el único `<main>` de la página. */}
+        <ViewTransition>{children}</ViewTransition>
         <Toaster />
       </body>
     </html>
