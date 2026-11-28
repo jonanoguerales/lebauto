@@ -115,4 +115,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-29, AC-30, AC-31)
 - Vuelta 1 · Develop: `layouts/site` (Navbar con la errata `Nvbar` corregida, menú curvo, Footer, SocialIcons), `layouts/dashboard` (Sidebar, DashboardHeader, AuthButton) y `layouts/auth`, cada uno con su barrel; los `layout.tsx` de grupo quedan finos; un solo `<main>` por ruta (se quita el del layout raíz; 5 páginas y `not-found` con un cambio de etiqueta); `<header>` y `aria-label` en los dos `nav`; `global.css` solo en el raíz; `GlobalChatButton` se queda en `src/components` hasta T-11 · Testing: PASS (8 capturas idénticas píxel a píxel, CSS igual, tabla de rutas igual)
 - Observaciones: skip link → Fase 5; el menú curvo (framer-motion) sin reduced motion → Fase 5; `/sign-in` sin navbar ni footer, con la altura calculada para el footer y el título en inglés («Sign in», D-25) → T-17/Fase 5; `GlobalChatButton` al barrel de `pods/chatbot` → T-11.
-- Commit: (ver siguiente)
+- Commit: fd5009e
