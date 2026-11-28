@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Charger } from "@/lib/definitions";
-import { mapChargerToCardData } from "./mapChargerToCardData";
+import { mapChargerToCardData } from "./home.mappers";
 
 // T-09 · AC-11 (specs/001-lebauto.md): la portada pinta la misma ChargerCard que /cargadores.
 describe("mapChargerToCardData", () => {

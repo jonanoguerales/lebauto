@@ -1,45 +1,13 @@
 import { ebGaramond, montserrat } from "@/utils/fonts";
-import { Battery, ShieldCheck, Zap } from "lucide-react";
-import type { Route } from "next";
 import Link from "next/link";
+import type { HomeHeroHighlight, HomeHeroLink } from "../home.vm";
 
-const btnLink: { href: Route; label: string; ariaLabel: string }[] = [
-  {
-    href: "/coches-segunda-mano",
-    label: "Comprar",
-    ariaLabel: "Ver catálogo de coches de segunda mano",
-  },
-  {
-    href: "/gestion-de-venta",
-    label: "Vender",
-    ariaLabel: "Vender tu coche",
-  },
-  {
-    href: "/renting",
-    label: "Renting",
-    ariaLabel: "Ver opciones de renting",
-  },
-]
+interface HeroSectionProps {
+  links: HomeHeroLink[];
+  highlights: HomeHeroHighlight[];
+}
 
-const cardsData = [
-  {
-    title: "Carga inteligente",
-    description: "Soluciones de carga para tu hogar o negocio",
-    icon: <Zap className="size-4 md:size-8 text-white" />,
-  },
-  {
-    title: "Autonomía extendida",
-    description: "Vehículos con hasta 600km de autonomía",
-    icon: <Battery className="size-4 md:size-8 text-white" />,
-  },
-  {
-    title: "Garantía completa",
-    description: "Todos nuestros vehículos con garantía extendida",
-    icon: <ShieldCheck className="size-4 md:size-8 text-white" />,
-  },
-];
-
-export default function HeroSection() {
+export function HeroSection({ links, highlights }: HeroSectionProps) {
   return (
     <section className="relative h-svh flex overflow-hidden" role="banner">
       <div className="absolute inset-0 z-0">
@@ -79,7 +47,7 @@ export default function HeroSection() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {btnLink.map((btn, index) => (
+            {links.map((btn, index) => (
               <Link
                 key={index}
                 href={btn.href}
@@ -92,12 +60,14 @@ export default function HeroSection() {
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 w-full gap-2 md:gap-6 mt-8 max-w-5xl mx-auto pb-6 px-4 md:p-0">
-          {cardsData.map((card, index) => (
+          {highlights.map((card, index) => (
             <div
               key={index}
               className="md:bg-black/40 backdrop-blur-xs p-2 md:p-6 rounded-xl flex items-center gap-4 text-white"
             >
-              <div className="bg-white/10 p-3 rounded-full">{card.icon}</div>
+              <div className="bg-white/10 p-3 rounded-full">
+                <card.icon className="size-4 md:size-8 text-white" />
+              </div>
               <div>
                 <h3 className="font-bold text-sm md:text-lg mb-1">
                   {card.title}

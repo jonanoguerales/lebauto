@@ -4,7 +4,7 @@ import { Button } from "@/common/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 
-export default function DudasAdvisorBanner() {
+export function DudasAdvisorBanner() {
   return (
     <section className="container mx-auto display flex items-center justify-center">
       <div className="bg-[#e63946] rounded-xl overflow-hidden shadow-lg w-[400px] md:w-[990px]">

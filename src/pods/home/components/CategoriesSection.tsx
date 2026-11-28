@@ -8,7 +8,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
-export default function CategoriesSection() {
+export function CategoriesSection() {
   return (
     <section
       className="py-20"

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 
-export default function ChargersAdvisorBanner() {
+export function ChargersAdvisorBanner() {
   return (
     <section className="container mx-auto">
       <div className="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100">

@@ -1,6 +1,6 @@
 import { Battery, Leaf, Wallet, Wrench, ShieldCheck, Zap } from "lucide-react"
 
-export default function WhyElectricSection() {
+export function WhyElectricSection() {
   const benefits = [
     {
       icon: Battery,

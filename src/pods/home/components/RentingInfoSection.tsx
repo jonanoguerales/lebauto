@@ -5,7 +5,7 @@ import { Button } from "@/common/components/ui/button"
 import Link from "next/link"
 import { ArrowRight, Calendar, CreditCard, FileCheck, ShieldCheck, Car, Wrench } from "lucide-react"
 
-export default function RentingInfoSection() {
+export function RentingInfoSection() {
   const benefits = [
     {
       icon: <Calendar className="h-10 w-10 text-blue-500" />,

@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Input } from "@/common/components/ui/input"
 import { Label } from "@/common/components/ui/label"
-import { parseNonNegativeNumber } from "@/features/home/utils/calculateSavings"
+import { parseNonNegativeNumber } from "../home.savings"
 
 type SavingsNumberFieldProps = {
   id: string

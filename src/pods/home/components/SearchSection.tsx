@@ -14,7 +14,7 @@ import {
 import { fetchCars } from "@/app/supabase/supabase";
 import type { Car } from "@/lib/definitions";
 
-export default function SearchSection() {
+export function SearchSection() {
   const router = useRouter();
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);

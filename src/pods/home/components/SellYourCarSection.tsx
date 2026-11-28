@@ -5,14 +5,7 @@ import Link from "next/link";
 import { Button } from "@/common/components/ui/button";
 import { ArrowRight, CheckCircle } from "lucide-react";
 
-const benefits = [
-  "Valoración gratuita de tu vehículo",
-  "Gestión completa de la documentación",
-  "Pago inmediato y seguro",
-  "Sin complicaciones ni intermediarios",
-  "Nos encargamos de todo el proceso",
-];
-export default function SellYourCarSection() {
+export function SellYourCarSection({ benefits }: { benefits: string[] }) {
   return (
     <section className="pb-20 sm:pt-20" role="region" aria-labelledby="sell-your-car-title">
       <div className="container mx-auto grid md:grid-cols-2 gap-28 md:gap-12 items-center">

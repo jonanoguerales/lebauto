@@ -1,37 +1,8 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { HomeTestimonial } from "../home.vm";
 
-const testimonials = [
-  {
-    id: 1,
-    name: "Ana Martínez",
-    position: "Empresaria",
-    quote:
-      "El servicio de LEBAUTO ha sido excepcional. Me asesoraron perfectamente y encontré el Tesla Model 3 que buscaba a un precio inmejorable.",
-    avatar: "https://randomuser.me/api/portraits/women/32.jpg",
-    rating: 5,
-  },
-  {
-    id: 2,
-    name: "Carlos Rodríguez",
-    position: "Ingeniero",
-    quote:
-      "Gracias a LEBAUTO, el proceso de cambiar a un vehículo eléctrico fue mucho más sencillo de lo que esperaba. Su asesoramiento con los cargadores fue clave.",
-    avatar: "https://randomuser.me/api/portraits/men/45.jpg",
-    rating: 5,
-  },
-  {
-    id: 3,
-    name: "Laura Sánchez",
-    position: "Médico",
-    quote:
-      "Increíble experiencia con LEBAUTO. No solo me ayudaron a encontrar mi coche ideal, sino que también me asesoraron sobre las ayudas disponibles.",
-    avatar: "https://randomuser.me/api/portraits/women/64.jpg",
-    rating: 4,
-  },
-];
-
-const TestimonialsSection = () => {
+export function TestimonialsSection({ testimonials }: { testimonials: HomeTestimonial[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
   const testimonialRef = useRef<HTMLDivElement>(null);
@@ -66,7 +37,7 @@ const TestimonialsSection = () => {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [testimonials.length]);
 
   const renderStars = (rating: number) => {
     return Array(5)
@@ -153,6 +124,4 @@ const TestimonialsSection = () => {
       </div>
     </section>
   );
-};
-
-export default TestimonialsSection;
+}

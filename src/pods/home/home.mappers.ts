@@ -1,8 +1,8 @@
 import type { ChargerCardData } from "@/common/components/ChargerCard";
 import type { Charger } from "@/lib/definitions";
 
-// La portada aún carga los cargadores en el cliente con fetchChargers (tipo Charger, snake_case); hasta que pase
-// a su pod (T-10) se adapta aquí al contrato de ChargerCard.
+// La portada aún carga los cargadores en el cliente con fetchChargers (tipo Charger, snake_case); hasta que T-10c
+// los lleve al servidor se adapta aquí al contrato de ChargerCard.
 export function mapChargerToCardData(charger: Charger): ChargerCardData {
   return {
     id: charger.id,

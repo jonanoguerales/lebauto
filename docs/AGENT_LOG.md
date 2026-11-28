@@ -159,3 +159,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `src/pods/renting/` con component (Server Component), vm, `renting.data.ts` (ofertas, servicios, pasos y FAQ tipados) con test de integridad, components y barrel; sin `api/` ni container porque no hay datos remotos; página fina; `'use client'` quitado de `RentingFaq` (la isla sigue siendo el Accordion de shadcn); `sizes` en las imágenes de las ofertas (D-29) · Testing: PASS (datos idénticos a HEAD, marcado igual salvo `sizes`, `/renting` ○ 1d 1w)
 - Observaciones: la FAQ con `<details>` nativos, jerarquía de encabezados del hero y `bg-grid-white/[0.05]` sin efecto → Fase 5; afinar `sizes` en pantallas anchas → Fase 4; el enlace `?tipo=renting` del catálogo no está soportado (de antes).
 - Commit: 1b8e334
+
+## T-10b · Estructura del pod home
+- Spec: specs/001-lebauto.md (AC-1, AC-2; sin cambio de comportamiento)
+- Vuelta 1 · Develop: `src/pods/home/` con component (orden, comentarios y JSON-LD con el escape de `<` de la guía de Next), `home.data.ts` + `home.vm.ts` (hero, marcas, testimonios, ubicaciones, vender y JSON-LD), `home.savings.ts` y `home.mappers.ts` (con tests), 17 componentes y barrel; página fina; sin container hasta T-10c; inventario de secciones frente a AC-1 · Testing: PASS (datos y marcado idénticos a HEAD, props serializables hacia las islas, capturas con 0 píxeles distintos)
+- Decisiones del humano (tras el inventario): añadir a la portada `CategoriesSection` y `SubsidiesSection` (AC-1 pide «categorías» y «ayudas»); borrar `WhyElectricSection`, `RentingInfoSection` y `SearchSection` → T-10d.
+- Observaciones: el comentario de `scripts/seed/catalog-values.ts:8` apunta a rutas que ya no existen; quitar los `'use client'` que sobran (SellYourCar, RentingBanner y los dos AdvisorBanner) → T-20; accesibilidad de los carruseles y pausa de los testimonios → T-22.
+- Commit: (ver siguiente)

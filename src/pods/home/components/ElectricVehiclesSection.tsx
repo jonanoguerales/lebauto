@@ -22,7 +22,7 @@ import { useCarouselStore } from "@/lib/carouselStore";
 const ELECTRIC_VEHICLES_CAROUSEL_ID = "electricVehiclesSectionCarousel";
 
 
-export default function ElectricVehiclesSection() {
+export function ElectricVehiclesSection() {
   const [electricVehicles, setElectricVehicles] = useState<Car[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const isDesktop = useMediaQuery("(min-width: 1024px)");

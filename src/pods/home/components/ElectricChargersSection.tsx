@@ -17,12 +17,12 @@ import {
 import { fetchChargers } from "@/app/supabase/supabase";
 import ChargerCard, { type ChargerCardData } from "@/common/components/ChargerCard";
 import { ChargerCardSkeleton } from "@/common/components/ChargerCardSkeleton";
-import { mapChargerToCardData } from "@/features/home/utils/mapChargerToCardData";
+import { mapChargerToCardData } from "../home.mappers";
 import { useCarouselStore } from "@/lib/carouselStore";
 
 const CHARGERS_SECTION_CAROUSEL_ID = "homeChargersSectionCarousel";
 
-export default function ElectricChargersSection() {
+export function ElectricChargersSection() {
   const [chargers, setChargers] = useState<ChargerCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const isDesktop = useMediaQuery("(min-width: 1024px)");

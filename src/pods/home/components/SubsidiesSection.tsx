@@ -2,7 +2,7 @@ import { FileCheck, FileText, FileSpreadsheet, ArrowRight } from "lucide-react"
 import { Button } from "@/common/components/ui/button"
 import Link from "next/link"
 
-export default function SubsidiesSection() {
+export function SubsidiesSection() {
   const subsidies = [
     {
       icon: FileCheck,

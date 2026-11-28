@@ -8,8 +8,8 @@ import { Slider } from "@/common/components/ui/slider"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/common/components/ui/tabs"
 import { Card, CardContent } from "@/common/components/ui/card"
 import { Calculator, Fuel, Wrench, Euro } from "lucide-react"
-import { calculateSavings } from "@/features/home/utils/calculateSavings"
-import { SavingsNumberField } from "@/features/home/components/SavingsNumberField"
+import { calculateSavings } from "../home.savings"
+import { SavingsNumberField } from "./SavingsNumberField"
 import { cn } from "@/common/helpers/cn"
 import { formatCurrency, formatPrice } from "@/common/helpers/format-price"
 
@@ -27,7 +27,7 @@ const TAB_TRIGGER_CLASS = "min-h-11 whitespace-normal text-center"
 // pestaña); Radix no los oculta por sí solo, así que el inactivo se esconde con su data-state.
 const TAB_CONTENT_CLASS = "space-y-4 pt-4 data-[state=inactive]:hidden"
 
-export default function SavingsCalculator() {
+export function SavingsCalculator() {
   const [kmPerYear, setKmPerYear] = useState(DEFAULTS.kmPerYear)
   const [fuelConsumption, setFuelConsumption] = useState(DEFAULTS.fuelConsumption)
   const [fuelPrice, setFuelPrice] = useState(DEFAULTS.fuelPrice)

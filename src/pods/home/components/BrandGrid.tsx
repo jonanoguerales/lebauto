@@ -1,22 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { HomeBrand } from "../home.vm";
 
-const brands = [
-  { name: "Tesla", logo: "/logos-coches/tesla-logo.png" },
-  { name: "Volkswagen", logo: "/logos-coches/vw-logo.png" },
-  { name: "BMW", logo: "/logos-coches/bmw-logo.png" },
-  { name: "Audi", logo: "/logos-coches/audi-logo.png" },
-  { name: "Jaguar", logo: "/logos-coches/jaguar-logo.png" },
-  { name: "Porsche", logo: "/logos-coches/porsche-logo.png" },
-  { name: "Renault", logo: "/logos-coches/renault-logo.png" },
-  { name: "Peugeot", logo: "/logos-coches/peugeot-logo.png" },
-  { name: "Mercedes Benz", logo: "/logos-coches/mercedes-logo.png" },
-  { name: "Ford", logo: "/logos-coches/ford-logo.png" },
-  { name: "Land Rover", logo: "/logos-coches/land-rover-logo.png" },
-  { name: "Toyota", logo: "/logos-coches/toyota-logo.png" },
-];
-
-export default function BrandGrid() {
+export function BrandGrid({ brands }: { brands: HomeBrand[] }) {
   return (
     <section
       className="py-20"
@@ -54,7 +40,7 @@ function BrandCard({
   brand,
   hidden,
 }: {
-  brand: { name: string; logo: string };
+  brand: HomeBrand;
   hidden: boolean;
 }) {
   return (

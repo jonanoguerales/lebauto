@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Button } from "@/common/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
-export default function RentingBanner() {
+export function RentingBanner() {
   return (
     <section className="sm:pt-16 container mx-auto flex items-center justify-center">
       <div className="bg-linear-to-r from-[#708ba0] to-[#193f58] rounded-xl overflow-hidden shadow-lg w-[400px] md:w-[1440px]">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { calculateSavings, parseNonNegativeNumber } from "./calculateSavings"
+import { calculateSavings, parseNonNegativeNumber } from "./home.savings"
 
 // T-01b.2 · AC-5: el cálculo del simulador de ahorro se hace en render con esta función pura
 // y da los mismos resultados que el efecto al que sustituye.
