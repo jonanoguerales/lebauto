@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { TrendingUp, Droplets, Sigma, Weight, Fuel, Maximize, Timer } from "lucide-react";
-import type { Car } from "@/lib/definitions";
+import type { CarDetail } from "../car-detail.vm";
 
 interface CarDimensionsPerformanceProps {
-  car: Car;
+  car: CarDetail;
 }
 
 const PerformanceMetric: React.FC<{icon: React.ReactNode; value: string; label: string; unit?: string;}> = ({ icon, value, label, unit }) => (

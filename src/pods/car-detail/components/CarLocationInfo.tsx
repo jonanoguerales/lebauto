@@ -2,19 +2,19 @@
 
 import { Button } from "@/common/components/ui/button";
 import { Phone } from "lucide-react";
-import type { Car } from "@/lib/definitions";
+import type { CarDetail } from "../car-detail.vm";
 
 interface CarLocationInfoProps {
-  car: Car; 
+  car: CarDetail; 
 }
 
 export default function CarLocationInfo({ car }: CarLocationInfoProps) {
-  const dealershipName = car.dealership_name || "Nuestro Concesionario Principal";
-  const address = car.dealership_address || "Avenida de los Coches, 123, 28001 Madrid"; 
-  const phone = car.dealership_phone || "+34912345678"; 
-  const hoursWeekdays = car.dealership_hours_weekdays || "09:30 a 20:30";
-  const hoursSaturday = car.dealership_hours_saturday || "10:00 a 14:00 y 17:00 a 20:30";
-  const hoursSunday = car.dealership_hours_sunday_status || "Cerrado";
+  const dealershipName = car.dealershipName || "Nuestro Concesionario Principal";
+  const address = car.dealershipAddress || "Avenida de los Coches, 123, 28001 Madrid"; 
+  const phone = car.dealershipPhone || "+34912345678"; 
+  const hoursWeekdays = car.dealershipHoursWeekdays || "09:30 a 20:30";
+  const hoursSaturday = car.dealershipHoursSaturday || "10:00 a 14:00 y 17:00 a 20:30";
+  const hoursSunday = car.dealershipHoursSundayStatus || "Cerrado";
 
   const mapQuery = car.latitude && car.longitude 
     ? `${car.latitude},${car.longitude}` 

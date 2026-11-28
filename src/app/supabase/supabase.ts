@@ -473,50 +473,6 @@ export async function deleteFeature(id: string): Promise<boolean> {
   return true;
 }
 
-export async function fetchCarDetailsBySlug(slug: string): Promise<Car | null> {
-  try {
-    const { data: car, error } = await supabaseClient
-      .from("cars")
-      .select("*")
-      .eq("slug", slug)
-      .single();
-
-    if (error) {
-      console.error("Error fetching car details by slug:", error);
-      return null;
-    }
-
-    const { data: carImages } = await supabaseClient
-      .from("car_images")
-      .select("image_url")
-      .eq("car_id", car.id);
-
-    const { data: carFeaturesRaw } = await supabaseClient
-      .from("car_features")
-      .select("feature_id")
-      .eq("car_id", car.id);
-
-    let features: string[] = [];
-    if (carFeaturesRaw && carFeaturesRaw.length > 0) {
-      const featureIds = carFeaturesRaw.map((cf) => cf.feature_id);
-      const { data: featureDetails } = await supabaseClient
-        .from("features")
-        .select("name") // Seleccionamos el nombre para mostrar en la página de detalles
-        .in("id", featureIds);
-      features = featureDetails?.map((f) => f.name) || [];
-    }
-
-    return mapCarFromDB({
-      ...car,
-      images: carImages?.map((img) => img.image_url) || [],
-      features,
-    });
-  } catch (error) {
-    console.error("Error in fetchCarDetailsBySlug:", error);
-    return null;
-  }
-}
-
 export async function fetchElectricVehicles(limit = 4): Promise<Car[]> {
   const { data, error } = await supabaseClient
     .from("cars")

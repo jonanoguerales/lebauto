@@ -1,12 +1,12 @@
 "use client";
 
-import type { Car } from "@/lib/definitions";
+import type { CarDetail } from "../car-detail.vm";
 import { Badge } from "@/common/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
 import Image from "next/image";
 
 interface CarInfoProps {
-  car: Car;
+  car: CarDetail;
 }
 
 export default function CarInfo({ car }: CarInfoProps) {
@@ -85,7 +85,7 @@ function InfoItem({ label, value }: { label: string; value: string }) {
   );
 }
 
-function TechnicalDetails({ car }: { car: Car }) {
+function TechnicalDetails({ car }: { car: CarDetail }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>

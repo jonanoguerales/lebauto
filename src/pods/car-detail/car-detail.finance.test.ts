@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { calculateMonthlyPayment } from "./calculateMonthlyPayment"
+import { calculateMonthlyPayment } from "./car-detail.finance"
 
 // T-01b.3 · AC-3 y AC-6: el simulador de financiación calcula la cuota en render con esta función pura
 // y muestra las mismas cifras que el efecto al que sustituye.

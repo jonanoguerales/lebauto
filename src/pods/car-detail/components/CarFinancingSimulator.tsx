@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { Button } from "@/common/components/ui/button";
-import type { Car } from "@/lib/definitions";
+import type { CarDetail } from "../car-detail.vm";
 import { formatPrice } from "@/common/helpers/format-price";
 import Link from "next/link";
-import { calculateMonthlyPayment } from "../utils/calculateMonthlyPayment";
+import { calculateMonthlyPayment } from "../car-detail.finance";
 
 interface CarFinancingSimulatorProps {
-  car: Car;
+  car: CarDetail;
 }
 
 const financingPeriods = [

@@ -16,7 +16,7 @@ import {
 } from "@/common/components/ui/carousel";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
 import CarCardGrid from "@/common/components/CarCardGrid";
-import { CarCardSkeleton } from "@/features/car/skeleton/CarSkeleton";
+import { CarCardSkeleton } from "@/common/components/CarCardSkeleton";
 import { useCarouselStore } from "@/lib/carouselStore";
 
 const ELECTRIC_VEHICLES_CAROUSEL_ID = "electricVehiclesSectionCarousel";

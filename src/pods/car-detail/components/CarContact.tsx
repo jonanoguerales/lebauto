@@ -1,7 +1,7 @@
 "use client";
 
 import { formatPrice } from "@/common/helpers/format-price";
-import type { Car } from "@/lib/definitions";
+import type { CarDetail } from "../car-detail.vm";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { Input } from "@/common/components/ui/input";
@@ -10,7 +10,7 @@ import { Label } from "@/common/components/ui/label";
 import { Phone, Mail, Calendar } from "lucide-react";
 
 interface CarContactProps {
-  car: Car;
+  car: CarDetail;
 }
 
 export default function CarContact({ car }: CarContactProps) {
@@ -36,7 +36,7 @@ export default function CarContact({ car }: CarContactProps) {
   );
 }
 
-function PriceDetails({ car }: { car: Car }) {
+function PriceDetails({ car }: { car: CarDetail }) {
   return (
     <div className="space-y-4">
       <div>
@@ -60,7 +60,7 @@ function PriceDetails({ car }: { car: Car }) {
   );
 }
 
-function ContactForm({ car }: { car: Car }) {
+function ContactForm({ car }: { car: CarDetail }) {
   return (
     <Card>
       <CardContent className="p-6">
