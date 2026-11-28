@@ -158,4 +158,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-13)
 - Vuelta 1 · Develop: `src/pods/renting/` con component (Server Component), vm, `renting.data.ts` (ofertas, servicios, pasos y FAQ tipados) con test de integridad, components y barrel; sin `api/` ni container porque no hay datos remotos; página fina; `'use client'` quitado de `RentingFaq` (la isla sigue siendo el Accordion de shadcn); `sizes` en las imágenes de las ofertas (D-29) · Testing: PASS (datos idénticos a HEAD, marcado igual salvo `sizes`, `/renting` ○ 1d 1w)
 - Observaciones: la FAQ con `<details>` nativos, jerarquía de encabezados del hero y `bg-grid-white/[0.05]` sin efecto → Fase 5; afinar `sizes` en pantallas anchas → Fase 4; el enlace `?tipo=renting` del catálogo no está soportado (de antes).
-- Commit: (ver siguiente)
+- Commit: 1b8e334
