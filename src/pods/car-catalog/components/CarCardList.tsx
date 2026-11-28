@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/common/components/ui/badge";
 import { formatPrice } from "@/common/helpers/format-price";
-import type { Car } from "@/lib/definitions";
+import type { CatalogCar } from "../car-catalog.vm";
 
 interface CarCardListProps {
-  car: Car;
+  car: CatalogCar;
 }
 
 export default function CarCardList({ car }: CarCardListProps) {

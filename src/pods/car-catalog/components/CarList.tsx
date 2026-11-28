@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { useViewStore, useFilterStore } from "@/lib/store";
-import type { Car } from "@/lib/definitions";
-import CarCardGrid from "./CarCardGrid";
+import { useViewStore, useFilterStore } from "../car-catalog.store";
+import type { CatalogCar } from "../car-catalog.vm";
+import CarCardGrid from "@/common/components/CarCardGrid";
 import CarCardList from "./CarCardList";
 import { CarCardSkeleton } from "@/features/car/skeleton/CarSkeleton";
 
 interface CarListProps {
-  cars?: Car[];
+  cars?: CatalogCar[];
 }
 
 function CarList({ cars: carsProp }: CarListProps) {
@@ -68,7 +68,7 @@ function NoResults() {
   );
 }
 
-function CarGrid({ cars }: { cars: Car[] }) {
+function CarGrid({ cars }: { cars: CatalogCar[] }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-1">
       {cars.map((car) => (
@@ -78,7 +78,7 @@ function CarGrid({ cars }: { cars: Car[] }) {
   );
 }
 
-function CarListView({ cars }: { cars: Car[] }) {
+function CarListView({ cars }: { cars: CatalogCar[] }) {
   return (
     <div className="space-y-4 px-1">
       {cars.map((car) => (

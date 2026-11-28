@@ -14,7 +14,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/common/components/ui/select";
-import { useFilterStore } from "@/lib/store";
+import { useFilterStore } from "../../car-catalog.store";
 import { Wrench } from "lucide-react";
 
 const transmissions = ["Manual", "Automático", "CVT", "DSG / Doble embrague"];

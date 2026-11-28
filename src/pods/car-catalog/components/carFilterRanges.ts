@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import type { NumberFilterKey } from "@/lib/definitions";
+import type { NumberFilterKey } from "../car-catalog.vm";
 import type { RangeBound, RangeHandlers } from "@/common/hooks/useDebouncedRange";
 
 // Configuración de dominio de los filtros de rango del catálogo (claves, valores por defecto y avisos).

@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { Car, FiltersData, FilterStateStore } from "./definitions";
+import type { CatalogCar, FiltersData, FilterStateStore } from "./car-catalog.vm";
 
 type ViewType = "list" | "grid";
 
@@ -128,13 +128,13 @@ export const useFilterStore = create<FilterStateStore>((set, get) => ({
         let filtered = [...allCars];
         if ((filters.brand && filters.brand.length > 0) || 
             (filters.model && filters.model.length > 0)) {
-          let brandFiltered: Car[] = [];
+          let brandFiltered: CatalogCar[] = [];
           if (filters.brand && filters.brand.length > 0) {
             const brandSet = new Set(filters.brand);
             brandFiltered = filtered.filter((car) => brandSet.has(car.brand));
           }
   
-          let modelFiltered: Car[] = [];
+          let modelFiltered: CatalogCar[] = [];
           if (filters.model && filters.model.length > 0) {
             const modelSet = new Set(filters.model);
             modelFiltered = filtered.filter((car) => modelSet.has(car.model));

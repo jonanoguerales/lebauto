@@ -15,7 +15,7 @@ import {
   CarouselPrevious,
 } from "@/common/components/ui/carousel";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
-import CarCardGrid from "@/features/catalog-cars/components/CarCardGrid";
+import CarCardGrid from "@/common/components/CarCardGrid";
 import { CarCardSkeleton } from "@/features/car/skeleton/CarSkeleton";
 import { useCarouselStore } from "@/lib/carouselStore";
 

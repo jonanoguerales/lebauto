@@ -2,10 +2,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/common/components/ui/badge";
 import { formatPrice } from "@/common/helpers/format-price";
-import type { Car } from "@/lib/definitions";
+
+// Tarjeta de coche en cuadrícula: la usan el catálogo y la portada, así que vive en common con su propio
+// contrato de datos (cualquier VM con estos campos sirve).
+export interface CarCardGridData {
+  slug?: string;
+  brand: string;
+  model: string;
+  variant?: string;
+  condition: string;
+  price: number;
+  monthlyPrice?: number;
+  ivaDeductible?: boolean;
+  images: string[];
+  year: number;
+  mileage: number;
+  power?: number;
+  fuel: string;
+  environmentalTag: string;
+}
 
 interface CarCardGridProps {
-  car: Car;
+  car: CarCardGridData;
 }
 
 export default function CarCardGrid({ car }: CarCardGridProps) {

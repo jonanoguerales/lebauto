@@ -10,7 +10,7 @@ import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { CarIcon, ChevronDown, ChevronRight, ListTodo, Search, X } from "lucide-react";
-import { FiltersData } from "@/lib/definitions";
+import type { FiltersData } from "../../car-catalog.vm";
 
 interface BrandModelFilterProps {
   config: {

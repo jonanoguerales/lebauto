@@ -15,7 +15,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/common/components/ui/select";
-import { FiltersData } from "@/lib/definitions";
+import type { FiltersData } from "../../car-catalog.vm";
 import { CarFront } from "lucide-react";
 
 export interface BodyTypeOption {

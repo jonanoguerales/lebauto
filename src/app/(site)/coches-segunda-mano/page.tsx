@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import LoadingContent from "./LoadingContent";
-import CatalogPageSkeleton from "@/features/catalog-cars/skeleton/CatalogPageSkeleton";
+import { CarCatalogContainer, CatalogPageSkeleton } from "@/pods/car-catalog";
 
 export const metadata: Metadata = {
   title: "Coches de segunda mano - Concesionario",
@@ -9,14 +8,11 @@ export const metadata: Metadata = {
     "Explora nuestra amplia selección de vehículos de segunda mano, de ocasión y km 0.",
 };
 
-export default async function CatalogPage({
-  searchParams,
-}: PageProps<"/coches-segunda-mano">) {
-
+export default function CatalogPage({ searchParams }: PageProps<"/coches-segunda-mano">) {
   return (
     <div>
       <Suspense fallback={<CatalogPageSkeleton />}>
-        <LoadingContent searchParams={searchParams} />
+        <CarCatalogContainer searchParams={searchParams} />
       </Suspense>
     </div>
   );

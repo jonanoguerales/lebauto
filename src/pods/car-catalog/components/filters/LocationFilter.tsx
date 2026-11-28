@@ -7,7 +7,7 @@ import {
 } from "@/common/components/ui/accordion";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { Label } from "@/common/components/ui/label";
-import { FiltersData } from "@/lib/definitions";
+import type { FiltersData } from "../../car-catalog.vm";
 
 import { MapPin } from "lucide-react";
 

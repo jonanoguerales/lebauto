@@ -91,50 +91,6 @@ export type CarRowWithRelations = CarRow & {
   features?: string[];
 };
 
-/**
- * Filtros que el catálogo recibe tal cual de la URL: texto separado por comas
- * (marcas, modelos…) o números aún sin convertir (precio, año, km).
- */
-type CatalogUrlTextFilterKey =
-  | "brand"
-  | "model"
-  | "fuel"
-  | "color"
-  | "location"
-  | "bodyType"
-  | "minPrice"
-  | "maxPrice"
-  | "minYear"
-  | "maxYear"
-  | "minKm"
-  | "maxKm";
-
-export interface CatalogClientProps
-  extends Partial<Record<CatalogUrlTextFilterKey, string>>,
-    Pick<FiltersData, "doorFrom" | "doorTo" | "seatFrom" | "seatTo"> {
-  allCars: Car[];
-  initialCars: Car[];
-}
-
-export interface FilterState {
-  brand?: string[];
-  model?: string[];
-  fuel?: string[];
-  location?: string[];
-  color?: string[];
-  bodyType?: string[];
-  doorFrom?: number;
-  doorTo?: number;
-  seatFrom?: number;
-  seatTo?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  minYear?: number;
-  maxYear?: number;
-  minKm?: number;
-  maxKm?: number;
-}
-
 export interface CarImage {
   id: string;
   car_id: string;
@@ -151,81 +107,6 @@ export interface CarFeature {
   car_id: string;
   feature_id: string;
 }
-export interface FiltersData {
-  brand?: string[];
-  model?: string[];
-  fuel?: string[];
-  location?: string[];
-  color?: string[];
-  bodyType?: string[];
-  transmission?: string[];
-  environmentalTag?: string[];
-  drivetrain?: string[];
-  minPower?: number;
-  maxPower?: number;
-  minEngineDisplacement?: number;
-  maxEngineDisplacement?: number;
-  doorFrom?: number;
-  doorTo?: number;
-  seatFrom?: number;
-  seatTo?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  minYear?: number;
-  maxYear?: number;
-  minKm?: number;
-  maxKm?: number;
-}
-
-// Claves que son array de string
-export type ArrayFilterKey =
-  | "brand"
-  | "model"
-  | "fuel"
-  | "location"
-  | "color"
-  | "bodyType"
-  | "transmission"
-  | "environmentalTag"
-  | "drivetrain";
-
-// Claves que son numéricas
-export type NumberFilterKey =
-  | "minPrice"
-  | "maxPrice"
-  | "minYear"
-  | "maxYear"
-  | "minKm"
-  | "maxKm"
-  | "doorFrom"
-  | "doorTo"
-  | "seatFrom"
-  | "seatTo"
-  | "minPower"
-  | "maxPower"
-  | "minEngineDisplacement"
-  | "maxEngineDisplacement";
-
-// Union de todas las claves
-export type FilterKey = ArrayFilterKey | NumberFilterKey;
-
-export interface FilterStateStore {
-  filters: FiltersData;
-  filteredCars: Car[];
-  allCars: Car[];
-  isLoading: boolean;
-  getActiveFiltersCount: () => number;
-  // setFilter recibe la clave y el valor (string o number)
-  setFilter: (key: FilterKey, value: string | number) => void;
-  // removeFilter: clave y valor string (en caso de arrays). Si es numérico, se ignora el value.
-  removeFilter: (key: FilterKey, value?: string) => void;
-  clearFilters: () => void;
-  setFilteredCars: (cars: Car[]) => void;
-  setAllCars: (cars: Car[]) => void;
-  setIsLoading: (isLoading: boolean) => void;
-  applyFilters: () => void;
-}
-
 export type SellCarFormState = {
   success: boolean | null;
   message: string;

@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { Accordion } from "@/common/components/ui/accordion";
-import { useFilterStore } from "@/lib/store";
+import { useFilterStore } from "../car-catalog.store";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";

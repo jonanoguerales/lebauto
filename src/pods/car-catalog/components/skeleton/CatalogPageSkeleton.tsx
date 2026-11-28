@@ -1,8 +1,8 @@
 "use client";
 
-import { useViewStore } from "@/lib/store";
+import { useViewStore } from "../../car-catalog.store";
 import { Skeleton } from "@/common/components/ui/skeleton";
-import { useResponsiveView } from "@/hooks/useResponsiveView";
+import { useResponsiveView } from "../../car-catalog.hooks";
 import CarFiltersSkeleton from "./CarFiltersSkeleton";
 import { CarCardSkeleton, CarCardSkeletonList } from "@/features/car/skeleton/CarSkeleton";
 

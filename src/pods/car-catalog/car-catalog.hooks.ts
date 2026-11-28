@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
-import { useViewStore } from "@/lib/store";
+import { useViewStore } from "./car-catalog.store";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 

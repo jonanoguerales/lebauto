@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useViewStore, useFilterStore } from "@/lib/store";
-import type { CatalogClientProps } from "@/lib/definitions";
+import { useViewStore, useFilterStore } from "../car-catalog.store";
+import type { CarCatalogProps } from "../car-catalog.component";
 import { Button } from "@/common/components/ui/button";
 import { Filter, Grid, List, X } from "lucide-react";
 import CarList from "./CarList";
@@ -15,30 +15,29 @@ import {
   SelectItem,
 } from "@/common/components/ui/select";
 import { Badge } from "@/common/components/ui/badge";
-import { useResponsiveView } from "@/hooks/useResponsiveView";
+import { useResponsiveView } from "../car-catalog.hooks";
 import { LoadingVehicles } from "./LoadingCars";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
 
-export default function CatalogClient({
-  allCars,
-  initialCars,
-  brand,
-  model,
-  fuel,
-  color,
-  location,
-  maxKm,
-  minKm,
-  maxPrice,
-  minPrice,
-  maxYear,
-  minYear,
-  bodyType,
-  doorFrom,
-  doorTo,
-  seatFrom,
-  seatTo,
-}: CatalogClientProps) {
+export default function CatalogClient({ allCars, initialCars, filters }: CarCatalogProps) {
+  const {
+    brand,
+    model,
+    fuel,
+    color,
+    location,
+    maxKm,
+    minKm,
+    maxPrice,
+    minPrice,
+    maxYear,
+    minYear,
+    bodyType,
+    doorFrom,
+    doorTo,
+    seatFrom,
+    seatTo,
+  } = filters;
   const { view, setView } = useViewStore();
   const {
     filteredCars,
