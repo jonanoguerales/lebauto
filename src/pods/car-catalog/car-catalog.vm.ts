@@ -38,6 +38,7 @@ export interface FiltersData {
   transmission?: string[];
   environmentalTag?: string[];
   drivetrain?: string[];
+  condition?: string[];
   minPower?: number;
   maxPower?: number;
   minEngineDisplacement?: number;
@@ -64,7 +65,8 @@ export type ArrayFilterKey =
   | "bodyType"
   | "transmission"
   | "environmentalTag"
-  | "drivetrain";
+  | "drivetrain"
+  | "condition";
 
 // Claves que son numéricas
 export type NumberFilterKey =

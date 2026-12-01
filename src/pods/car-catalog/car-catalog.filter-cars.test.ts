@@ -98,3 +98,34 @@ describe("filterCars", () => {
     expect(result.map((c) => c.id)).toEqual(["1", "3", "5", "2"]);
   });
 });
+
+// T-07d · AC-34: filtro por estado del vehículo (`condition`), lista con O dentro y Y con el resto.
+describe("filterCars por estado", () => {
+  const stock = [
+    car("1", { condition: "KM0" }),
+    car("2", { condition: "Ocasión", fuel: "Diésel" }),
+    car("3", { condition: "Seminuevo" }),
+    car("4", { condition: "Ocasión" }),
+    car("5", { condition: "Reservado", fuel: "Diésel" }),
+  ];
+  const byCondition = (filters: FiltersData) => filterCars(stock, filters).map((c) => c.id);
+
+  it("AC-34: un estado deja solo los coches con ese estado", () => {
+    expect(byCondition({ condition: ["KM0"] })).toEqual(["1"]);
+    expect(byCondition({ condition: ["Ocasión"] })).toEqual(["2", "4"]);
+  });
+
+  it("AC-34: varios estados se combinan con O", () => {
+    expect(byCondition({ condition: ["KM0", "Ocasión"] })).toEqual(["1", "2", "4"]);
+  });
+
+  it("AC-34: con otro filtro se combina con Y", () => {
+    expect(byCondition({ condition: ["Ocasión"], fuel: ["Diésel"] })).toEqual(["2"]);
+    expect(byCondition({ condition: ["KM0", "Seminuevo"], fuel: ["Diésel"] })).toEqual([]);
+  });
+
+  it("AC-34: sin `condition` (o vacío) no filtra por estado", () => {
+    expect(byCondition({})).toEqual(["1", "2", "3", "4", "5"]);
+    expect(byCondition({ condition: [] })).toEqual(["1", "2", "3", "4", "5"]);
+  });
+});

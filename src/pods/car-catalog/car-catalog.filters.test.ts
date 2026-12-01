@@ -7,6 +7,7 @@ import {
   getBrandModels,
   getFilterRemovals,
   getUniqueColors,
+  getUniqueConditions,
   getUniqueLocations,
   countActiveFilters,
   withFilter,
@@ -175,5 +176,31 @@ describe("countActiveFilters", () => {
   it("AC-4: cuenta cada valor de lista y cada número (insignia del botón de filtros)", () => {
     expect(countActiveFilters({})).toBe(0);
     expect(countActiveFilters({ brand: ["Tesla", "BMW"], minPrice: 0, doorTo: 4 })).toBe(4);
+  });
+});
+
+// T-07d · AC-34: opciones, etiqueta de «Tu búsqueda», quitarla y contador del filtro por estado.
+describe("filtro por estado", () => {
+  it("AC-34: ofrece solo estados con coches disponibles (sin Reservado ni Vendido), en orden fijo", () => {
+    const stock = ["Ocasión", "Reservado", "KM0", "Seminuevo", "Ocasión", "Vendido"].map((condition, i) =>
+      car({ id: String(i), condition })
+    );
+    expect(getUniqueConditions(stock)).toEqual(["KM0", "Seminuevo", "Ocasión"]);
+    expect(getUniqueConditions([car({ condition: "Demo" }), car({ condition: "Ocasión" })])).toEqual(["Ocasión", "Demo"]);
+  });
+
+  it("AC-34: la etiqueta de «Tu búsqueda» va tras marca y modelo, y al quitarla se borra ese estado", () => {
+    expect(getActiveFilters({ condition: ["KM0"], color: ["Rojo"], brand: ["BMW"] }, modelsByBrand, 2026)).toEqual([
+      { type: "brand", value: "BMW" },
+      { type: "condition", value: "KM0" },
+      { type: "color", value: "Rojo" },
+    ]);
+    expect(getFilterRemovals("condition", "KM0", {}, brands, modelsByBrand)).toEqual([{ key: "condition", value: "KM0" }]);
+  });
+
+  it("AC-34: poner, quitar y contar estados", () => {
+    expect(withFilter({ condition: ["KM0"] }, "condition", "Ocasión")).toEqual({ condition: ["KM0", "Ocasión"] });
+    expect(withoutFilter({ condition: ["KM0"] }, "condition", "KM0")).toEqual({});
+    expect(countActiveFilters({ condition: ["KM0", "Ocasión"], fuel: ["Diésel"] })).toBe(3);
   });
 });

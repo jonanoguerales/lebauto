@@ -16,6 +16,7 @@ const LIST_FILTERS: ListFilter[] = [
   ["transmission", (car) => car.transmission],
   ["environmentalTag", (car) => car.environmentalTag],
   ["drivetrain", (car) => car.drivetrain || ""],
+  ["condition", (car) => car.condition],
 ];
 
 const RANGE_FILTERS: RangeFilter[] = [

@@ -96,7 +96,7 @@ Orden: un pod por tarea, empezando por `car-catalog` y `car-detail`, que son el 
   - Quitar el N+1 con un select con joins: `cars(*, car_images(*), car_features(features(*)))`.
   - Fusionar `fetchCarById` con `fetchCarDetailsBySlug`.
   - **Pendiente de T-07c:** el estado vacío del catálogo no ofrece «limpiar filtros» (AC-7, ya fallaba antes); al pasar el filtrado al servidor hay que cambiar `history.replaceState` por `router.replace` dentro de `startTransition`, recuperar el skeleton de recarga (AC-8) y quitar `filterCars` del cliente; unificar el valor por defecto de precio máximo (el campo muestra 100000 pero se aplica 1000000).
-  - Filtrar **solo en el servidor** desde `searchParams`, con paginación por `range()`. Se eliminan `useFilterStore.applyFilters` y la segunda llamada a `fetchCars()` de `LoadingContent.tsx`.
+  - Filtrar **solo en el servidor** desde `searchParams`, con paginación por `range()`. **Desde T-07d** la consulta también filtra por estado (`condition`, AC-34: lista con `.in('condition', …)`), con índice si hace falta. Se eliminan `useFilterStore.applyFilters` y la segunda llamada a `fetchCars()` de `LoadingContent.tsx`.
 - **T-15 Mutaciones del dashboard:**
   - Server Actions con Zod, autorización del admin en el servidor (`core/auth`) y `updateTag()`/`revalidateTag()` del catálogo o del coche afectado.
   - Las imágenes se suben con signed upload URLs.
@@ -181,6 +181,8 @@ Al terminar cada fase:
 - [x] T-08 pod car-detail
 - [x] T-09 pods charger-list y charger-detail
 - [ ] T-10 pods home, renting
+- [x] T-07d Filtro por estado (`condition`) en el catálogo (AC-34)
+- [ ] T-10e Portada: categoría Km0 y Ocasión filtradas por estado (AC-34) y ayudas sin cifras (AC-35)
 - [ ] T-11 pods sell-car, contact, chatbot, sign-in
 - [ ] T-12 pods del dashboard (vehicles, chargers, features, overview)
 - [ ] T-13 Migración baseline + RLS + índices + db:check-rls

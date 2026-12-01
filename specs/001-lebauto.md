@@ -86,6 +86,11 @@ contra estos criterios en las zonas que toque.
 - AC-30 Navbar con menú móvil y footer en todas las páginas públicas.
 - AC-31 Sin scroll horizontal a 375 px y sin bloquear el zoom.
 - AC-32 Imágenes optimizadas (`next/image`) desde el bucket de Supabase Storage.
+- AC-34 **[mejora]** El catálogo filtra también por estado del vehículo (`condition`: Ocasión, Seminuevo, KM0…),
+  con el parámetro `condition` en la URL (varios valores con coma, O dentro del filtro, Y con el resto). En la portada,
+  las categorías «Km0» y «Ocasión» enlazan al catálogo filtrado por su estado.
+- AC-35 **[mejora]** La sección de ayudas de la portada no publica importes ni porcentajes concretos (cambian con la
+  normativa): describe los tipos de ayuda de forma general y remite a contacto para el detalle.
 - AC-33 **[mejora]** Ningún enlace interno lleva a una página inexistente (404): Tasación → `/gestion-de-venta`;
   Financiación y Garantía (footer y simulador de la ficha) → `/contacto`; «Me interesa» de las ofertas de renting (ya en
   `/renting`) → `/contacto`; vehículos recientes del dashboard → `/dashboard/vehiculos`. FAQ y enlaces legales se quitan hasta

@@ -14,6 +14,7 @@ import { MotorFilter } from "./filters/MotorFilter";
 import { KmFilter } from "./filters/KmFilter";
 import { ColorFilter } from "./filters/ColorFilter";
 import { LocationFilter } from "./filters/LocationFilter";
+import { ConditionFilter } from "./filters/ConditionFilter";
 
 // Compone el panel de filtros. Cada filtro lee y escribe la URL por su cuenta (useCatalogFilters); aquí quedan
 // «Tu búsqueda» y el reinicio del buscador de marcas al limpiar. Los rangos vuelven solos al valor de la URL.
@@ -38,6 +39,8 @@ export default function CarFilters({ allCars }: { allCars: CatalogCar[] }) {
       <ActiveFilters activeFilters={activeFilters} onRemove={handleRemoveFilter} onClear={handleClearFilters} />
       <Accordion type="multiple" defaultValue={["marca"]}>
         <BrandModelFilter key={brandSearchKey} allCars={allCars} />
+
+        <ConditionFilter allCars={allCars} />
 
         <PriceFilter />
 

@@ -7,7 +7,8 @@ import { DEFAULT_SORT, parseSort, type CatalogSort } from "./car-catalog.sort";
 
 const CATALOG_PATH = "/coches-segunda-mano";
 
-// Orden de los parámetros en la URL y nombre de cada uno (la etiqueta medioambiental usa snake_case).
+// Orden de los parámetros en la URL y nombre de cada uno (la etiqueta medioambiental usa snake_case). Los nuevos
+// van al final (`condition`, AC-34) para que los enlaces que ya existen no cambien.
 const URL_PARAMS: [keyof FiltersData, string][] = [
   ["brand", "brand"],
   ["model", "model"],
@@ -32,6 +33,7 @@ const URL_PARAMS: [keyof FiltersData, string][] = [
   ["transmission", "transmission"],
   ["environmentalTag", "environmental_tag"],
   ["drivetrain", "drivetrain"],
+  ["condition", "condition"],
 ];
 
 const LIST_KEYS = new Set<keyof FiltersData>([
@@ -44,6 +46,7 @@ const LIST_KEYS = new Set<keyof FiltersData>([
   "transmission",
   "environmentalTag",
   "drivetrain",
+  "condition",
 ] satisfies ArrayFilterKey[]);
 
 /** URL del catálogo con los filtros activos (listas separadas por comas) y el orden si no es el de por defecto. */

@@ -53,6 +53,17 @@ export function getUniqueColors(cars: CatalogCar[]) {
   return Array.from(new Set(cars.map((car) => car.color)));
 }
 
+// Estados que se ofrecen en el filtro (AC-34), de más nuevo a más usado. «Reservado» y «Vendido» no describen el
+// coche sino su disponibilidad: no se ofrecen como opción (un enlace con ellos sigue filtrando y se puede quitar).
+const CONDITION_ORDER = ["KM0", "Seminuevo", "Ocasión"];
+const UNAVAILABLE_CONDITIONS = new Set(["Reservado", "Vendido"]);
+
+/** Estados con coches disponibles: primero los conocidos en orden fijo y después los nuevos según aparecen. */
+export function getUniqueConditions(cars: CatalogCar[]) {
+  const present = new Set(cars.map((car) => car.condition).filter((c) => c && !UNAVAILABLE_CONDITIONS.has(c)));
+  return [...CONDITION_ORDER.filter((c) => present.has(c)), ...[...present].filter((c) => !CONDITION_ORDER.includes(c))];
+}
+
 export function getUniqueLocations(cars: CatalogCar[]) {
   return Array.from(new Set(cars.filter((car) => car.location).map((car) => car.location!)));
 }
@@ -74,6 +85,7 @@ export function getActiveFilters(
     const modelsSelected = filters.model?.filter((m) => modelsForBrand.includes(m)) || [];
     if (modelsSelected.length === 0) active.push({ type: "brand", value: brand });
   });
+  pushEach(active, "condition", filters.condition);
   pushEach(active, "color", filters.color);
   pushEach(active, "fuel", filters.fuel);
   pushEach(active, "location", filters.location);
@@ -118,7 +130,7 @@ const RANGE_KEYS: Record<string, [FilterKey, FilterKey]> = {
   engineDisplacement: ["minEngineDisplacement", "maxEngineDisplacement"],
 };
 
-const LIST_TYPES = new Set(["color", "fuel", "location", "bodyType", "transmission", "drivetrain", "environmentalTag"]);
+const LIST_TYPES = new Set(["color", "fuel", "location", "bodyType", "transmission", "drivetrain", "environmentalTag", "condition"]);
 
 /**
  * Llamadas a `removeFilter`, en orden, al quitar una etiqueta de «Tu búsqueda». Se calculan sobre los filtros
@@ -159,6 +171,7 @@ const ARRAY_KEYS = new Set<FilterKey>([
   "transmission",
   "environmentalTag",
   "drivetrain",
+  "condition",
 ] satisfies ArrayFilterKey[]);
 
 /** Añade un valor a una lista (sin repetir) o fija un número, sin mutar `filters`. */

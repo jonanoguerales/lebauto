@@ -102,3 +102,32 @@ describe("parseCatalogUrl", () => {
     expect(buildCatalogHref(back.filters, back.sort)).toBe(href);
   });
 });
+
+// T-07d · AC-34: el estado va en `?condition=` (lista con comas) al final, para no mover los enlaces de antes.
+describe("condition en la URL", () => {
+  it("AC-34: se lee como lista, sin vacíos ni repetidos y con tildes", () => {
+    expect(parse("condition=KM0").filters).toEqual({ condition: ["KM0"] });
+    expect(parse("condition=Ocasi%C3%B3n,,KM0,Ocasión").filters).toEqual({ condition: ["Ocasión", "KM0"] });
+  });
+
+  it("AC-34: va después del resto de filtros y antes del orden", () => {
+    expect(buildCatalogHref({ condition: ["KM0", "Ocasión"], fuel: ["Diésel"], drivetrain: ["4x4"] }, "km-asc")).toBe(
+      "/coches-segunda-mano?fuel=Di%C3%A9sel&drivetrain=4x4&condition=KM0%2COcasi%C3%B3n&sort=km-asc"
+    );
+  });
+
+  it("AC-34: ida y vuelta URL → filtros → URL con condition", () => {
+    const filters: FiltersData = { brand: ["Tesla"], fuel: ["Eléctrico"], condition: ["Seminuevo", "KM0"] };
+    const href = buildCatalogHref(filters, "price-asc");
+    const back = parseCatalogUrl(new URL(href, "https://lebauto.test").searchParams);
+    expect(back).toEqual({ filters, sort: "price-asc" });
+    expect(buildCatalogHref(back.filters, back.sort)).toBe(href);
+  });
+
+  it("AC-34: las URLs de antes, sin condition, quedan igual", () => {
+    const old = "/coches-segunda-mano?brand=Tesla%2CBMW&minPrice=1000&fuel=Di%C3%A9sel&environmental_tag=ECO&sort=km-asc";
+    const state = parseCatalogUrl(new URL(old, "https://lebauto.test").searchParams);
+    expect(state.filters.condition).toBeUndefined();
+    expect(buildCatalogHref(state.filters, state.sort)).toBe(old);
+  });
+});
