@@ -1,97 +1,16 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Button } from "@/common/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import { fetchElectricVehicles } from "@/app/supabase/supabase";
-import type { Car } from "@/lib/definitions";
-import {
-  Carousel,
-  CarouselApi,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/common/components/ui/carousel";
-import { useMediaQuery } from "@/common/hooks/useMediaQuery";
+import { Button } from "@/common/components/ui/button";
 import CarCardGrid from "@/common/components/CarCardGrid";
-import { CarCardSkeleton } from "@/common/components/CarCardSkeleton";
-import { useCarouselStore } from "@/lib/carouselStore";
+import type { HomeElectricVehicle } from "../home.vm";
+import { HomeCardsCarousel } from "./HomeCardsCarousel";
 
-const ELECTRIC_VEHICLES_CAROUSEL_ID = "electricVehiclesSectionCarousel";
+interface ElectricVehiclesSectionProps {
+  vehicles: HomeElectricVehicle[];
+}
 
-
-export function ElectricVehiclesSection() {
-  const [electricVehicles, setElectricVehicles] = useState<Car[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-
-  const [carouselApi, setCarouselApi] = useState<CarouselApi | undefined>();
-  const { setActiveSlide, getActiveSlide } = useCarouselStore();
-
-  const [initialCarouselIndex, setInitialCarouselIndex] = useState(() => {
-    return getActiveSlide(ELECTRIC_VEHICLES_CAROUSEL_ID) || 0;
-  });
-
-  // Carga en el cliente heredada (pasará a un Server Component en la fase de pods): el estado solo se
-  // actualiza cuando llega la respuesta, nunca de forma síncrona en el cuerpo del efecto.
-  useEffect(() => {
-    const loadElectricVehicles = async () => {
-      try {
-        const vehicles = await fetchElectricVehicles(8);
-        setElectricVehicles(vehicles);
-
-        const numItems = vehicles.length;
-        let currentStoredIndex = getActiveSlide(ELECTRIC_VEHICLES_CAROUSEL_ID) || 0;
-        
-        if (numItems > 0) {
-            if (currentStoredIndex >= numItems) {
-                currentStoredIndex = numItems - 1;
-                setActiveSlide(ELECTRIC_VEHICLES_CAROUSEL_ID, currentStoredIndex);
-            }
-        } else {
-            currentStoredIndex = 0;
-            setActiveSlide(ELECTRIC_VEHICLES_CAROUSEL_ID, currentStoredIndex);
-        }
-        setInitialCarouselIndex(currentStoredIndex);
-
-      } catch (error) {
-        console.error("Error fetching electric vehicles:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadElectricVehicles();
-  }, [getActiveSlide, setActiveSlide]);
-
-  useEffect(() => {
-    if (isDesktop || !carouselApi) {
-      return;
-    }
-    
-    if (carouselApi.selectedScrollSnap() !== initialCarouselIndex) {
-        carouselApi.scrollTo(initialCarouselIndex, true); 
-    }
-
-    const onSelect = () => {
-      if (carouselApi) {
-        setActiveSlide(
-          ELECTRIC_VEHICLES_CAROUSEL_ID,
-          carouselApi.selectedScrollSnap()
-        );
-      }
-    };
-    carouselApi.on("select", onSelect);
-
-    return () => {
-      if (carouselApi) {
-        carouselApi.off("select", onSelect);
-      }
-    };
-  }, [isDesktop, carouselApi, setActiveSlide, initialCarouselIndex]);
-
-
+// Server Component: los coches llegan en el HTML; solo el carrusel/cuadrícula responsive es isla de cliente.
+export function ElectricVehiclesSection({ vehicles }: ElectricVehiclesSectionProps) {
   return (
     <section className="py-20">
       <div className="container mx-auto">
@@ -110,67 +29,17 @@ export function ElectricVehiclesSection() {
           </Button>
         </div>
 
-        {isLoading ? (
-          isDesktop ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <CarCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : (
-            <div className="relative overflow-hidden">
-              <Carousel className="w-full" opts={{align: "start"}}>
-                <CarouselContent>
-                  {Array.from({ length: 2 }).map((_, i) => (
-                    <CarouselItem key={i} className="md:basis-[48%] sm:basis-[65%] basis-[85%]">
-                      <CarCardSkeleton />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-              </Carousel>
-            </div>
-          )
-        ) : electricVehicles.length === 0 ? (
-            <p className="text-center text-muted-foreground">No hay vehículos eléctricos destacados en este momento.</p>
-        ) :(
-          <>
-            {isDesktop && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {electricVehicles.slice(0, 4).map((vehicle) => (
-                  <CarCardGrid key={vehicle.id} car={vehicle} />
-                ))}
-              </div>
-            )}
-
-            {!isDesktop && (
-              <div className="relative overflow-hidden">
-                <Carousel
-                  className="w-full"
-                  setApi={setCarouselApi}
-                  opts={{
-                    align: "start",
-                    loop: electricVehicles.length > 1,
-                    startIndex: initialCarouselIndex,
-                    duration: 25,
-                  }}
-                >
-                  <CarouselContent>
-                    {electricVehicles.map((vehicle) => (
-                      <CarouselItem key={vehicle.id} className="md:basis-[48%] sm:basis-[65%] basis-[85%]">
-                        <CarCardGrid car={vehicle} />
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                  {electricVehicles.length > 1 && (
-                    <>
-                      <CarouselPrevious className="hidden sm:flex left-2 z-10" />
-                      <CarouselNext className="hidden sm:flex right-2 z-10" />
-                    </>
-                  )}
-                </Carousel>
-              </div>
-            )}
-          </>
+        {vehicles.length === 0 ? (
+          <p className="text-center text-muted-foreground">
+            No hay vehículos eléctricos destacados en este momento.
+          </p>
+        ) : (
+          <HomeCardsCarousel
+            carouselId="electricVehiclesSectionCarousel"
+            label="Vehículos eléctricos destacados"
+            controlsClassName="hidden sm:flex"
+            items={vehicles.map((vehicle) => ({ id: vehicle.id, content: <CarCardGrid car={vehicle} /> }))}
+          />
         )}
       </div>
     </section>

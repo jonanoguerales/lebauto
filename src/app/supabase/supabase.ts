@@ -473,35 +473,6 @@ export async function deleteFeature(id: string): Promise<boolean> {
   return true;
 }
 
-export async function fetchElectricVehicles(limit = 4): Promise<Car[]> {
-  const { data, error } = await supabaseClient
-    .from("cars")
-    .select("*")
-    .eq("fuel", "Eléctrico")
-    .limit(limit);
-
-  if (error) {
-    console.error("Error fetching electric vehicles:", error);
-    return [];
-  }
-
-  const carsWithImages = await Promise.all(
-    (data || []).map(async (car) => {
-      const { data: carImages } = await supabaseClient
-        .from("car_images")
-        .select("image_url")
-        .eq("car_id", car.id);
-
-      return mapCarFromDB({
-        ...car,
-        images: carImages ? carImages.map((img) => img.image_url) : [],
-      });
-    })
-  );
-
-  return carsWithImages || [];
-}
-
 // --- Funciones CRUD para Cargadores ---
 
 export async function fetchChargers(): Promise<Charger[]> {

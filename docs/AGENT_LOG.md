@@ -166,3 +166,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Decisiones del humano (tras el inventario): añadir a la portada `CategoriesSection` y `SubsidiesSection` (AC-1 pide «categorías» y «ayudas»); borrar `WhyElectricSection`, `RentingInfoSection` y `SearchSection` → T-10d.
 - Observaciones: el comentario de `scripts/seed/catalog-values.ts:8` apunta a rutas que ya no existen; quitar los `'use client'` que sobran (SellYourCar, RentingBanner y los dos AdvisorBanner) → T-20; accesibilidad de los carruseles y pausa de los testimonios → T-22.
 - Commit: 1ae98b8
+
+## T-10c · Datos de la portada en el servidor
+- Spec: specs/001-lebauto.md (AC-1 [mejora: sin `useEffect`], AC-11)
+- Vuelta 1 · Develop: `api/home.api.ts` (`getElectricVehicles(8)` y `getHomeChargers()` con `server-only`, `"use cache"` + `cacheLife("minutes")` y `createPublicClient`; mismas consultas que antes); mappers a VM (+tests); `home.container.tsx` con `Promise.all`; las dos secciones pasan a Server Components y comparten una isla `HomeCardsCarousel` que recibe las tarjetas ya renderizadas; fuera el `useEffect` de carga, los estados `loading`/`error`, `fetchElectricVehicles` y `ChargerCardSkeleton`; `carouselStore` pasa al pod; `id` del `h2` de cargadores y `aria-label` del carrusel · Testing: PASS (consultas iguales, HTML del servidor con 8 coches y 6 cargadores, 0 peticiones a Supabase desde el navegador (antes 10), `/` sigue ○, ahora 1m/1h; CLS igual o mejor que HEAD)
+- Observaciones: el paso de carrusel a cuadrícula al hidratar en escritorio, decidirlo con CSS en vez de `useMediaQuery`; sin JS el carrusel no se desplaza en móvil (scroll-snap) → Fase 5; comentario desactualizado en `charger-list.api.ts`; `HomeChargerRow` duplica el api-model de `charger-list` → T-14; `role="region"` redundante.
+- Commit: (ver siguiente)

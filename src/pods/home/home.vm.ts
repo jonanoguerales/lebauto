@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
+import type { CarCardGridData } from "@/common/components/CarCardGrid";
+import type { ChargerCardData } from "@/common/components/ChargerCard";
 
 export interface HomeHeroLink {
   href: Route;
@@ -38,3 +40,9 @@ export interface HomeLocation {
   hours: string[];
   hoursWeekend: string[];
 }
+
+/** Coche eléctrico de la portada: el contrato de CarCardGrid más el id para las claves de la lista. */
+export type HomeElectricVehicle = CarCardGridData & { id: string };
+
+/** Cargador de la portada: el contrato de ChargerCard. */
+export type HomeCharger = ChargerCardData;

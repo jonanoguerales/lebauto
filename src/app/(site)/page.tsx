@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Home } from "@/pods/home";
+import { HomeContainer } from "@/pods/home";
 
 export const metadata: Metadata = {
   title:
@@ -32,5 +32,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <Home />;
+  return <HomeContainer />;
 }

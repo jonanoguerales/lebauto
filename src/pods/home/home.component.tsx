@@ -18,20 +18,25 @@ import {
   sellYourCarBenefits,
   testimonials,
 } from "./home.data";
+import type { HomeCharger, HomeElectricVehicle } from "./home.vm";
 
-// Portada: contenido estático salvo coches y cargadores, que aún se cargan en el cliente (T-10c los llevará a un
-// container de servidor). Por eso de momento no hay container.
-export function Home() {
+interface HomeProps {
+  electricVehicles: HomeElectricVehicle[];
+  chargers: HomeCharger[];
+}
+
+// Portada: contenido estático más los coches eléctricos y cargadores que lee HomeContainer en el servidor.
+export function Home({ electricVehicles, chargers }: HomeProps) {
   return (
     <>
       <HeroSection links={heroLinks} highlights={heroHighlights} />
       {/* <SearchSection /> */}
-      <ElectricVehiclesSection />
+      <ElectricVehiclesSection vehicles={electricVehicles} />
       <SavingsCalculator />
       {/* <ChatBot /> */}
       <SellYourCarSection benefits={sellYourCarBenefits} />
       <RentingBanner />
-      <ElectricChargersSection />
+      <ElectricChargersSection chargers={chargers} />
       <ChargersAdvisorBanner />
       <BrandGrid brands={brands} />
       <DudasAdvisorBanner />
