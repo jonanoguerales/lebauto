@@ -189,4 +189,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-34, AC-35 nuevos; AC-1, AC-33)
 - Vuelta 1 · Develop: categorías Eléctricos, Km0 (`?condition=KM0`), Ocasión (`?condition=Ocasi%C3%B3n`) y Cargadores en rejilla de 1/2/4 columnas; borrados `furgoneta-img.png` y `caravana-img.png`; ayudas con texto general, sin importes, porcentajes ni programas con año, que remite a contacto; la tarjeta interior pasa de `<article>` a `<div>` porque Chromium dejaba sin nombre accesible el enlace que envuelve un `<article>` (fallo de T-10d); tests de AC-34 y AC-35 · Testing: PASS (href iguales a lo que lee el catálogo: Km0 da 1 y Ocasión 2; ayudas sin dígitos; `<div>` es la mejor opción frente a `aria-labelledby`)
 - Observaciones: la frase «te guiará en todo el proceso de solicitud… el máximo beneficio posible» es una promesa comercial → que la revise el humano; e2e del flujo portada → catálogo → cuando haya `e2e/`.
-- Commit: (ver siguiente)
+- Commit: 9b3711b
