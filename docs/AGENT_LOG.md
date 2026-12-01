@@ -183,4 +183,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-34 nuevo, AC-4)
 - Vuelta 1 · Develop (TDD): `condition` en `FiltersData`, `URL_PARAMS` (última clave antes de `sort`, así que las URL de antes no cambian), `LIST_KEYS`, `filterCars`, etiquetas, quitar filtros y contador; `ConditionFilter` («Estado», `fieldset`/`legend`) tras «Marca y modelo» en el aside y en el panel móvil; opciones KM0, Seminuevo y Ocasión («Reservado» y «Vendido» quedan fuera porque son disponibilidad); nota en T-14 para filtrar en el servidor · Testing: PASS (10 URL sin `condition` idénticas a HEAD de ida y vuelta; KM0 da 1, Ocasión 2 y las combinaciones son correctas)
 - Observaciones: casillas de 16 px (heredado, D-23) → Fase 5; confirmar con el humano si los reservados y vendidos deben seguir en el listado.
-- Commit: (ver siguiente)
+- Commit: 9721672
