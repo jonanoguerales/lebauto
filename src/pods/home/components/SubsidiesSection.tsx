@@ -19,7 +19,8 @@ export function SubsidiesSection({ subsidies }: { subsidies: HomeSubsidy[] }) {
             Ayudas y subvenciones
           </h2>
           <p className="text-lg text-muted-foreground">
-            Te ayudamos a aprovechar todas las ayudas disponibles para la compra de tu vehículo eléctrico
+            Te ayudamos a aprovechar las ayudas disponibles para la compra de tu vehículo eléctrico. Los importes y
+            requisitos cambian con la normativa: consúltanos el detalle de tu caso.
           </p>
         </div>
 

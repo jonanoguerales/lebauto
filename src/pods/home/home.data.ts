@@ -46,8 +46,9 @@ export const brands: HomeBrand[] = [
   { name: "Toyota", logo: "/logos-coches/toyota-logo.png" },
 ];
 
-// Solo las categorías con destino real: el catálogo filtra por combustible pero no por estado (Km0) y no hay
-// carrocerías «Furgoneta» ni «Caravana», así que esas tres se quitaron hasta que el catálogo las admita.
+// Solo las categorías con destino real (AC-34): Km0 y Ocasión filtran el catálogo por estado (`condition`, con el
+// valor exacto que lee `parseCatalogUrl`, codificado como lo haría `URLSearchParams`). Furgonetas y Caravanas no
+// vuelven porque el catálogo no tiene esas carrocerías ni datos para ellas.
 export const categories: HomeCategory[] = [
   {
     name: "Eléctricos",
@@ -55,8 +56,13 @@ export const categories: HomeCategory[] = [
     image: { src: "/seccion-categorias/electrico-img.png", width: 120, height: 80 },
   },
   {
+    name: "Km0",
+    href: "/coches-segunda-mano?condition=KM0",
+    image: { src: "/seccion-categorias/km0-img.png", width: 140, height: 86 },
+  },
+  {
     name: "Ocasión",
-    href: "/coches-segunda-mano",
+    href: "/coches-segunda-mano?condition=Ocasi%C3%B3n",
     image: { src: "/seccion-categorias/ocasion-img.png", width: 130, height: 77 },
   },
   {
@@ -66,26 +72,28 @@ export const categories: HomeCategory[] = [
   },
 ];
 
-// Importes y porcentajes heredados de la versión anterior: pendientes de revisar por negocio (vigencia del MOVES III).
+// Sin importes, porcentajes ni nombres de programas con edición (AC-35): cambian con la normativa, así que se
+// describen los tipos de ayuda y el detalle se consulta en /contacto.
 export const subsidies: HomeSubsidy[] = [
   {
     icon: FileCheck,
-    title: "Plan MOVES III",
-    description: "Hasta 7.000€ para particulares y 9.000€ para empresas en la compra de vehículos eléctricos.",
+    title: "Ayudas estatales a la compra",
+    description:
+      "Programas públicos de incentivos a la movilidad eléctrica que pueden reducir el precio de tu vehículo.",
     tone: "blue",
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "Ventajas fiscales",
+    description: "Deducciones y bonificaciones para particulares y autónomos según la normativa vigente.",
+    tone: "purple",
   },
   {
     icon: FileText,
     title: "Ayudas locales",
-    description: "Bonificaciones en el impuesto de circulación y estacionamiento gratuito en zonas reguladas.",
-    tone: "green",
-  },
-  {
-    icon: FileSpreadsheet,
-    title: "Deducciones fiscales",
     description:
-      "Hasta un 15% de deducción en el IRPF para autónomos y empresas por la compra de vehículos eléctricos.",
-    tone: "purple",
+      "Bonificaciones en el impuesto de circulación y aparcamiento en zonas reguladas, según tu municipio.",
+    tone: "green",
   },
 ];
 

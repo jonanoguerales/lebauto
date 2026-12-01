@@ -5,7 +5,7 @@ import { brands, categories, heroLinks, locations, organizationJsonLd, subsidies
 
 // T-10b · AC-1 / AC-2 (specs/001-lebauto.md): la portada muestra marcas, testimonios y ubicaciones, y desde el
 // hero se navega al catálogo, a vender y a renting. No hay lógica pura; se comprueba la integridad del contenido.
-describe("home.data (AC-1, AC-2)", () => {
+describe("home.data (AC-1, AC-2, AC-34, AC-35)", () => {
   it("AC-2: el hero enlaza con el catálogo, vender tu coche y renting", () => {
     expect(heroLinks.map((link) => link.href)).toEqual(["/coches-segunda-mano", "/gestion-de-venta", "/renting"]);
   });
@@ -33,15 +33,28 @@ describe("home.data (AC-1, AC-2)", () => {
     expect(organizationJsonLd.name).toBe("Lebauto");
   });
 
-  it("AC-1, AC-33: cada categoría enlaza a una ruta existente con filtros que entiende el catálogo", () => {
+  it("AC-1, AC-33, AC-34: cada categoría enlaza a una ruta existente con filtros que entiende el catálogo", () => {
+    expect(categories.map((category) => category.name)).toEqual(["Eléctricos", "Km0", "Ocasión", "Cargadores"]);
     expect(categories.map((category) => category.href)).toEqual([
       "/coches-segunda-mano?fuel=El%C3%A9ctrico",
-      "/coches-segunda-mano",
+      "/coches-segunda-mano?condition=KM0",
+      "/coches-segunda-mano?condition=Ocasi%C3%B3n",
       "/cargadores",
     ]);
-    const electric = new URL(categories[0].href, "https://lebauto.test");
-    expect(electric.searchParams.get("fuel")).toBe("Eléctrico");
+    const params = (index: number) => new URL(categories[index].href, "https://lebauto.test").searchParams;
+    expect(params(0).get("fuel")).toBe("Eléctrico");
     expect(new Set(categories.map((category) => category.name)).size).toBe(categories.length);
+  });
+
+  it("AC-34: Km0 y Ocasión filtran el catálogo por su estado exacto", () => {
+    const conditionOf = (name: string) => {
+      const href = categories.find((category) => category.name === name)?.href ?? "";
+      const [path, query = ""] = href.split("?");
+      expect(path).toBe("/coches-segunda-mano");
+      return [...new URLSearchParams(query).entries()];
+    };
+    expect(conditionOf("Km0")).toEqual([["condition", "KM0"]]);
+    expect(conditionOf("Ocasión")).toEqual([["condition", "Ocasión"]]);
   });
 
   it("AC-1: cada categoría tiene un dibujo existente en public/ con su tamaño real", () => {
@@ -52,12 +65,23 @@ describe("home.data (AC-1, AC-2)", () => {
     }
   });
 
-  it("AC-1: 3 ayudas con título único y descripción", () => {
+  it("AC-1, AC-35: 3 ayudas con título único y descripción", () => {
     expect(subsidies.map((subsidy) => subsidy.title)).toEqual([
-      "Plan MOVES III",
+      "Ayudas estatales a la compra",
+      "Ventajas fiscales",
       "Ayudas locales",
-      "Deducciones fiscales",
     ]);
     for (const subsidy of subsidies) expect(subsidy.description.length).toBeGreaterThan(0);
+  });
+
+  it("AC-35: las ayudas no publican importes, porcentajes ni programas con edición", () => {
+    const amountOrPercent = /\d[\d.,\s]*(€|%|euros?\b)|(€|%)\s*\d/i;
+    for (const { title, description } of subsidies) {
+      for (const text of [title, description]) {
+        expect(text).not.toMatch(amountOrPercent);
+        expect(text).not.toMatch(/\bMOVES\b/i);
+        expect(text).not.toMatch(/\d/);
+      }
+    }
   });
 });
