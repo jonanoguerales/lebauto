@@ -1,5 +1,13 @@
-import { Battery, ShieldCheck, Zap } from "lucide-react";
-import type { HomeBrand, HomeHeroHighlight, HomeHeroLink, HomeLocation, HomeTestimonial } from "./home.vm";
+import { Battery, FileCheck, FileSpreadsheet, FileText, ShieldCheck, Zap } from "lucide-react";
+import type {
+  HomeBrand,
+  HomeCategory,
+  HomeHeroHighlight,
+  HomeHeroLink,
+  HomeLocation,
+  HomeSubsidy,
+  HomeTestimonial,
+} from "./home.vm";
 
 // Contenido estático de la portada. Los coches y cargadores se cargan aparte (hoy en el cliente; T-10c).
 
@@ -36,6 +44,49 @@ export const brands: HomeBrand[] = [
   { name: "Ford", logo: "/logos-coches/ford-logo.png" },
   { name: "Land Rover", logo: "/logos-coches/land-rover-logo.png" },
   { name: "Toyota", logo: "/logos-coches/toyota-logo.png" },
+];
+
+// Solo las categorías con destino real: el catálogo filtra por combustible pero no por estado (Km0) y no hay
+// carrocerías «Furgoneta» ni «Caravana», así que esas tres se quitaron hasta que el catálogo las admita.
+export const categories: HomeCategory[] = [
+  {
+    name: "Eléctricos",
+    href: "/coches-segunda-mano?fuel=El%C3%A9ctrico",
+    image: { src: "/seccion-categorias/electrico-img.png", width: 120, height: 80 },
+  },
+  {
+    name: "Ocasión",
+    href: "/coches-segunda-mano",
+    image: { src: "/seccion-categorias/ocasion-img.png", width: 130, height: 77 },
+  },
+  {
+    name: "Cargadores",
+    href: "/cargadores",
+    image: { src: "/seccion-categorias/cargador-img.png", width: 70, height: 105 },
+  },
+];
+
+// Importes y porcentajes heredados de la versión anterior: pendientes de revisar por negocio (vigencia del MOVES III).
+export const subsidies: HomeSubsidy[] = [
+  {
+    icon: FileCheck,
+    title: "Plan MOVES III",
+    description: "Hasta 7.000€ para particulares y 9.000€ para empresas en la compra de vehículos eléctricos.",
+    tone: "blue",
+  },
+  {
+    icon: FileText,
+    title: "Ayudas locales",
+    description: "Bonificaciones en el impuesto de circulación y estacionamiento gratuito en zonas reguladas.",
+    tone: "green",
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "Deducciones fiscales",
+    description:
+      "Hasta un 15% de deducción en el IRPF para autónomos y empresas por la compra de vehículos eléctricos.",
+    tone: "purple",
+  },
 ];
 
 export const testimonials: HomeTestimonial[] = [

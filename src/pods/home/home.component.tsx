@@ -1,4 +1,5 @@
 import { BrandGrid } from "./components/BrandGrid";
+import { CategoriesSection } from "./components/CategoriesSection";
 import { ChargersAdvisorBanner } from "./components/ChargersAdvisorBanner";
 import { DudasAdvisorBanner } from "./components/DudasAdvisorBanner";
 import { ElectricChargersSection } from "./components/ElectricChargersSection";
@@ -8,14 +9,17 @@ import { LocationsSection } from "./components/LocationsSection";
 import { RentingBanner } from "./components/RentingBanner";
 import { SavingsCalculator } from "./components/SavingsCalculator";
 import { SellYourCarSection } from "./components/SellYourCarSection";
+import { SubsidiesSection } from "./components/SubsidiesSection";
 import { TestimonialsSection } from "./components/TestimonialsSection";
 import {
   brands,
+  categories,
   heroHighlights,
   heroLinks,
   locations,
   organizationJsonLd,
   sellYourCarBenefits,
+  subsidies,
   testimonials,
 } from "./home.data";
 import type { HomeCharger, HomeElectricVehicle } from "./home.vm";
@@ -30,15 +34,16 @@ export function Home({ electricVehicles, chargers }: HomeProps) {
   return (
     <>
       <HeroSection links={heroLinks} highlights={heroHighlights} />
-      {/* <SearchSection /> */}
       <ElectricVehiclesSection vehicles={electricVehicles} />
       <SavingsCalculator />
+      <SubsidiesSection subsidies={subsidies} />
       {/* <ChatBot /> */}
       <SellYourCarSection benefits={sellYourCarBenefits} />
       <RentingBanner />
       <ElectricChargersSection chargers={chargers} />
       <ChargersAdvisorBanner />
       <BrandGrid brands={brands} />
+      <CategoriesSection categories={categories} />
       <DudasAdvisorBanner />
       <TestimonialsSection testimonials={testimonials} />
       <LocationsSection locations={locations} />

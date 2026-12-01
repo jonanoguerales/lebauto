@@ -15,6 +15,21 @@ export interface HomeHeroHighlight {
   description: string;
 }
 
+/** Categoría de la portada: enlace a una ruta que existe y dibujo decorativo de public/ con su tamaño real. */
+export interface HomeCategory {
+  name: string;
+  href: Route;
+  image: { src: string; width: number; height: number };
+}
+
+/** Ayuda o subvención de la portada; `tone` elige la paleta de la tarjeta. */
+export interface HomeSubsidy {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  tone: "blue" | "green" | "purple";
+}
+
 export interface HomeBrand {
   name: string;
   /** Ruta del logo dentro de public/. */
