@@ -177,4 +177,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-1, AC-33)
 - Vuelta 1 · Develop: `CategoriesSection` después de `BrandGrid` y `SubsidiesSection` después de `SavingsCalculator`, las dos como Server Components con datos en `home.data.ts`/`vm` y test; categorías en rejilla (`<Link>` > `<article>` > `<h3>`, guía `card`) en lugar del Carousel de cliente, con imágenes a tamaño real, `alt=""` y sin `priority`; enlaces reales (Eléctricos → `?fuel=Eléctrico`, Ocasión → catálogo, Cargadores → `/cargadores`); se quitan Km0, Furgonetas y Caravanas porque no se pueden filtrar; ayudas con `aria-labelledby`, iconos `aria-hidden` y botón de 44 px; borradas `WhyElectricSection`, `RentingInfoSection` y `SearchSection` · Testing: PASS (enlaces y filtro comprobados, `/` sigue ○ 1m 1h, la isla se reduce)
 - Decisiones del humano tras la entrega: recuperar Km0 (y que Ocasión filtre de verdad) con un filtro por estado en el catálogo → T-07d + T-10f; cambiar las cifras de ayudas por un texto prudente sin cifras → T-10e.
-- Commit: (ver siguiente)
+- Commit: d0923e7
