@@ -28,6 +28,8 @@ se pide, lo divides en tareas pequeñas, se las encargas al subagente **develop*
 5. **Cierre** — con PASS: registra la tarea en `docs/AGENT_LOG.md` (formato abajo), haz un commit
    `tipo(ámbito): descripción` indicando en el cuerpo `Develop ⇄ Testing: N vuelta(s)` y súbelo a GitHub
    (`git push`), para que el historial del equipo quede público tarea a tarea.
+   En el mismo commit, actualiza `docs/PENDIENTES.md`: añade cada fallo, deuda o decisión pendiente que hayan
+   detectado Develop o Testing (con origen y tarea destino) y marca `[x]` con el commit lo que la tarea haya resuelto.
 
 Reglas del Orquestador:
 - Una tarea = una cosa verificable. Si un encargo toca más de un pod o más de ~300 líneas, divídelo.

@@ -1,0 +1,99 @@
+# Pendientes y fallos conocidos
+
+Lista viva de **lo que falla o falta por arreglar** en Lebauto. La mantiene el Orquestador: cada vez que Develop o
+Testing detectan un fallo, una deuda o una decisión pendiente, se añade aquí; cuando una tarea lo resuelve, se
+marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es el trabajo pendiente real.
+
+- **Origen:** tarea en la que se detectó (detalle en `docs/AGENT_LOG.md`).
+- **Destino:** tarea del `docs/REFACTOR_PLAN.md` que lo debería resolver (o «humano» si es una decisión).
+- «Heredado» = ya fallaba antes del refactor.
+
+## 1. Fallos que ve el usuario
+
+| | Fallo | Dónde | Origen | Destino |
+|---|---|---|---|---|
+| [ ] | El flujo de **renting del chatbot** termina en «Lo siento, ha ocurrido un error interno» (paso `thankYouLeadGeneral` inexistente). Heredado. | `pods/chatbot/flows/renting.flow.ts` | T-11d | Tarea chatbot (humano: texto de cierre) |
+| [ ] | En **soporte del chatbot**, «Sí, ¡gracias!» lleva al mismo error (`support_anotherQuestion_or_end` inexistente); `sellCar_thankYou` y `renting_thankYou` tampoco existen. Heredado. | `pods/chatbot/flows/` | T-11d | Tarea chatbot |
+| [ ] | «Te mostraré algunos coches…» del chatbot **no lleva al catálogo** (`navigateTo` solo compacta el popup). Heredado. | `pods/chatbot` | T-11d | Tarea chatbot |
+| [ ] | «Atrás» del chatbot **duplica mensajes** y a veces vuelve a otro paso. Heredado. | `pods/chatbot` | T-11d | Tarea chatbot |
+| [ ] | Estado vacío del catálogo **sin botón «limpiar filtros»** (AC-7). Heredado. | `pods/car-catalog/components/CarList.tsx` | T-07c | T-14 |
+| [ ] | Precio máximo incoherente: el campo muestra 100000 pero al vaciarlo se aplica 1000000. Heredado. | `pods/car-catalog/components/carFilterRanges.ts` | T-07c | T-14 |
+| [ ] | El **skeleton de recarga** no aparece al filtrar (filtrado en cliente) (AC-8). | catálogo | T-07a/T-07c | T-14 |
+| [ ] | Errores del **formulario de venta en inglés** (mensajes por defecto de Zod) (AC-17, D-25). Heredado. | `pods/sell-car/sell-car.schema.ts` | T-11a | T-21 |
+| [ ] | Error de login de Supabase en inglés («Invalid login credentials») (AC-22). Heredado. | `pods/sign-in` | T-11c | T-17 |
+| [ ] | Título del login «Sign in» en inglés y placeholder «Tú contraseña» (debe ser «Tu»). Heredado. | `pods/sign-in/components/SignInForm.tsx` | T-06/T-11c | T-17 |
+| [ ] | Un **slug inexistente** (coche o cargador) muestra la página 404 pero responde **HTTP 200** (`notFound()` dentro de `Suspense`). Heredado. | fichas `[slug]` | T-08a/T-09 | Fase 4 |
+| [ ] | Formularios de **contacto y venta no funcionan sin JavaScript** (contacto usa react-hook-form con `onSubmit`) (D-21). Heredado. | `pods/contact`, `pods/sell-car` | T-11b | T-21 |
+| [ ] | El resultado de contacto y venta **solo se ve en un aviso** que se cierra solo (sonner); debe verse también en la página. Heredado. | formularios | T-04b | T-21 |
+| [ ] | **Spinners y skeletons no se animan** (`animate-spin`/`animate-pulse` anulados, como en Tailwind 3). Heredado. | `styles/global.css` | T-03 | T-22 |
+| [ ] | Sin JS, el carrusel de la portada no se puede desplazar en móvil (`overflow-hidden`). | `pods/home/components/HomeCardsCarousel.tsx` | T-10c | Fase 5 |
+| [ ] | En escritorio, la portada pasa de carrusel a cuadrícula al hidratar (decidir con CSS en vez de `useMediaQuery`). Heredado. | `pods/home` | T-10c | Fase 5 |
+| [ ] | En móvil, el catálogo salta de lista a cuadrícula al hidratar. Heredado. | `pods/car-catalog` | T-05d | Fase 5 |
+| [ ] | Enlace «Ver todas las ofertas» de renting usa `?tipo=renting`, que el catálogo no entiende. Heredado. | `pods/renting` | T-10a | Tarea de contenido |
+| [ ] | Potencia de cargadores sin formato español («7.4 kW»); `{x && …}` pintaría «0». | `pods/charger-detail` | T-09 | Fase 5 |
+| [ ] | Imagen OG del listado de cargadores (`/cargadores/cargador-opengraph.png`) no existe. | `/cargadores` | T-09 | Fase 5 (SEO) |
+| [ ] | JSON-LD de la portada con teléfono y dirección de ejemplo. | `pods/home/home.data.ts` | plan | Fase 5 (SEO) |
+
+## 2. Decisiones pendientes del humano
+
+| | Decisión | Origen |
+|---|---|---|
+| [ ] | Textos de cierre de los flujos de renting y soporte del chatbot (o que los proponga el Orquestador). | T-11d |
+| [ ] | ¿Los coches **Reservados/Vendidos** deben seguir saliendo en el catálogo? (hoy salen; no son opción del filtro «Estado»). | T-07d |
+| [ ] | Frase de ayudas «te guiará en todo el proceso de solicitud… el máximo beneficio posible»: ¿el concesionario tramita las ayudas? Si no, suavizarla. | T-10e |
+| [ ] | «© 2025» fijo en el email de confirmación de contacto: ¿año actual? | T-05b |
+| [ ] | Páginas de financiación, garantía, FAQ y legales: hoy los enlaces apuntan a `/contacto` o se quitaron; ¿se crean? | T-02c |
+| [ ] | Sign-up, recuperar y restablecer contraseña (desactivados con `_`): ¿se borran o se rehacen? | T-17 |
+| [ ] | ¿Se conecta el chatbot a la IA (`/api/chat`, RAG)? Hoy nadie lo llama. | T-24 |
+| [ ] | Renovar el token de Hugging Face caducado en `.env.local` (y rellenar `OPENROUTER_API_KEY`, `CORREO_*`). | T-05a |
+| [ ] | `SUPABASE_SECRET_KEY` + `pnpm db:upload-storage` (imágenes en Storage). | T-00b |
+
+## 3. Accesibilidad (D-20 … D-26)
+
+| | Pendiente | Dónde | Destino |
+|---|---|---|---|
+| [ ] | Galería de la ficha: Enter no abre el visor; el foco no vuelve al cerrar; dos botones de cerrar; controles anidados en `role="button"`; ampliar solo con hover; flechas de 32 px; sin `role="status"`/`aria-roledescription`; slide sin reduced motion; Escape duplicado; scroll bloqueado con `overflow` en `body` (pasar a `<dialog>`). | `pods/car-detail/components/CarGallery*` | Fase 5 |
+| [ ] | Popup del chatbot: no es `<dialog>`, sin nombre accesible ni gestión de foco, no cierra con Esc, mensajes sin `aria-live`, bloqueo de scroll en `body`, botones de 32 px. | `pods/chatbot/components` | Fase 5 |
+| [ ] | Filtros del catálogo: X de etiquetas sin `aria-label`/`type`; `Label` sin asociar en carrocería/puertas/plazas; falta `fieldset`/`legend`; `alt` repetido en la etiqueta medioambiental; marcas sin `aria-expanded`; `h3` antes del `h1`; casillas de 16 px. | `pods/car-catalog/components/filters` | Fase 5 |
+| [ ] | Formularios: `aria-invalid`/`aria-describedby` en errores, `autocomplete`, foco al primer error, `role="status"` del resultado; `z.flattenError` en vez de `flatten()`. | contacto, venta, login | T-21 / T-17 |
+| [ ] | Avisos (sonner): `popover="manual"`, no cerrarse solos los importantes, X de 44 px. | `common/components/ui/sonner.tsx` | T-22 |
+| [ ] | Carruseles de la portada sin región `role="status"`; testimonios avanzan solos sin pausa ni reduced motion. | `pods/home` | T-22 |
+| [ ] | Menú móvil curvo (framer-motion) sin reduced motion y pierde el foco al navegar; falta enlace «Saltar al contenido». | `layouts/site` | Fase 5 |
+| [ ] | Navbar: botones de teléfono/WhatsApp con `aria-label` de chat y `<a>` dentro de `<button>`. | `layouts/site/components/Navbar.tsx` | Fase 5 |
+| [ ] | `CarLocationInfo` usa `onClick` con `window.location` en vez de enlaces `tel:`/mapa (no funciona sin JS). | `pods/car-detail` | Fase 5 |
+| [ ] | FAQ de contacto y renting: pasar a `<details>`; doble `h2` en contacto; jerarquía de encabezados del hero de renting. | `pods/contact`, `pods/renting` | Fase 5 |
+| [ ] | Contraste: `FormMessage` de error apenas visible; scrollbar personalizado 1,5:1 (mín. 3:1). | `common` | T-17 / T-22 |
+| [ ] | Enlaces sociales del footer con `href="#"` y < 44 px. | `layouts/site/components/Footer.tsx` | Fase 5 |
+| [ ] | Animaciones de tw-animate-css (diálogos, menús) sin `prefers-reduced-motion`. | global | T-22 |
+
+## 4. Seguridad y datos
+
+| | Pendiente | Dónde | Destino |
+|---|---|---|---|
+| [ ] | HTML de los emails sin escapar los datos del usuario (D-15). | `core/mail/templates` | T-25 |
+| [ ] | Leads del chatbot sin validar con Zod; `userData.email` usado como destinatario sin validar. | `pods/chatbot/api` | T-25 |
+| [ ] | Honeypot y límite de envíos en contacto, venta y leads. | formularios | T-25 |
+| [ ] | `console.log`/`console.error` con datos personales en los flujos y acciones del chatbot. | `pods/chatbot` | T-25 |
+| [ ] | `/api/chat` devuelve `error.message` al cliente (D-16). | `app/api/chat/route.ts` | T-24 |
+| [ ] | `/auth/callback` sin validar `redirect_to`; dashboard sin chequeo de admin en el layout (D-13); cookies del proxy en redirecciones. | auth | T-17 |
+| [ ] | `signInAction` con su propio cliente de cookies persistentes; `AuthButton` con cliente de navegador y lectura del usuario en un efecto; `signOutAction` sin uso. | `pods/sign-in`, `layouts/dashboard` | T-17 |
+| [ ] | `deleteCar` borra de `car_documents` en vez de `documentos`. | `app/supabase/supabase.ts` | T-15 |
+
+## 5. Calidad técnica y rendimiento
+
+| | Pendiente | Dónde | Destino |
+|---|---|---|---|
+| [ ] | N+1 de imágenes y características en catálogo, ficha y portada; consultas duplicadas entre pods (`fetchCatalogCars`/`fetchCars`, `HomeChargerRow`). | `api/` de los pods, `app/supabase/supabase.ts` | T-14 |
+| [ ] | Filtrado solo en servidor con `range()` (incluido `condition`), y volver a `router.replace` + skeleton. | `pods/car-catalog` | T-14 |
+| [ ] | Unificar `CarRow` con las columnas del concesionario (tipos `Database`). | `lib/definitions.ts` | T-13/T-14 |
+| [ ] | Quitar los `instant = false`, `cacheTag`/invalidación, decidir `partialPrefetching`. | rutas | Fase 4 |
+| [ ] | `'use client'` que sobran: SellYourCar, RentingBanner, los dos AdvisorBanner, `CarCardSkeleton`. | `pods/home`, `common` | T-20 |
+| [ ] | sonner suma ~45 KB a todas las páginas (montado en el layout raíz). | `app/layout.tsx` | T-20 |
+| [ ] | Retirar `tailwind-v3-compat.css` cuando los `space-*` pasen a `gap`. | `styles` | Fase 5 |
+| [ ] | `Pagination` sin usos (usarlo en T-14 o borrarlo). | `common/components/Pagination.tsx` | T-14 |
+| [ ] | `CarCardGrid` con dominio dentro de `common/`. | `common/components` | revisar |
+| [ ] | Ficheros que siguen grandes: `VehicleFormDialog` (879), `ChargerFormDialog`, dashboard. | `features/dashboard` | T-12 |
+| [ ] | Tests e2e (Playwright) de los flujos principales: catálogo, ficha, contacto, venta, login, portada → catálogo. | `e2e/` | T-26 |
+| [ ] | Comentarios desactualizados: `scripts/seed/catalog-values.ts:8`, `charger-list.api.ts`. | varios | limpieza |
+| [ ] | Actualizar la skill modern-web-guidance (hay versión 2026_11_26). | `.claude/skills` | mantenimiento |
+| [ ] | Dashboard sin revisar en el navegador (no hay usuario de prueba con sesión). | dashboard | T-12/T-15 |
