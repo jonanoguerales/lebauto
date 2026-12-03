@@ -195,4 +195,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-15, AC-17, AC-20)
 - Vuelta 1 · Develop: `src/pods/sell-car/` con `api/sell-car.actions.ts` (`submitSellCarForm`, `'use server'`, +test con el transporter simulado), `sell-car.schema.ts` (+test), data, vm, component, 7 componentes (SellCarForm con `git mv`) y barrel; `sendValuationEmail` sube a `core/mail/valuation.ts` (lo comparte el chatbot); `page.tsx` pasa de 309 a 44 líneas; salen de `lib/` `sellCarSchema`, `SellCarFormData` y `SellCarFormState` · Testing: PASS (acción y emails idénticos a HEAD, capturas y errores iguales, `/gestion-de-venta` sigue ○)
 - Observaciones: errores de Zod en inglés (AC-17/D-25, ya pasaba antes) y `flatten()` obsoleto → requisito de T-21, anotado en el plan; e2e de AC-15/AC-17 → T-26.
-- Commit: (ver siguiente)
+- Commit: 8bc6982
