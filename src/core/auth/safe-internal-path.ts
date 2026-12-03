@@ -1,3 +1,4 @@
+import "server-only";
 import type { Route } from "next";
 
 const BASE = "http://internal";
@@ -7,6 +8,7 @@ const DOT_SEGMENT = /\/(?:\.|%2e){1,2}(?=\/|\?|#|$)/i;
 // Ruta que el navegador trataría como de otro host.
 const HOST_RELATIVE = /^\/[\/\\]/;
 
+// Lo usan forgotPasswordAction y, en T-17, el route handler /auth/callback.
 // Devuelve la ruta interna normalizada (path + query) o null si `raw` podría salir del sitio (D-15).
 // Rechaza caracteres de control, espacios y barras invertidas antes de parsear: el analizador WHATWG
 // elimina tabuladores y saltos de línea, así que «/\t/evil.com» acabaría en otro host. También rechaza

@@ -105,6 +105,7 @@ Orden: un pod por tarea, empezando por `car-catalog` y `car-detail`, que son el 
 - **T-17 Auth:** solo Supabase Auth.
   - Se borran las acciones muertas de sign-up y reset que apuntaban a `/protected`, o se rehacen si las quieres.
   - Se validan los `redirect_to` y se elimina el cliente duplicado de `signInAction` y de `AuthButton`.
+  - **Pendiente de T-11c:** el error de Supabase en español (AC-22), el título «Sign in» → «Iniciar sesión» (D-25), «Tú contraseña» → «Tu contraseña», el contraste de `FormMessage` (D-24), `aria-invalid`/`aria-describedby` cuando hay error, el `div` sobrante en `SignInForm`, y decidir qué hacer con `signOutAction`, que no se usa.
 
 ## Fase 4 — Renderizado y caché con Next 16 (T-18 … T-20)
 Siguiendo las skills `nextjs-rendering-strategy` y `next-cache-components-*`:

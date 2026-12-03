@@ -202,3 +202,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `src/pods/contact/` con `api/contact.actions.ts` (`submitContactForm` idéntica, +test con el transporter simulado), `contact.schema.ts` (+test movido desde `lib/validations.test.ts`), data (FAQ, datos de contacto, URL del mapa), vm, component, ContactForm (isla, `git mv`), ContactFaq (sin `'use client'`), ContactMap, Hero, Message, Visit y barrel; página fina; `features/contact` borrado; `lib/validations.ts` queda solo con `chargerSchema` (lo usa el dashboard) · Testing: PASS (acción y datos idénticos a HEAD, `<main>` igual, `/contacto` sigue ○)
 - Observaciones: el formulario sin JS, `autocomplete` y `role="status"` → T-21; honeypot, límite y escapado del HTML del email → T-25; doble `h2` en la FAQ y acordeón con `<details>` → rediseño o Fase 5.
 - Commit: 7277039
+
+## T-11c · Pod sign-in
+- Spec: specs/001-lebauto.md (AC-22, AC-23, AC-29)
+- Vuelta 1 · Develop: `src/pods/sign-in/` con `api/sign-in.actions.ts` (`signInAction` idéntica, con su cliente de cookies persistentes; +test con `@supabase/ssr` simulado), container, component, `SignInForm` (Server Component), `sign-in.mappers.ts` (`toFormMessage`, +test) y barrel; `encodedRedirect` y `safeInternalPath` (+test) pasan a `core/auth` con `server-only`; `src/utils/utils.ts` borrado; `signOutAction` no se mueve (no se usa); las acciones desactivadas siguen en `actions.ts` hasta T-17. El Orquestador acepta `id`/`autocomplete`/`type="email"` en los inputs y el error con `role="alert"` (D-20, D-26, sin cambio visual) · Testing: PASS (acción idéntica, error sin JS y escapado, capturas idénticas a HEAD, `/sign-in` sigue ƒ)
+- Observaciones: pendientes anotados en T-17 del plan (error en inglés, «Sign in», «Tú contraseña», contraste de `FormMessage`, `aria-*`, `signOutAction`).
+- Commit: (ver siguiente)

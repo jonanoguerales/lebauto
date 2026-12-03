@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toSafeInternalPath } from "./safeInternalPath";
+import { toSafeInternalPath } from "./safe-internal-path";
 
 // T-02a (D-15): el redirect de forgotPasswordAction solo acepta rutas internas.
 describe("toSafeInternalPath (T-02a, D-15)", () => {

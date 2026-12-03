@@ -1,12 +1,10 @@
 "use server";
 
-import { encodedRedirect } from "@/utils/utils";
+import { encodedRedirect } from "@/core/auth/encoded-redirect";
 import { createClient } from "@/core/supabase/server";
-import { getPublicEnv } from "@/core/env.public";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { toSafeInternalPath } from "@/utils/safeInternalPath";
-import { createServerClient } from "@supabase/ssr";
+import { toSafeInternalPath } from "@/core/auth/safe-internal-path";
 import {
   sendMail,
   sendCompanyMail,
@@ -140,6 +138,9 @@ export async function submitSupportEmailLead(userData: UserData) {
     }
 }
 
+// Acciones de auth desactivadas (sign-up, forgot y reset: sus páginas están en carpetas con «_») y signOutAction,
+// que no usa nadie (AuthButton cierra sesión en el cliente). Se quedan aquí hasta T-17, que decide si se borran o se
+// rehacen. El inicio de sesión vive en el pod sign-in.
 export const signUpAction = async (formData: FormData) => {
   const email = formData.get("email")?.toString();
   const password = formData.get("password")?.toString();
@@ -172,46 +173,6 @@ export const signUpAction = async (formData: FormData) => {
       "Gracias por registrarte, te hemos enviado un email de confirmación"
     );
   }
-};
-
-export const signInAction = async (formData: FormData) => {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-
-  const cookieStore = await cookies();
-
-  const env = getPublicEnv();
-  // Cliente propio del login: guarda las cookies con sus opciones completas (el de core/supabase/server
-  // las convierte en cookies de sesión). Pasa al pod sign-in en su tarea.
-  const supabase = createServerClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        },
-      },
-    }
-  );
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (error || !data.session) {
-    return encodedRedirect(
-      "error",
-      "/sign-in",
-      error?.message || "Error en la autenticación"
-    );
-  }
-
-  return redirect("/dashboard");
 };
 
 export const forgotPasswordAction = async (formData: FormData) => {

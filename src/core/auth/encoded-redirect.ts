@@ -1,12 +1,12 @@
+import "server-only";
 import type { Route } from "next";
 import { redirect } from "next/navigation";
 
 /**
- * Redirects to a specified path with an encoded message as a query parameter.
- * @param {('error' | 'success')} type - The type of message, either 'error' or 'success'.
- * @param {string} path - The path to redirect to.
- * @param {string} message - The message to be encoded and added as a query parameter.
- * @returns {never} This function doesn't return as it triggers a redirect.
+ * Redirige a `path` con un mensaje codificado en la query (`?error=…` o `?success=…`).
+ * Vive en core/auth porque la usan la acción del pod sign-in y las acciones de auth desactivadas que siguen en
+ * app/actions/actions.ts hasta T-17: así no se duplica ni se importa entre pods.
+ * `redirect()` lanza, así que esta función nunca devuelve.
  */
 export function encodedRedirect(
   type: "error" | "success",
