@@ -1,8 +1,8 @@
 import {
   submitSupportCallbackLead,
   submitSupportEmailLead,
-} from "@/app/actions/actions";
-import type { ChatStep, UserData, ChatButtonOption } from "../chatFlowTypes";
+} from "../api/chatbot.actions";
+import type { ChatStep, ChatButtonOption } from "../chatbot.vm";
 
 const faqData: Array<{ keywords: string[]; answer: string }> = [
   {
@@ -57,7 +57,7 @@ const findFAQAnswer = (question: string): string | null => {
   return null;
 };
 
-export { faqData, findFAQAnswer };
+export { findFAQAnswer };
 
 export const supportFlowSteps: Record<string, ChatStep> = {
   support_entry: { 

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ChatState } from './chatFlowTypes';
+import type { ChatState } from './chatbot.vm';
 
 const initialChatStoreState: Omit<ChatState, 
   'addMessageToStore' | 

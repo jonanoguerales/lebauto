@@ -1,5 +1,5 @@
-import type { ChatStep } from '../chatFlowTypes';
-import { submitSellCarChatLead, submitPhoneValuationLead } from '@/app/actions/actions';
+import type { ChatStep } from '../chatbot.vm';
+import { submitSellCarChatLead, submitPhoneValuationLead } from '../api/chatbot.actions';
 
 export const sellCarFlowSteps: Record<string, ChatStep> = {
   sellCar_askName: {

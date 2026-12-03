@@ -1,6 +1,4 @@
-// El botón del chat es del chatbot: se queda junto a él hasta que T-11 lo lleve a `pods/chatbot`
-// y entonces este import pasará a ser el barrel del pod.
-import GlobalChatButton from "@/components/GlobalChatButton";
+import { GlobalChatButton } from "@/pods/chatbot";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 

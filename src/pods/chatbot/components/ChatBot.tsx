@@ -4,9 +4,9 @@ import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
 import { CardContent, CardFooter } from "@/common/components/ui/card";
 import { Send, UserCircle2, ArrowLeft, BotMessageSquare, Loader2 } from "lucide-react";
-import { chatFlow } from "@/lib/chatFlow";
-import { useChatStore } from '@/lib/chatStore';
-import type { ChatMessageInStore, ChatButtonOption, UserData } from '@/lib/chatFlowTypes';
+import { chatFlow } from "../chatbot.flow";
+import { useChatStore } from "../chatbot.store";
+import type { ChatMessageInStore, ChatButtonOption, UserData } from "../chatbot.vm";
 
 interface ChatMessageWithLoading extends ChatMessageInStore {
   isLoadingAction?: boolean;

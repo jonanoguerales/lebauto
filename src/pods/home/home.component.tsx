@@ -37,7 +37,6 @@ export function Home({ electricVehicles, chargers }: HomeProps) {
       <ElectricVehiclesSection vehicles={electricVehicles} />
       <SavingsCalculator />
       <SubsidiesSection subsidies={subsidies} />
-      {/* <ChatBot /> */}
       <SellYourCarSection benefits={sellYourCarBenefits} />
       <RentingBanner />
       <ElectricChargersSection chargers={chargers} />
@@ -47,7 +46,6 @@ export function Home({ electricVehicles, chargers }: HomeProps) {
       <DudasAdvisorBanner />
       <TestimonialsSection testimonials={testimonials} />
       <LocationsSection locations={locations} />
-      {/* <ContactButtons estado="desktop" /> */}
       {/* Datos estructurados para SEO; se escapa «<» como indica la guía de JSON-LD de Next.js. */}
       <script
         type="application/ld+json"

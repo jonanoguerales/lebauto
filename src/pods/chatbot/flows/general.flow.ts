@@ -1,4 +1,4 @@
-import type { ChatStep, ChatButtonOption } from '../chatFlowTypes';
+import type { ChatStep, ChatButtonOption } from '../chatbot.vm';
 
 export const initialChatOptionsBase: ChatButtonOption[] = [
   { label: 'Comprar un coche', nextStepId: 'buyCar_start', value: 'comprar_coche' },

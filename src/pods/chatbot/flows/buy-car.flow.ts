@@ -1,4 +1,4 @@
-import type { ChatStep } from '../chatFlowTypes';
+import type { ChatStep } from '../chatbot.vm';
 
 const parseBuyCarQueryToFilters = (query: string, existingFiltersString?: string): string => {
   const lowerQuery = query.toLowerCase();

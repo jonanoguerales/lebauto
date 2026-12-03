@@ -9,7 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/common/components/ui/tooltip";
-import { ChatBotPopupWrapper } from "@/features/chatbot/components/ChatBotPopupWrapper";
+import { ChatBotPopupWrapper } from "./ChatBotPopupWrapper";
 
 export default function GlobalChatButton() {
   const [isChatOpen, setIsChatOpen] = useState(false);

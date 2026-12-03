@@ -4,8 +4,8 @@ import { Button } from "@/common/components/ui/button";
 import { CardHeader, CardTitle } from "@/common/components/ui/card";
 import { Bot as BotIcon, X as XIcon, ChevronsDownUp } from "lucide-react";
 import ChatBotInternal from "./ChatBot";
-import { useChatStore } from "@/lib/chatStore";
-import { chatFlow } from "@/lib/chatFlow";
+import { useChatStore } from "../chatbot.store";
+import { chatFlow } from "../chatbot.flow";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
 
 interface ChatBotPopupWrapperProps {

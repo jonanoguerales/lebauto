@@ -1,4 +1,4 @@
-import type { ChatStep, UserData } from '../chatFlowTypes';
+import type { ChatStep, UserData } from '../chatbot.vm';
 
 export const recommendationFlowSteps: Record<string, ChatStep> = {
     recommend_start: {

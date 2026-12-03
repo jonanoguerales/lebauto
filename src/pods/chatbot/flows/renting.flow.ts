@@ -1,4 +1,4 @@
-import type { ChatStep } from '../chatFlowTypes';
+import type { ChatStep } from '../chatbot.vm';
 export const rentingFlowSteps: Record<string, ChatStep> = {
     renting_askName: { 
         id: 'renting_askName', 
