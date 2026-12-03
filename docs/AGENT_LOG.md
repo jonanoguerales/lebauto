@@ -207,4 +207,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-22, AC-23, AC-29)
 - Vuelta 1 · Develop: `src/pods/sign-in/` con `api/sign-in.actions.ts` (`signInAction` idéntica, con su cliente de cookies persistentes; +test con `@supabase/ssr` simulado), container, component, `SignInForm` (Server Component), `sign-in.mappers.ts` (`toFormMessage`, +test) y barrel; `encodedRedirect` y `safeInternalPath` (+test) pasan a `core/auth` con `server-only`; `src/utils/utils.ts` borrado; `signOutAction` no se mueve (no se usa); las acciones desactivadas siguen en `actions.ts` hasta T-17. El Orquestador acepta `id`/`autocomplete`/`type="email"` en los inputs y el error con `role="alert"` (D-20, D-26, sin cambio visual) · Testing: PASS (acción idéntica, error sin JS y escapado, capturas idénticas a HEAD, `/sign-in` sigue ƒ)
 - Observaciones: pendientes anotados en T-17 del plan (error en inglés, «Sign in», «Tú contraseña», contraste de `FormMessage`, `aria-*`, `signOutAction`).
-- Commit: (ver siguiente)
+- Commit: 11c2af4
