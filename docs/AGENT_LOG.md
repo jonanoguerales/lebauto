@@ -201,4 +201,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-14, AC-16, AC-17)
 - Vuelta 1 · Develop: `src/pods/contact/` con `api/contact.actions.ts` (`submitContactForm` idéntica, +test con el transporter simulado), `contact.schema.ts` (+test movido desde `lib/validations.test.ts`), data (FAQ, datos de contacto, URL del mapa), vm, component, ContactForm (isla, `git mv`), ContactFaq (sin `'use client'`), ContactMap, Hero, Message, Visit y barrel; página fina; `features/contact` borrado; `lib/validations.ts` queda solo con `chargerSchema` (lo usa el dashboard) · Testing: PASS (acción y datos idénticos a HEAD, `<main>` igual, `/contacto` sigue ○)
 - Observaciones: el formulario sin JS, `autocomplete` y `role="status"` → T-21; honeypot, límite y escapado del HTML del email → T-25; doble `h2` en la FAQ y acordeón con `<details>` → rediseño o Fase 5.
-- Commit: (ver siguiente)
+- Commit: 7277039
