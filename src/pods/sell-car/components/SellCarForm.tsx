@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useActionState } from "react"
-import { submitSellCarForm } from "@/app/actions/actions"
+import { submitSellCarForm } from "../api/sell-car.actions"
 import { Button } from "@/common/components/ui/button"
 import { Input } from "@/common/components/ui/input"
 import { Label } from "@/common/components/ui/label"
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner"
 import { Card, CardContent } from "@/common/components/ui/card"
 import { Loader2 } from "lucide-react"
-import { SellCarFormState } from "@/lib/definitions"
+import type { SellCarFormState } from "../sell-car.schema"
 
 const CURRENT_YEAR = new Date().getFullYear()
 const YEARS = Array.from({ length: 30 }, (_, i) => (CURRENT_YEAR - i).toString())

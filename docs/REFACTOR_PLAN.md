@@ -121,6 +121,7 @@ Siguiendo las skills `nextjs-rendering-strategy` y `next-cache-components-*`:
 
 ## Fase 5 — React 19 y UX (T-21 … T-23)
 - **Formularios:** `useActionState` + `useFormStatus` + `<form action>`, que funcionan sin JS. Los errores por campo son accesibles. `useOptimistic` en las tablas del dashboard. React Compiler evita los `useMemo`/`useCallback` manuales.
+  **Pendiente de T-11a (requisito de T-21):** mensajes de validación en español en todos los esquemas de formularios (AC-17, D-25; hoy el de venta sale con los textos por defecto de Zod en inglés), `z.flattenError` en lugar de `flatten()` (obsoleto en Zod 4), `aria-invalid`/`aria-describedby` en los errores (D-21) y `autocomplete` en nombre, email y teléfono.
   **Pendiente de T-04b (D-26, `persistent-toast-notifications`):** el resultado de contacto y venta no puede vivir solo en el aviso de sonner, que se cierra solo; hay que mostrarlo también como mensaje en la página.
 - **Navegación:** `<ViewTransition>` de React en lugar de `next-view-transitions`. framer-motion → `motion` solo donde aporte (el menú curvo); el resto con CSS y `prefers-reduced-motion`.
 - **Modern Web Guidance:** `<dialog>`/popover nativos donde se pueda, `next/image` con `sizes` en todas las imágenes (quedan `<img>` sueltos en `HeroSection`, `TestimonialsSection` y `MotorFilter`), LCP del hero con `preload`, accesibilidad, 375 px y skeletons con la forma del contenido.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chargerSchema, contactFormSchema, sellCarSchema } from "./validations";
+import { chargerSchema, contactFormSchema } from "./validations";
 
 // T-01 · AC-8: los esquemas se migran a Zod 4 sin cambiar su comportamiento.
 const validCharger = {
@@ -56,7 +56,7 @@ describe("chargerSchema (AC-8 · Zod 4)", () => {
   });
 });
 
-describe("contactFormSchema y sellCarSchema (AC-8 · Zod 4)", () => {
+describe("contactFormSchema (AC-8 · Zod 4)", () => {
   it("rechaza un email inválido con el mensaje en español", () => {
     const result = contactFormSchema.safeParse({
       name: "Ana",
@@ -66,19 +66,5 @@ describe("contactFormSchema y sellCarSchema (AC-8 · Zod 4)", () => {
       message: "Quiero información del coche.",
     });
     expect(result.error?.issues.map((issue) => issue.message)).toContain("Email inválido.");
-  });
-
-  it("acepta un email válido en el formulario de vender tu coche", () => {
-    const result = sellCarSchema.safeParse({
-      name: "Ana",
-      email: "ana@example.com",
-      phone: "600000000",
-      brand: "Seat",
-      model: "Ibiza",
-      year: "2019",
-      kilometers: "50000",
-      fuel: "Gasolina",
-    });
-    expect(result.success).toBe(true);
   });
 });

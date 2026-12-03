@@ -107,22 +107,6 @@ export interface CarFeature {
   car_id: string;
   feature_id: string;
 }
-export type SellCarFormState = {
-  success: boolean | null;
-  message: string;
-  errors: {
-    email?: string[];
-    name?: string[];
-    phone?: string[];
-    brand?: string[];
-    model?: string[];
-    year?: string[];
-    kilometers?: string[];
-    fuel?: string[];
-    comments?: string[];
-  };
-  submitting: boolean;
-};
 
 export type ContactFormState = {
   success: boolean | null;
