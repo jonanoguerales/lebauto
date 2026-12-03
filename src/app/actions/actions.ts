@@ -6,15 +6,12 @@ import { getPublicEnv } from "@/core/env.public";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { toSafeInternalPath } from "@/utils/safeInternalPath";
-import { contactFormSchema, type ContactFormData } from "@/lib/validations";
 import { createServerClient } from "@supabase/ssr";
 import {
   sendMail,
   sendCompanyMail,
   sendValuationEmail,
   phoneValuationCompanyEmail,
-  contactCompanyEmail,
-  contactClientEmail,
   supportCallbackCompanyEmail,
   supportCallbackClientEmail,
   supportEmailCompanyEmail,
@@ -87,37 +84,6 @@ export async function submitPhoneValuationLead(userData: UserData) {
     return {
       success: false,
       message: "Error al enviar el email de notificación.",
-    };
-  }
-}
-
-export async function submitContactForm(data: ContactFormData) {
-  const result = contactFormSchema.safeParse(data);
-
-  if (!result.success) {
-    return {
-      success: false,
-      message: "Los datos enviados no son válidos.",
-      errors: result.error.flatten().fieldErrors,
-      submitting: false,
-    };
-  }
-
-  const validatedData = result.data;
-
-  try {
-    await sendCompanyMail(contactCompanyEmail(validatedData));
-    await sendMail({ to: validatedData.email, ...contactClientEmail() });
-    return {
-      success: true,
-      message:
-        "Gracias por contactarnos. Nos pondremos en contacto contigo lo antes posible.",
-    };
-  } catch (error) {
-    console.error("Error al enviar el correo:", error);
-    return {
-      success: false,
-      message: "Error al enviar el formulario. Intenta más tarde.",
     };
   }
 }

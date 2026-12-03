@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chargerSchema, contactFormSchema } from "./validations";
+import { chargerSchema } from "./validations";
 
 // T-01 · AC-8: los esquemas se migran a Zod 4 sin cambiar su comportamiento.
 const validCharger = {
@@ -53,18 +53,5 @@ describe("chargerSchema (AC-8 · Zod 4)", () => {
   it("mantiene el mensaje de categoría obligatoria", () => {
     const result = chargerSchema.safeParse({ ...validCharger, category: undefined });
     expect(result.error?.issues[0]?.message).toBe("La categoría es obligatoria.");
-  });
-});
-
-describe("contactFormSchema (AC-8 · Zod 4)", () => {
-  it("rechaza un email inválido con el mensaje en español", () => {
-    const result = contactFormSchema.safeParse({
-      name: "Ana",
-      surnames: "López",
-      email: "ana@",
-      phone: "600000000",
-      message: "Quiero información del coche.",
-    });
-    expect(result.error?.issues.map((issue) => issue.message)).toContain("Email inválido.");
   });
 });

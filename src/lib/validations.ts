@@ -1,15 +1,5 @@
 import { z } from "zod"
 
-export const contactFormSchema = z.object({
-  name: z.string().min(2, "El nombre es obligatorio."),
-  surnames: z.string().min(2, "Los apellidos son obligatorios."),
-  email: z.email("Email inválido."),
-  phone: z.string().min(9, "El teléfono debe tener al menos 9 dígitos."),
-  message: z.string().min(10, "Es necesario un mensaje de al menos 10 caracteres, con lo que nos ayudes a entender mejor tu consulta."),
-});
-
-export type ContactFormData = z.infer<typeof contactFormSchema>;
-
 // Los campos numéricos opcionales llegan como "" (o null) desde el formulario: se tratan como vacíos.
 // El tipo de entrada se fija al del esquema interno para que react-hook-form tipe bien el campo (Zod 4
 // infiere `unknown` como entrada de `z.preprocess`).

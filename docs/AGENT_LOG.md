@@ -196,3 +196,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `src/pods/sell-car/` con `api/sell-car.actions.ts` (`submitSellCarForm`, `'use server'`, +test con el transporter simulado), `sell-car.schema.ts` (+test), data, vm, component, 7 componentes (SellCarForm con `git mv`) y barrel; `sendValuationEmail` sube a `core/mail/valuation.ts` (lo comparte el chatbot); `page.tsx` pasa de 309 a 44 líneas; salen de `lib/` `sellCarSchema`, `SellCarFormData` y `SellCarFormState` · Testing: PASS (acción y emails idénticos a HEAD, capturas y errores iguales, `/gestion-de-venta` sigue ○)
 - Observaciones: errores de Zod en inglés (AC-17/D-25, ya pasaba antes) y `flatten()` obsoleto → requisito de T-21, anotado en el plan; e2e de AC-15/AC-17 → T-26.
 - Commit: 8bc6982
+
+## T-11b · Pod contact
+- Spec: specs/001-lebauto.md (AC-14, AC-16, AC-17)
+- Vuelta 1 · Develop: `src/pods/contact/` con `api/contact.actions.ts` (`submitContactForm` idéntica, +test con el transporter simulado), `contact.schema.ts` (+test movido desde `lib/validations.test.ts`), data (FAQ, datos de contacto, URL del mapa), vm, component, ContactForm (isla, `git mv`), ContactFaq (sin `'use client'`), ContactMap, Hero, Message, Visit y barrel; página fina; `features/contact` borrado; `lib/validations.ts` queda solo con `chargerSchema` (lo usa el dashboard) · Testing: PASS (acción y datos idénticos a HEAD, `<main>` igual, `/contacto` sigue ○)
+- Observaciones: el formulario sin JS, `autocomplete` y `role="status"` → T-21; honeypot, límite y escapado del HTML del email → T-25; doble `h2` en la FAQ y acordeón con `<details>` → rediseño o Fase 5.
+- Commit: (ver siguiente)

@@ -3,8 +3,8 @@
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { contactFormSchema, type ContactFormData } from "@/lib/validations";
-import { submitContactForm } from "@/app/actions/actions";
+import { contactFormSchema, type ContactFormData } from "../contact.schema";
+import { submitContactForm } from "../api/contact.actions";
 import { toast } from "sonner";
 
 import { Button } from "@/common/components/ui/button";
