@@ -1,7 +1,27 @@
 import type { CarRow } from "@/lib/definitions";
 
-/** Fila de `cars` (`select("*")`) con las URLs de sus imágenes, como la devolvía el antiguo fetchElectricVehicles. */
-export type HomeElectricVehicleRow = CarRow & { images: string[] };
+/** Columnas de `cars` que lee la tarjeta de la portada (las que usa el mapper; D-17: solo las necesarias). */
+export const HOME_ELECTRIC_VEHICLE_COLUMNS = [
+  "id",
+  "slug",
+  "brand",
+  "model",
+  "variant",
+  "condition",
+  "price",
+  "monthly_price",
+  "iva_deductible",
+  "year",
+  "mileage",
+  "power",
+  "fuel",
+  "environmental_tag",
+] as const;
+
+/** Coche eléctrico con sus imágenes embebidas (`car_images(image_url)`), ya ordenadas por la consulta. */
+export type HomeElectricVehicleRow = Pick<CarRow, (typeof HOME_ELECTRIC_VEHICLE_COLUMNS)[number]> & {
+  car_images: { image_url: string }[];
+};
 
 // Fila de `chargers` (supabase/migrations/0001_schema.sql). La consulta es `select("*")` como el antiguo
 // fetchChargers; aquí solo se tipan las columnas que lee la tarjeta.

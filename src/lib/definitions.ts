@@ -83,6 +83,15 @@ export interface CarRow {
   finance_price: number | null;
   description: string | null;
   slug: string | null;
+  // Concesionario de la ficha.
+  dealership_name: string | null;
+  dealership_address: string | null;
+  dealership_phone: string | null;
+  dealership_hours_weekdays: string | null;
+  dealership_hours_saturday: string | null;
+  dealership_hours_sunday_status: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 /** Fila de `cars` con sus imágenes y características ya resueltas. */

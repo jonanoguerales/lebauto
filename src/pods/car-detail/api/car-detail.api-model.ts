@@ -1,20 +1,44 @@
 import type { CarRow } from "@/lib/definitions";
 
-// Fila de `cars` que lee la ficha (`select("*")`). `CarRow` es compartida con el resto de src/ y no tiene las
-// columnas del concesionario (supabase/migrations/0001_schema.sql), así que se añaden aquí.
-export interface CarDetailRow extends CarRow {
-  dealership_name: string | null;
-  dealership_address: string | null;
-  dealership_phone: string | null;
-  dealership_hours_weekdays: string | null;
-  dealership_hours_saturday: string | null;
-  dealership_hours_sunday_status: string | null;
-  latitude: number | null;
-  longitude: number | null;
-}
+/** Columnas de `cars` que lee la ficha (las que usa el mapper; D-17: solo las necesarias). */
+export const CAR_DETAIL_COLUMNS = [
+  "slug",
+  "brand",
+  "model",
+  "variant",
+  "condition",
+  "description",
+  "year",
+  "mileage",
+  "fuel",
+  "power",
+  "transmission",
+  "color",
+  "doors",
+  "body_type",
+  "environmental_tag",
+  "location",
+  "electric_range",
+  "battery_capacity",
+  "price",
+  "finance_price",
+  "monthly_price",
+  "iva_deductible",
+  "dealership_name",
+  "dealership_address",
+  "dealership_phone",
+  "dealership_hours_weekdays",
+  "dealership_hours_saturday",
+  "dealership_hours_sunday_status",
+  "latitude",
+  "longitude",
+] as const;
 
-/** Fila de la ficha con las URLs de sus imágenes y los nombres de sus características. */
-export type CarDetailRowWithRelations = CarDetailRow & {
-  images: string[];
-  features: string[];
+/**
+ * Fila de la ficha con sus imágenes (`car_images(image_url)`) y sus características (`features(name)`, la
+ * relación muchos a muchos a través de `car_features`) embebidas y ya ordenadas por la consulta.
+ */
+export type CarDetailRow = Pick<CarRow, (typeof CAR_DETAIL_COLUMNS)[number]> & {
+  car_images: { image_url: string }[];
+  features: { name: string }[];
 };

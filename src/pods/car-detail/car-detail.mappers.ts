@@ -1,8 +1,9 @@
-import type { CarDetailRowWithRelations } from "./api/car-detail.api-model";
+import type { CarDetailRow } from "./api/car-detail.api-model";
 import type { CarDetail } from "./car-detail.vm";
 
-// api-model (snake_case, columnas nullable a `null`) → ViewModel de la ficha (camelCase, `undefined`).
-export function mapCarDetailRowToVm(row: CarDetailRowWithRelations): CarDetail {
+// api-model (snake_case, columnas nullable a `null`, relaciones embebidas) → ViewModel de la ficha (camelCase,
+// `undefined`). Imágenes y equipamiento conservan el orden en que llegan de la consulta.
+export function mapCarDetailRowToVm(row: CarDetailRow): CarDetail {
   return {
     slug: row.slug ?? undefined,
     brand: row.brand,
@@ -10,8 +11,8 @@ export function mapCarDetailRowToVm(row: CarDetailRowWithRelations): CarDetail {
     variant: row.variant ?? undefined,
     condition: row.condition,
     description: row.description ?? undefined,
-    images: row.images,
-    features: row.features,
+    images: row.car_images.map((image) => image.image_url),
+    features: row.features.map((feature) => feature.name),
     year: row.year,
     mileage: row.mileage,
     fuel: row.fuel,

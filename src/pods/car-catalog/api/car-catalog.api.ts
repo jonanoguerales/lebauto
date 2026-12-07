@@ -1,47 +1,26 @@
 import "server-only";
 import { createClient } from "@/core/supabase/server";
-import type { CarRow, CarRowWithRelations } from "./car-catalog.api-model";
+import { CATALOG_CAR_COLUMNS, type CatalogCarRow } from "./car-catalog.api-model";
 
-// Consulta del catálogo con el cliente de servidor (la de fetchCars de src/app/supabase/supabase.ts). El N+1,
-// los joins y el filtrado en el servidor con range() llegan en T-14.
+// Una sola petición: los coches con sus imágenes embebidas (relación car_images.car_id → cars.id). Las imágenes
+// salen en el orden en que se subieron (created_at), que es el que tenían antes. El filtrado en el servidor con
+// range() llega en T-14b.
 
-/** Todos los coches con sus imágenes y características (base de los filtros de cliente). */
-export async function fetchCatalogCars(): Promise<CarRowWithRelations[]> {
+/** Todos los coches con sus imágenes (base de los filtros de cliente). */
+export async function fetchCatalogCars(): Promise<CatalogCarRow[]> {
   try {
     const supabase = await createClient();
-    const { data: cars, error } = await supabase.from("cars").select("*");
+    const { data, error } = await supabase
+      .from("cars")
+      .select(`${CATALOG_CAR_COLUMNS.join(", ")}, car_images(image_url)`)
+      .order("created_at", { referencedTable: "car_images" })
+      .overrideTypes<CatalogCarRow[], { merge: false }>();
 
     if (error) {
       console.error("Error fetching cars:", error);
       return [];
     }
-
-    return await Promise.all(
-      cars.map(async (car: CarRow) => {
-        const { data: carImages } = await supabase
-          .from("car_images")
-          .select("image_url")
-          .eq("car_id", car.id);
-
-        const { data: carFeatures } = await supabase
-          .from("car_features")
-          .select("feature_id")
-          .eq("car_id", car.id);
-
-        let features: string[] = [];
-        if (carFeatures && carFeatures.length > 0) {
-          const featureIds = carFeatures.map((cf) => cf.feature_id);
-          const { data: featureDetails } = await supabase
-            .from("features")
-            .select("id")
-            .in("id", featureIds);
-
-          features = featureDetails?.map((f) => f.id) || [];
-        }
-
-        return { ...car, images: carImages?.map((img) => img.image_url) || [], features };
-      })
-    );
+    return data;
   } catch (error) {
     console.error("Error in fetchCatalogCars:", error);
     return [];

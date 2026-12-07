@@ -3,6 +3,7 @@ import type { CatalogCarRow } from "./api/car-catalog.api-model";
 import { mapCarRowToCatalogCar, mapCarRowsToCatalogCars } from "./car-catalog.mappers";
 
 // T-07a · AC-3 / AC-4: la UI del catálogo recibe un VM en camelCase, sin `null` de la BD.
+// T-14a · AC-3: la fila llega de una sola consulta con las imágenes embebidas (`car_images(image_url)`).
 const row: CatalogCarRow = {
   id: "c1",
   brand: "Tesla",
@@ -23,17 +24,11 @@ const row: CatalogCarRow = {
   color: "Blanco",
   doors: 4,
   seats: 5,
-  electric_range: 491,
-  battery_capacity: 60,
-  charging_time: null,
-  fast_charge: true,
-  charging_port: null,
   iva_deductible: false,
   monthly_price: 399,
   finance_price: null,
-  description: null,
   slug: "tesla-model-3-c1",
-  images: ["a.webp"],
+  car_images: [{ image_url: "a.webp" }],
 };
 
 describe("mapCarRowToCatalogCar", () => {
@@ -66,8 +61,13 @@ describe("mapCarRowToCatalogCar", () => {
     });
   });
 
-  it("AC-3: sin imágenes (consulta filtrada) deja una lista vacía", () => {
-    expect(mapCarRowToCatalogCar({ ...row, images: undefined }).images).toEqual([]);
+  it("AC-3: un coche sin imágenes embebidas deja una lista vacía", () => {
+    expect(mapCarRowToCatalogCar({ ...row, car_images: [] }).images).toEqual([]);
+  });
+
+  it("AC-3: aplana las imágenes embebidas conservando el orden de la consulta (la primera es la portada)", () => {
+    const car_images = [{ image_url: "z.webp" }, { image_url: "a.webp" }, { image_url: "m.webp" }];
+    expect(mapCarRowToCatalogCar({ ...row, car_images }).images).toEqual(["z.webp", "a.webp", "m.webp"]);
   });
 
   it("AC-3: no expone columnas que el catálogo no usa", () => {

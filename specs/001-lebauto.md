@@ -29,7 +29,8 @@ contra estos criterios en las zonas que toque.
   combinan con O; filtros distintos, con Y.
 - AC-5 Orden: más recientes (por defecto), precio ascendente, precio descendente, menos kilómetros
   **[mejora: el orden también en la URL y aplicado en el servidor]**.
-- AC-6 Paginación del listado **[mejora: en el servidor con `range()`]**.
+- AC-6 Paginación del listado **[mejora: en el servidor con `range()`]**: 12 coches por página; el orden «más recientes»
+  es fecha de alta descendente con desempate por `id` para que las páginas sean estables (decisión del humano, T-14).
 - AC-7 Sin resultados → estado vacío con la opción de limpiar filtros.
 - AC-8 Mientras se recarga el listado al cambiar un filtro se ve un skeleton con la forma de las tarjetas.
 
@@ -37,6 +38,8 @@ contra estos criterios en las zonas que toque.
 - AC-9 Muestra galería de imágenes, datos principales (marca, modelo, año, km, combustible, precio…),
   características/equipamiento, dimensiones y prestaciones, ubicación (con mapa), simulador de financiación y
   formas de contacto.
+  **[mejora]** El equipamiento se muestra agrupado por tipo, en un orden fijo guardado en la base de datos
+  (`features.position`), no por orden alfabético (decisión del humano, T-14).
 - AC-10 Metadatos SEO propios (título y descripción del coche). Un slug inexistente devuelve la página 404.
 
 ### Cargadores (`/cargadores`, `/cargadores/[slug]`)

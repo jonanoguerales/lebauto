@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { CarDetailRowWithRelations } from "./api/car-detail.api-model";
+import type { CarDetailRow } from "./api/car-detail.api-model";
 import { mapCarDetailRowToVm } from "./car-detail.mappers";
 import { buildCarDetailMetadata } from "./car-detail.metadata";
 
 // T-08a · AC-9 / AC-10 (specs/001-lebauto.md): la ficha recibe un VM en camelCase, sin `null` de la BD, y sus
-// metadatos salen del mismo VM.
-const row: CarDetailRowWithRelations = {
-  id: "c1",
+// metadatos salen del mismo VM. T-14a: la fila llega de una sola consulta con `car_images(image_url)` y
+// `features(name)` embebidas.
+const row: CarDetailRow = {
   brand: "Tesla",
   model: "Model 3",
   variant: null,
@@ -19,17 +19,11 @@ const row: CarDetailRowWithRelations = {
   fuel: "Eléctrico",
   transmission: "Automático",
   environmental_tag: "0",
-  drivetrain: null,
   power: 283,
-  engine_displacement: null,
   color: "Blanco",
   doors: 4,
-  seats: 5,
   electric_range: 491,
   battery_capacity: 75,
-  charging_time: null,
-  fast_charge: true,
-  charging_port: null,
   iva_deductible: false,
   monthly_price: 399,
   finance_price: null,
@@ -43,8 +37,8 @@ const row: CarDetailRowWithRelations = {
   dealership_hours_sunday_status: "Cerrado",
   latitude: 40.4609,
   longitude: -3.4697,
-  images: ["a.webp", "b.webp"],
-  features: ["Navegador", "Cámara trasera"],
+  car_images: [{ image_url: "a.webp" }, { image_url: "b.webp" }],
+  features: [{ name: "Cámara trasera" }, { name: "Navegador" }],
 };
 
 describe("mapCarDetailRowToVm", () => {
@@ -63,8 +57,24 @@ describe("mapCarDetailRowToVm", () => {
       monthlyPrice: 399,
       ivaDeductible: false,
       images: ["a.webp", "b.webp"],
-      features: ["Navegador", "Cámara trasera"],
+      features: ["Cámara trasera", "Navegador"],
     });
+  });
+
+  it("AC-9: aplana imágenes y equipamiento embebidos conservando el orden de la consulta", () => {
+    const car = mapCarDetailRowToVm({
+      ...row,
+      car_images: [{ image_url: "z.webp" }, { image_url: "a.webp" }],
+      features: [{ name: "Techo solar" }, { name: "ABS" }],
+    });
+    expect(car.images).toEqual(["z.webp", "a.webp"]);
+    expect(car.features).toEqual(["Techo solar", "ABS"]);
+  });
+
+  it("AC-9: sin imágenes ni equipamiento embebidos deja listas vacías", () => {
+    const car = mapCarDetailRowToVm({ ...row, car_images: [], features: [] });
+    expect(car.images).toEqual([]);
+    expect(car.features).toEqual([]);
   });
 
   it("AC-9: el concesionario y las coordenadas del mapa llegan en camelCase", () => {
@@ -104,7 +114,7 @@ describe("buildCarDetailMetadata", () => {
   });
 
   it("AC-10: sin imágenes usa el placeholder como imagen OG", () => {
-    const metadata = buildCarDetailMetadata(mapCarDetailRowToVm({ ...row, images: [] }));
+    const metadata = buildCarDetailMetadata(mapCarDetailRowToVm({ ...row, car_images: [] }));
     expect(metadata.openGraph?.images).toBe("/placeholder.svg");
   });
 

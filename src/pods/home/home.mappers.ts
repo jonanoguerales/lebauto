@@ -4,7 +4,8 @@ import type { HomeCharger, HomeElectricVehicle } from "./home.vm";
 /** La portada enseña como mucho 8 cargadores, en el orden en que llegan (el antiguo `slice(0, 8)`). */
 export const HOME_CHARGERS_LIMIT = 8;
 
-// api-model (snake_case, columnas nullable a `null`) → ViewModel de la tarjeta (camelCase, `undefined`).
+// api-model (snake_case, columnas nullable a `null`, imágenes embebidas en el orden de la consulta) → ViewModel
+// de la tarjeta (camelCase, `undefined`).
 export function mapElectricVehicleRowToVm(row: HomeElectricVehicleRow): HomeElectricVehicle {
   return {
     id: row.id,
@@ -16,7 +17,7 @@ export function mapElectricVehicleRowToVm(row: HomeElectricVehicleRow): HomeElec
     price: row.price,
     monthlyPrice: row.monthly_price ?? undefined,
     ivaDeductible: row.iva_deductible,
-    images: row.images,
+    images: row.car_images.map((image) => image.image_url),
     year: row.year,
     mileage: row.mileage,
     power: row.power ?? undefined,

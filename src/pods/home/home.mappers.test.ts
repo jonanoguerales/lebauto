@@ -10,6 +10,7 @@ import {
 
 // T-10c · AC-1 (specs/001-lebauto.md): la portada pinta coches eléctricos y cargadores reales, leídos en el
 // servidor y adaptados a las tarjetas comunes (CarCardGrid y ChargerCard, AC-11) sin `null` de la BD.
+// T-14a: cada coche llega de una sola consulta con sus imágenes embebidas (`car_images(image_url)`).
 const carRow: HomeElectricVehicleRow = {
   id: "car1",
   brand: "Tesla",
@@ -17,30 +18,15 @@ const carRow: HomeElectricVehicleRow = {
   variant: "Gran Autonomía",
   condition: "Seminuevo",
   price: 32900,
-  location: "Madrid",
   year: 2022,
   mileage: 18000,
-  body_type: "Berlina",
   fuel: "Eléctrico",
-  transmission: "Automático",
   environmental_tag: "0",
-  drivetrain: "AWD",
   power: 351,
-  engine_displacement: null,
-  color: "Blanco",
-  doors: 4,
-  seats: 5,
-  electric_range: 560,
-  battery_capacity: 75,
-  charging_time: null,
-  fast_charge: true,
-  charging_port: "CCS",
   iva_deductible: true,
   monthly_price: 399,
-  finance_price: 30900,
-  description: null,
   slug: "tesla-model-3",
-  images: ["https://example.com/1.webp", "https://example.com/2.webp"],
+  car_images: [{ image_url: "https://example.com/1.webp" }, { image_url: "https://example.com/2.webp" }],
 };
 
 const chargerRow: HomeChargerRow = {
@@ -82,6 +68,12 @@ describe("mapElectricVehicleRowToVm", () => {
   it("AC-1: los null que devuelve Supabase pasan a undefined", () => {
     const vm = mapElectricVehicleRowToVm({ ...carRow, slug: null, variant: null, power: null, monthly_price: null });
     expect(Object.values(vm)).not.toContain(null);
+  });
+
+  it("AC-1: aplana las imágenes embebidas conservando su orden (la primera es la portada)", () => {
+    const car_images = [{ image_url: "c.webp" }, { image_url: "a.webp" }, { image_url: "b.webp" }];
+    expect(mapElectricVehicleRowToVm({ ...carRow, car_images }).images).toEqual(["c.webp", "a.webp", "b.webp"]);
+    expect(mapElectricVehicleRowToVm({ ...carRow, car_images: [] }).images).toEqual([]);
   });
 
   it("AC-1: conserva el orden de la consulta", () => {

@@ -251,3 +251,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Aplicación (con permiso del humano): `pnpm db:migrate` aplicó la 0004; `pnpm db:check-rls` 57/57.
 - Observaciones: `match_documentos` ejecutable por anon (chatbot) → T-24; CLI de Supabase para advisors; desempate por `id` al paginar → T-14 (en PENDIENTES.md).
 - Commit: 7f8d9f5
+
+## T-14a · Consultas sin N+1 en los pods públicos
+- Spec: specs/001-lebauto.md (AC-1, AC-3, AC-9)
+- Vuelta 1 · Develop: `fetchCatalogCars`, `getCarBySlug` y `getElectricVehicles` hacen una sola consulta con relaciones embebidas (`car_images(image_url)` ordenadas por `created_at`; `features(name)` muchos a muchos) y solo las columnas que usa cada mapper (`*_COLUMNS` + `overrideTypes`); el catálogo deja de pedir características; `CarRow` incluye las columnas del concesionario · Testing: PASS (VM de catálogo y portada idénticos a HEAD contra la base real; fichas idénticas salvo el orden del equipamiento; 37/4/9 → 1 petición)
+- Decisiones del humano: el equipamiento irá agrupado por tipo con `features.position` (T-14c; hoy queda alfabético, porque el orden antiguo era el físico de la tabla y no se puede reproducir) y la paginación será de 12 coches, «más recientes» con desempate por `id` (T-14b). Añadidas a AC-6 y AC-9 de la spec.
+- Commit: (ver siguiente)

@@ -1,7 +1,8 @@
 import type { CatalogCarRow } from "./api/car-catalog.api-model";
 import type { CatalogCar } from "./car-catalog.vm";
 
-// api-model (snake_case, columnas nullable a `null`) → ViewModel del catálogo (camelCase, `undefined`).
+// api-model (snake_case, columnas nullable a `null`, imágenes embebidas) → ViewModel del catálogo (camelCase,
+// `undefined`). Las imágenes conservan el orden en que llegan de la consulta.
 export function mapCarRowToCatalogCar(row: CatalogCarRow): CatalogCar {
   return {
     id: row.id,
@@ -14,7 +15,7 @@ export function mapCarRowToCatalogCar(row: CatalogCarRow): CatalogCar {
     financePrice: row.finance_price ?? undefined,
     monthlyPrice: row.monthly_price ?? undefined,
     ivaDeductible: row.iva_deductible,
-    images: row.images ?? [],
+    images: row.car_images.map((image) => image.image_url),
     year: row.year,
     mileage: row.mileage,
     power: row.power ?? undefined,
