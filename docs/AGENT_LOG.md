@@ -225,4 +225,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-26)
 - Vuelta 1 · Develop: `src/pods/dashboard-features/` con component (Server Component), vm (`Feature` sigue en `lib/definitions` porque lo usan los vehículos), `table.ts` (`filterAndSortFeatures`, `nextSort`, `normalizeFeatureName`, 7 tests), `api/` que reexporta `supabase.ts` (TODO T-15), `FeaturesManager` (isla con el CRUD y `DashboardHeader`), FeatureTable y FeatureFormDialog (`git mv`); `page.tsx` deja de ser `'use client'`; cabeceras ordenables con `<button>` en `<th scope="col">`, `aria-sort` y `aria-label` en los botones de icono (guía `sortable-table`, sin cambio visual) · Testing: PASS (CRUD línea a línea igual que HEAD, `Intl.Collator` ordena igual que `localeCompare`, la isla se reduce, `/dashboard/caracteristicas` sigue ○)
 - Observaciones: carga en cliente, validación del diálogo y de la edición en línea, etiquetas de los inputs, `<caption>`/`status` → T-15 (en PENDIENTES.md).
-- Commit: (ver siguiente)
+- Commit: e0cf84d
