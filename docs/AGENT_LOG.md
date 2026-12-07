@@ -237,4 +237,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-24)
 - Vuelta 1 · Develop: `src/pods/dashboard-vehicles/` con el patrón de T-12b/c (página fina, `VehiclesManager` como isla, `api/` que reexporta, vm, `table.ts`/`list.ts`/`selection.ts` con tests); VehiclesTable pasa de 301 a 210 líneas; ImageManagerDialog y FeaturesManagerDialog con `git mv`; `VehicleFormDialog` solo movido (T-12e); `nextSort`/`sortByField` a `common/helpers/sort.ts` y `SortableHead` genérico a `common/components`, usados por los tres pods del dashboard; `aria-label` en el menú de acciones y los buscadores; `src/features/` desaparece · Testing: PASS (CRUD y actualizaciones de estado idénticas a HEAD, orden y aspecto de las tres tablas conservados, HTML prerenderizado igual)
 - Observaciones: anotadas en PENDIENTES.md (carga en cliente, gestor de imágenes no accesible y sin «ordenar/principal» de AC-24, coche sin campos invisible, filtro duplicado).
-- Commit: (ver siguiente)
+- Commit: ab51ff0
