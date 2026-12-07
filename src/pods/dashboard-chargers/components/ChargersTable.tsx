@@ -31,8 +31,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/common/components/ui/alert-dialog";
-import type { Charger } from "@/lib/definitions";
 import Image from "next/image";
+import type { ReactNode } from "react";
+import { CHARGER_CATEGORY_LABELS, filterAndSortChargers, nextSort } from "../dashboard-chargers.table";
+import type { Charger, ChargerSort, ChargerSortField } from "../dashboard-chargers.vm";
 
 interface ChargersTableProps {
   chargers: Charger[];
@@ -40,50 +42,26 @@ interface ChargersTableProps {
   onDelete: (id: string) => void;
 }
 
-export default function ChargersTable({
+export function ChargersTable({
   chargers,
   onEdit,
   onDelete,
 }: ChargersTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortField, setSortField] = useState<keyof Charger | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [sort, setSort] = useState<ChargerSort>({ field: null, direction: "asc" });
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const handleSort = (field: keyof Charger) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortDirection("asc");
-    }
-  };
-
-  const filteredChargers = chargers.filter((charger) => {
-    const term = searchTerm.toLowerCase();
-    return (
-      charger.name.toLowerCase().includes(term) ||
-      (charger.brand && charger.brand.toLowerCase().includes(term)) ||
-      charger.category.toLowerCase().includes(term) ||
-      charger.connector_type.toLowerCase().includes(term)
-    );
-  });
-
-  const sortedChargers = [...filteredChargers].sort((a, b) => {
-    if (!sortField) return 0;
-    const aValue = a[sortField];
-    const bValue = b[sortField];
-
-    if (typeof aValue === "string" && typeof bValue === "string") {
-      return sortDirection === "asc"
-        ? aValue.localeCompare(bValue)
-        : bValue.localeCompare(aValue);
-    }
-    if (typeof aValue === "number" && typeof bValue === "number") {
-      return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
-    }
-    return 0;
-  });
+  const sortedChargers = filterAndSortChargers(chargers, searchTerm, sort);
+  const sortableHead = (field: ChargerSortField, label: ReactNode, className?: string) => (
+    <SortableHead
+      sort={sort}
+      field={field}
+      onSort={() => setSort((current) => nextSort(current, field))}
+      className={className}
+    >
+      {label}
+    </SortableHead>
+  );
 
   const handleDeleteClick = (id: string) => {
     setDeleteId(id);
@@ -96,12 +74,6 @@ export default function ChargersTable({
     }
   };
 
-  const categoryLabels: Record<Charger["category"], string> = {
-    home: "Doméstico",
-    community: "Comunitario",
-    business: "Empresarial",
-  };
-
   return (
     <>
       <div className="flex items-center justify-between mb-4">
@@ -110,6 +82,7 @@ export default function ChargersTable({
           <Input
             type="search"
             placeholder="Buscar cargadores..."
+            aria-label="Buscar cargadores"
             className="pl-8 h-[2.2rem]"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -121,23 +94,13 @@ export default function ChargersTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[80px]">Imagen</TableHead>
-              <TableHead className="cursor-pointer" onClick={() => handleSort("name")}>
-                Nombre {sortField === "name" && (sortDirection === "asc" ? <ChevronUp className="inline ml-1 h-4 w-4" /> : <ChevronDown className="inline ml-1 h-4 w-4" />)}
-              </TableHead>
-              <TableHead className="cursor-pointer" onClick={() => handleSort("brand")}>
-                Marca {sortField === "brand" && (sortDirection === "asc" ? <ChevronUp className="inline ml-1 h-4 w-4" /> : <ChevronDown className="inline ml-1 h-4 w-4" />)}
-              </TableHead>
-              <TableHead className="cursor-pointer" onClick={() => handleSort("power_kw")}>
-                Potencia {sortField === "power_kw" && (sortDirection === "asc" ? <ChevronUp className="inline ml-1 h-4 w-4" /> : <ChevronDown className="inline ml-1 h-4 w-4" />)}
-              </TableHead>
-              <TableHead className="cursor-pointer" onClick={() => handleSort("category")}>
-                Categoría {sortField === "category" && (sortDirection === "asc" ? <ChevronUp className="inline ml-1 h-4 w-4" /> : <ChevronDown className="inline ml-1 h-4 w-4" />)}
-              </TableHead>
-              <TableHead className="cursor-pointer text-right" onClick={() => handleSort("price_eur")}>
-                Precio {sortField === "price_eur" && (sortDirection === "asc" ? <ChevronUp className="inline ml-1 h-4 w-4" /> : <ChevronDown className="inline ml-1 h-4 w-4" />)}
-              </TableHead>
-              <TableHead className="w-[100px]">Acciones</TableHead>
+              <TableHead scope="col" className="w-[80px]">Imagen</TableHead>
+              {sortableHead("name", "Nombre")}
+              {sortableHead("brand", "Marca")}
+              {sortableHead("power_kw", "Potencia")}
+              {sortableHead("category", "Categoría")}
+              {sortableHead("price_eur", "Precio", "text-right")}
+              <TableHead scope="col" className="w-[100px]">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -169,12 +132,12 @@ export default function ChargersTable({
                   <TableCell>{charger.brand || "-"}</TableCell>
                   <TableCell>{charger.power_kw} kW</TableCell>
                   <TableCell>
-                    <Badge variant="outline">{categoryLabels[charger.category]}</Badge>
+                    <Badge variant="outline">{CHARGER_CATEGORY_LABELS[charger.category]}</Badge>
                   </TableCell>
                   <TableCell className="text-right">{formatPrice(charger.price_eur)} €</TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-1">
-                      <Button variant="ghost" size="icon" onClick={() => onEdit(charger)} aria-label="Editar cargador">
+                      <Button variant="ghost" size="icon" onClick={() => onEdit(charger)} aria-label={`Editar ${charger.name}`}>
                         <Edit className="h-4 w-4" />
                       </Button>
                       <Button
@@ -182,7 +145,7 @@ export default function ChargersTable({
                         size="icon"
                         onClick={() => handleDeleteClick(charger.id)}
                         className="text-destructive hover:text-destructive-foreground hover:bg-destructive"
-                        aria-label="Eliminar cargador"
+                        aria-label={`Eliminar ${charger.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -216,5 +179,40 @@ export default function ChargersTable({
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+interface SortableHeadProps {
+  sort: ChargerSort;
+  field: ChargerSortField;
+  onSort: () => void;
+  className?: string;
+  children: ReactNode;
+}
+
+// MWG sortable-table: botón nativo dentro del <th scope="col"> y estado en aria-sort (solo en la columna
+// ordenada). Misma apariencia que antes: texto con la flecha en línea detrás.
+function SortableHead({ sort, field, onSort, className, children }: SortableHeadProps) {
+  const isSorted = sort.field === field;
+  const ariaSort = isSorted ? (sort.direction === "asc" ? "ascending" : "descending") : undefined;
+  return (
+    <TableHead scope="col" aria-sort={ariaSort} className={className}>
+      {/* aria-description es global en ARIA 1.3, pero jsx-a11y aún no lo reconoce. */}
+      {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
+      <button
+        type="button"
+        aria-description="Ordenable"
+        onClick={onSort}
+        className="min-h-6 w-full cursor-pointer rounded-sm [text-align:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {children}{" "}
+        {isSorted &&
+          (sort.direction === "asc" ? (
+            <ChevronUp className="inline ml-1 h-4 w-4" />
+          ) : (
+            <ChevronDown className="inline ml-1 h-4 w-4" />
+          ))}
+      </button>
+    </TableHead>
   );
 }

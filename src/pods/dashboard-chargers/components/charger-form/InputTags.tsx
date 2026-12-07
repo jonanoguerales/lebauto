@@ -4,6 +4,7 @@ import React, { useState, KeyboardEvent } from 'react';
 import { Input } from '@/common/components/ui/input';
 import { Badge } from '@/common/components/ui/badge';
 import { X } from 'lucide-react';
+import { addTag } from '../../dashboard-chargers.form';
 
 interface InputTagsProps {
   value: string[];
@@ -21,9 +22,8 @@ export function InputTags({ value = [], onChange, placeholder }: InputTagsProps)
   const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && inputValue.trim() !== '') {
       e.preventDefault();
-      if (!value.includes(inputValue.trim())) {
-        onChange([...value, inputValue.trim()]);
-      }
+      const nextTags = addTag(value, inputValue);
+      if (nextTags !== value) onChange(nextTags);
       setInputValue('');
     } else if (e.key === 'Backspace' && inputValue === '' && value.length > 0) {
       e.preventDefault();

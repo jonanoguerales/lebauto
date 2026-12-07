@@ -1,5 +1,5 @@
-import type { Charger } from "@/lib/definitions";
-import type { ChargerFormInput } from "@/lib/validations";
+import type { ChargerFormInput, ChargerFormValues } from "./dashboard-chargers.schema";
+import type { Charger } from "./dashboard-chargers.vm";
 
 /** Valores iniciales del formulario: los del cargador que se edita o los de uno nuevo. */
 export function getChargerFormDefaults(charger: Charger | null): ChargerFormInput {
@@ -41,4 +41,28 @@ export function getChargerFormDefaults(charger: Charger | null): ChargerFormInpu
     warranty_years: charger.warranty_years ?? undefined,
     compatibility_notes: charger.compatibility_notes || undefined,
   };
+}
+
+/** Datos listos para guardar: la URL de imagen resuelta y los textos opcionales vacíos como no informados. */
+export function toChargerSaveData(data: ChargerFormValues, imageUrl: string | undefined): ChargerFormValues {
+  return {
+    ...data,
+    image_url: imageUrl,
+    brand: data.brand === "" ? undefined : data.brand,
+    description: data.description === "" ? undefined : data.description,
+    dimensions: data.dimensions === "" ? undefined : data.dimensions,
+    compatibility_notes: data.compatibility_notes === "" ? undefined : data.compatibility_notes,
+  };
+}
+
+/** La vista previa es la imagen ya guardada del cargador (no un fichero local `blob:` recién elegido). */
+export function isStoredImage(previewUrl: string, storedUrl: string | undefined): boolean {
+  return storedUrl === previewUrl && !previewUrl.startsWith("blob:");
+}
+
+/** Añade la etiqueta recortada si no está vacía ni repetida; si no cambia nada, devuelve la misma lista. */
+export function addTag(tags: string[], rawTag: string): string[] {
+  const tag = rawTag.trim();
+  if (tag === "" || tags.includes(tag)) return tags;
+  return [...tags, tag];
 }
