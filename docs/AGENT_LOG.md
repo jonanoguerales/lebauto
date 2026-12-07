@@ -231,4 +231,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-25; el brief citaba AC-27 por error)
 - Vuelta 1 · Develop: `src/pods/dashboard-chargers/` con el patrón de T-12b (página fina, `ChargersManager` como isla, `api/` que reexporta `supabase.ts`, `schema` que reexporta `chargerSchema` —se queda en `lib/validations.ts` hasta T-15 para no crear un ciclo con `supabase.ts`—, `table.ts`, `form.ts` con `toChargerSaveData`/`isStoredImage`/`addTag`); `ChargerFormDialog` pasa de 434 a 156 líneas con 5 secciones (Basic, Image, Pricing, Description, Details) que reciben `control` por props; `InputTags` se queda en el pod; tabla con cabeceras ordenables accesibles; 13 tests, uno de ellos de renderizado de las secciones · Testing: PASS (JSX de las secciones idéntico a HEAD comparado por Testing, lógica del diálogo y CRUD iguales, HTML prerenderizado y peso del JS iguales)
 - Observaciones: anotadas en PENDIENTES.md (T-15: carga en servidor, accesibilidad del formulario, `chargerSchema`; búsqueda por clave de categoría; `ChargerFormValues` sin uso; `nextSort` duplicado).
-- Commit: (ver siguiente)
+- Commit: fb21efc
