@@ -16,22 +16,9 @@ import {
   Tooltip,
 } from "recharts";
 
-const data = [
-  { month: "Ene", ventas: 12 },
-  { month: "Feb", ventas: 18 },
-  { month: "Mar", ventas: 15 },
-  { month: "Abr", ventas: 22 },
-  { month: "May", ventas: 28 },
-  { month: "Jun", ventas: 24 },
-  { month: "Jul", ventas: 30 },
-  { month: "Ago", ventas: 26 },
-  { month: "Sep", ventas: 32 },
-  { month: "Oct", ventas: 24 },
-  { month: "Nov", ventas: 20 },
-  { month: "Dic", ventas: 28 },
-];
+import type { MonthlySales } from "../dashboard-overview.vm";
 
-export function SalesChart() {
+export function SalesChart({ data }: { data: MonthlySales[] }) {
   return (
     <Card>
       <CardHeader>

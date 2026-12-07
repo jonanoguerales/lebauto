@@ -2,56 +2,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/common/components/ui/badge"
 import { formatCurrency } from "@/common/helpers/format-price"
 import Link from "next/link"
+import { statusBadgeVariant } from "../dashboard-overview.format"
+import type { RecentVehicle } from "../dashboard-overview.vm"
 
-const recentVehicles = [
-  {
-    id: "1",
-    brand: "BMW",
-    model: "X5",
-    year: 2023,
-    price: 85000,
-    status: "Disponible",
-    addedAt: "2023-12-15",
-  },
-  {
-    id: "2",
-    brand: "Mercedes",
-    model: "Clase C",
-    year: 2022,
-    price: 65000,
-    status: "Vendido",
-    addedAt: "2023-11-28",
-  },
-  {
-    id: "3",
-    brand: "Audi",
-    model: "Q7",
-    year: 2023,
-    price: 78000,
-    status: "Reservado",
-    addedAt: "2023-12-10",
-  },
-  {
-    id: "4",
-    brand: "Tesla",
-    model: "Model 3",
-    year: 2023,
-    price: 55000,
-    status: "Disponible",
-    addedAt: "2023-12-05",
-  },
-  {
-    id: "5",
-    brand: "Porsche",
-    model: "911",
-    year: 2022,
-    price: 120000,
-    status: "Vendido",
-    addedAt: "2023-11-20",
-  },
-]
-
-export function RecentVehicles() {
+export function RecentVehicles({ vehicles }: { vehicles: RecentVehicle[] }) {
   return (
     <Card>
       <CardHeader>
@@ -60,7 +14,7 @@ export function RecentVehicles() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {recentVehicles.map((vehicle) => (
+          {vehicles.map((vehicle) => (
             <div key={vehicle.id} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
               <div>
                 <Link href="/dashboard/vehiculos" className="font-medium hover:underline">
@@ -74,17 +28,7 @@ export function RecentVehicles() {
                 <div className="text-right">
                   <div className="font-medium">{formatCurrency(vehicle.price)}</div>
                 </div>
-                <Badge
-                  variant={
-                    vehicle.status === "Disponible"
-                      ? "default"
-                      : vehicle.status === "Vendido"
-                        ? "destructive"
-                        : "secondary"
-                  }
-                >
-                  {vehicle.status}
-                </Badge>
+                <Badge variant={statusBadgeVariant(vehicle.status)}>{vehicle.status}</Badge>
               </div>
             </div>
           ))}
@@ -93,4 +37,3 @@ export function RecentVehicles() {
     </Card>
   )
 }
-

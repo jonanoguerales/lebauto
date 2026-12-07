@@ -1,8 +1,5 @@
 import { DashboardHeader } from "@/layouts/dashboard";
-import { StatsCards } from "@/features/dashboard/home/StatsCards";
-import { SalesChart } from "@/features/dashboard/home/SalesChart";
-import { VehicleDistributionChart } from "@/features/dashboard/home/VehicleDistributionChart";
-import { RecentVehicles } from "@/features/dashboard/home/RecentVehicles";
+import { DashboardOverviewContainer } from "@/pods/dashboard-overview";
 
 export default function Home() {
   return (
@@ -11,13 +8,7 @@ export default function Home() {
         title="Dashboard"
         description="Resumen general de la gestión de vehículos"
       />
-      <StatsCards />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <SalesChart />
-        <VehicleDistributionChart />
-      </div>
-
-      <RecentVehicles />
+      <DashboardOverviewContainer />
     </div>
   );
 }

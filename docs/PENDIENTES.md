@@ -97,3 +97,5 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Comentarios desactualizados: `scripts/seed/catalog-values.ts:8`, `charger-list.api.ts`. | varios | limpieza |
 | [ ] | Actualizar la skill modern-web-guidance (hay versión 2026_11_26). | `.claude/skills` | mantenimiento |
 | [ ] | Dashboard sin revisar en el navegador (no hay usuario de prueba con sesión). | dashboard | T-12/T-15 |
+| [ ] | Overview del dashboard con datos de ejemplo; al pasar a datos reales: fechas en es-ES con zona `Europe/Madrid` (hoy en-US), importes con `formatCurrency` (hoy «€345,897»), y el icono del VM como clave serializable en vez de `LucideIcon`. | `pods/dashboard-overview` | T-16 |
+| [ ] | Las rutas del dashboard salen ○ (estáticas) aunque D-28 pide SSR dinámico, porque no leen sesión ni datos. | dashboard | T-16/T-17 |

@@ -16,15 +16,10 @@ import {
   Legend,
 } from "recharts";
 
-const data = [
-  { name: "SUV", value: 45, color: "var(--chart-1)" },
-  { name: "Berlina", value: 30, color: "var(--chart-2)" },
-  { name: "Cabrio", value: 15, color: "var(--chart-3)" },
-  { name: "Coupe", value: 5, color: "var(--chart-4)" },
-  { name: "Otros", value: 5, color: "var(--chart-5)" },
-];
+import { formatShareLabel } from "../dashboard-overview.format";
+import type { VehicleTypeShare } from "../dashboard-overview.vm";
 
-export function VehicleDistributionChart() {
+export function VehicleDistributionChart({ data }: { data: VehicleTypeShare[] }) {
   return (
     <Card>
       <CardHeader>
@@ -44,9 +39,7 @@ export function VehicleDistributionChart() {
               outerRadius={90}
               paddingAngle={2}
               dataKey="value"
-              label={({ name, percent }) =>
-                `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
-              }
+              label={({ name, percent }) => formatShareLabel(name, percent)}
               labelLine={false}
             >
               {data.map((entry, index) => (
