@@ -219,4 +219,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-28 sigue como mejora de T-16)
 - Vuelta 1 · Develop: `src/pods/dashboard-overview/` con container (síncrono; el Orquestador lo mantiene para T-16), component, vm, `data.ts` (datos de ejemplo, listos para cambiar la fuente en T-16), `format.ts` (`statusBadgeVariant`, `formatShareLabel`) con tests, test de datos, 4 componentes movidos y barrel; página fina; solo los dos gráficos de recharts son de cliente · Testing: PASS (datos y JSX idénticos a HEAD; HTML prerenderizado de `/dashboard` idéntico; `/dashboard` sigue ○). Tras el PASS, Develop corrigió un comentario desactualizado de `data.ts`.
 - Observaciones: fechas, importes e icono en el VM → T-16; dashboard ○ en vez de dinámico → T-16/T-17 (anotados en PENDIENTES.md).
-- Commit: (ver siguiente)
+- Commit: 6da8b13
