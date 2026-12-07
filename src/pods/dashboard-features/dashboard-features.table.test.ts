@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  filterAndSortFeatures,
-  nextSort,
-  normalizeFeatureName,
-} from "./dashboard-features.table";
+import { filterAndSortFeatures, normalizeFeatureName } from "./dashboard-features.table";
 
 // T-12b · AC-26 (specs/001-lebauto.md): listar y crear características en /dashboard/caracteristicas
 // (búsqueda y orden de la tabla, nombre de la nueva característica).
@@ -34,15 +30,6 @@ describe("filterAndSortFeatures (AC-26)", () => {
     const input = [...features];
     filterAndSortFeatures(input, "", { field: "name", direction: "desc" });
     expect(input).toEqual(features);
-  });
-});
-
-describe("nextSort (AC-26)", () => {
-  it("un campo nuevo empieza en ascendente y repetirlo alterna el sentido", () => {
-    const first = nextSort({ field: null, direction: "desc" }, "name");
-    expect(first).toEqual({ field: "name", direction: "asc" });
-    expect(nextSort(first, "name")).toEqual({ field: "name", direction: "desc" });
-    expect(nextSort({ field: "name", direction: "desc" }, "name")).toEqual({ field: "name", direction: "asc" });
   });
 });
 

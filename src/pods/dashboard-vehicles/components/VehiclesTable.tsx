@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Table,
   TableBody,
@@ -17,8 +17,7 @@ import {
   Trash2,
   Search,
   ChevronDown,
-  ChevronUp,
-  Image,
+  Image as ImageIcon,
   ListChecks,
 } from "lucide-react";
 import { formatCurrency } from "@/common/helpers/format-price";
@@ -38,7 +37,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/common/components/ui/alert-dialog";
-import { Car } from "@/lib/definitions";
+import { SortableHead } from "@/common/components/SortableHead";
+import { cn } from "@/common/helpers/cn";
+import { nextSort } from "@/common/helpers/sort";
+import { conditionBadgeVariant, filterAndSortVehicles } from "../dashboard-vehicles.table";
+import type { Car, VehicleSort, VehicleSortField } from "../dashboard-vehicles.vm";
 
 interface VehiclesTableProps {
   vehicles: Car[];
@@ -56,48 +59,22 @@ export function VehiclesTable({
   onManageFeatures,
 }: VehiclesTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortField, setSortField] = useState<keyof Car | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [sort, setSort] = useState<VehicleSort>({ field: null, direction: "asc" });
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const handleSort = (field: keyof Car) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortDirection("asc");
-    }
-  };
-
-  const filteredVehicles = vehicles.filter((vehicle) => {
-    const term = searchTerm.toLowerCase();
-    return (
-      (vehicle.brand && vehicle.brand.toLowerCase().includes(term)) ||
-      (vehicle.model && vehicle.model.toLowerCase().includes(term)) ||
-      (vehicle.year && vehicle.year.toString().includes(term)) ||
-      (vehicle.condition && vehicle.condition.toLowerCase().includes(term)) ||
-      (vehicle.location && vehicle.location.toLowerCase().includes(term))
-    );
-  });
-
-  const sortedVehicles = [...filteredVehicles].sort((a, b) => {
-    if (!sortField) return 0;
-
-    const aValue = a[sortField];
-    const bValue = b[sortField];
-
-    if (typeof aValue === "string" && typeof bValue === "string") {
-      return sortDirection === "asc"
-        ? aValue.localeCompare(bValue)
-        : bValue.localeCompare(aValue);
-    }
-
-    if (typeof aValue === "number" && typeof bValue === "number") {
-      return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
-    }
-
-    return 0;
-  });
+  const sortedVehicles = filterAndSortVehicles(vehicles, searchTerm, sort);
+  // Las cabeceras de esta tabla siempre fueron `flex items-center` (el precio, alineado a la derecha).
+  const sortableHead = (field: VehicleSortField, label: ReactNode, className?: string, justify?: string) => (
+    <SortableHead
+      sort={sort}
+      field={field}
+      onSort={(f) => setSort((current) => nextSort(current, f))}
+      className={className}
+      buttonClassName={cn("flex items-center", justify)}
+    >
+      {label}
+    </SortableHead>
+  );
 
   const handleDeleteClick = (id: string) => {
     setDeleteId(id);
@@ -118,6 +95,7 @@ export function VehiclesTable({
           <Input
             type="search"
             placeholder="Buscar vehículos..."
+            aria-label="Buscar vehículos"
             className="pl-8 h-[2.2rem]"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -129,77 +107,12 @@ export function VehiclesTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead
-                className="cursor-pointer"
-                onClick={() => handleSort("brand")}
-              >
-                <div className="flex items-center">
-                  Marca
-                  {sortField === "brand" &&
-                    (sortDirection === "asc" ? (
-                      <ChevronUp className="ml-1 h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                    ))}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer"
-                onClick={() => handleSort("model")}
-              >
-                <div className="flex items-center">
-                  Modelo
-                  {sortField === "model" &&
-                    (sortDirection === "asc" ? (
-                      <ChevronUp className="ml-1 h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                    ))}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer"
-                onClick={() => handleSort("year")}
-              >
-                <div className="flex items-center">
-                  Año
-                  {sortField === "year" &&
-                    (sortDirection === "asc" ? (
-                      <ChevronUp className="ml-1 h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                    ))}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer text-right"
-                onClick={() => handleSort("price")}
-              >
-                <div className="flex items-center justify-end">
-                  Precio
-                  {sortField === "price" &&
-                    (sortDirection === "asc" ? (
-                      <ChevronUp className="ml-1 h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                    ))}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer"
-                onClick={() => handleSort("condition")}
-              >
-                <div className="flex items-center">
-                  Estado
-                  {sortField === "condition" &&
-                    (sortDirection === "asc" ? (
-                      <ChevronUp className="ml-1 h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                    ))}
-                </div>
-              </TableHead>
-              <TableHead className="w-[120px]">Acciones</TableHead>
+              {sortableHead("brand", "Marca")}
+              {sortableHead("model", "Modelo")}
+              {sortableHead("year", "Año")}
+              {sortableHead("price", "Precio", "text-right", "justify-end")}
+              {sortableHead("condition", "Estado")}
+              <TableHead scope="col" className="w-[120px]">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -223,22 +136,18 @@ export function VehiclesTable({
                     {formatCurrency(vehicle.price || 0)}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        vehicle.condition === "Nuevo"
-                          ? "default"
-                          : vehicle.condition === "Vendido"
-                          ? "destructive"
-                          : "secondary"
-                      }
-                    >
+                    <Badge variant={conditionBadgeVariant(vehicle.condition)}>
                       {vehicle.condition || "Desconocido"}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Acciones de ${vehicle.brand || ""} ${vehicle.model || ""}`.trim()}
+                        >
                           <ChevronDown className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -250,7 +159,7 @@ export function VehiclesTable({
                         <DropdownMenuItem
                           onClick={() => onManageImages(vehicle)}
                         >
-                          <Image className="mr-2 h-4 w-4" />
+                          <ImageIcon className="mr-2 h-4 w-4" />
                           Gestionar imágenes
                         </DropdownMenuItem>
                         <DropdownMenuItem

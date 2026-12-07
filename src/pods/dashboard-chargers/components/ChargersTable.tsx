@@ -16,8 +16,6 @@ import {
   Edit,
   Trash2,
   Search,
-  ChevronDown,
-  ChevronUp,
   UploadCloud,
 } from "lucide-react";
 import { formatPrice } from "@/common/helpers/format-price";
@@ -33,7 +31,9 @@ import {
 } from "@/common/components/ui/alert-dialog";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { CHARGER_CATEGORY_LABELS, filterAndSortChargers, nextSort } from "../dashboard-chargers.table";
+import { SortableHead } from "@/common/components/SortableHead";
+import { nextSort } from "@/common/helpers/sort";
+import { CHARGER_CATEGORY_LABELS, filterAndSortChargers } from "../dashboard-chargers.table";
 import type { Charger, ChargerSort, ChargerSortField } from "../dashboard-chargers.vm";
 
 interface ChargersTableProps {
@@ -56,7 +56,7 @@ export function ChargersTable({
     <SortableHead
       sort={sort}
       field={field}
-      onSort={() => setSort((current) => nextSort(current, field))}
+      onSort={(f) => setSort((current) => nextSort(current, f))}
       className={className}
     >
       {label}
@@ -179,40 +179,5 @@ export function ChargersTable({
         </AlertDialogContent>
       </AlertDialog>
     </>
-  );
-}
-
-interface SortableHeadProps {
-  sort: ChargerSort;
-  field: ChargerSortField;
-  onSort: () => void;
-  className?: string;
-  children: ReactNode;
-}
-
-// MWG sortable-table: botón nativo dentro del <th scope="col"> y estado en aria-sort (solo en la columna
-// ordenada). Misma apariencia que antes: texto con la flecha en línea detrás.
-function SortableHead({ sort, field, onSort, className, children }: SortableHeadProps) {
-  const isSorted = sort.field === field;
-  const ariaSort = isSorted ? (sort.direction === "asc" ? "ascending" : "descending") : undefined;
-  return (
-    <TableHead scope="col" aria-sort={ariaSort} className={className}>
-      {/* aria-description es global en ARIA 1.3, pero jsx-a11y aún no lo reconoce. */}
-      {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
-      <button
-        type="button"
-        aria-description="Ordenable"
-        onClick={onSort}
-        className="min-h-6 w-full cursor-pointer rounded-sm [text-align:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {children}{" "}
-        {isSorted &&
-          (sort.direction === "asc" ? (
-            <ChevronUp className="inline ml-1 h-4 w-4" />
-          ) : (
-            <ChevronDown className="inline ml-1 h-4 w-4" />
-          ))}
-      </button>
-    </TableHead>
   );
 }

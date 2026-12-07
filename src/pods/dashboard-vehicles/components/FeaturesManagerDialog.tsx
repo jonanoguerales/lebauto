@@ -14,9 +14,10 @@ import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { PlusCircle, Search } from "lucide-react";
-import { fetchFeatures, createFeature } from "@/app/supabase/supabase";
-import { Car, Feature } from "@/lib/definitions";
 import { toast } from "sonner";
+import { fetchFeatures, createFeature } from "../api/dashboard-vehicles.api";
+import { filterFeaturesByName, toggleInList } from "../dashboard-vehicles.selection";
+import type { Car, Feature } from "../dashboard-vehicles.vm";
 
 interface FeaturesManagerDialogProps {
   open: boolean;
@@ -58,18 +59,10 @@ export function FeaturesManagerDialog({
     }
   }, [open, vehicle]);
 
-  const filteredFeatures = allFeatures.filter((feature) =>
-    feature.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredFeatures = filterFeaturesByName(allFeatures, searchTerm);
 
   const handleFeatureToggle = (featureId: string) => {
-    setSelectedFeatures((prev) => {
-      if (prev.includes(featureId)) {
-        return prev.filter((id) => id !== featureId);
-      } else {
-        return [...prev, featureId];
-      }
-    });
+    setSelectedFeatures((prev) => toggleInList(prev, featureId));
   };
 
   const handleAddNewFeature = async () => {
@@ -118,6 +111,7 @@ export function FeaturesManagerDialog({
               <Input
                 type="search"
                 placeholder="Buscar características..."
+                aria-label="Buscar características"
                 className="pl-8"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}

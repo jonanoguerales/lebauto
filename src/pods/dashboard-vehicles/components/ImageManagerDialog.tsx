@@ -16,20 +16,15 @@ import { Label } from "@/common/components/ui/label";
 import { Input } from "@/common/components/ui/input";
 import { Trash2, Upload, X } from "lucide-react";
 import Image from "next/image";
-import { uploadImage, deleteImage } from "@/app/supabase/supabase";
 import { toast } from "sonner";
-
-interface Car {
-  id: string;
-  brand: string;
-  model: string;
-  images?: string[];
-}
+import { uploadImage, deleteImage } from "../api/dashboard-vehicles.api";
+import { toggleInSet, uploadPercent, withoutSelected } from "../dashboard-vehicles.selection";
+import type { ImageManagerVehicle } from "../dashboard-vehicles.vm";
 
 interface ImageManagerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  vehicle: Car;
+  vehicle: ImageManagerVehicle;
   onSave: (images: string[]) => void;
 }
 
@@ -58,20 +53,14 @@ export function ImageManagerDialog({
   }
 
   const handleImageSelect = (imageUrl: string) => {
-    const newSelected = new Set(selectedImages);
-    if (newSelected.has(imageUrl)) {
-      newSelected.delete(imageUrl);
-    } else {
-      newSelected.add(imageUrl);
-    }
-    setSelectedImages(newSelected);
+    setSelectedImages(toggleInSet(selectedImages, imageUrl));
   };
 
   const handleDeleteSelected = async () => {
     if (selectedImages.size === 0) return;
 
     const imagesToDelete = Array.from(selectedImages);
-    const remainingImages = images.filter((img) => !selectedImages.has(img));
+    const remainingImages = withoutSelected(images, selectedImages);
 
     setImages(remainingImages);
     setSelectedImages(new Set());
@@ -106,7 +95,7 @@ export function ImageManagerDialog({
           console.error("Vehicle ID is undefined in ImageManagerDialog");
           errorCount++;
           processedFiles++;
-          setUploadProgress(Math.round((processedFiles / totalFiles) * 100));
+          setUploadProgress(uploadPercent(processedFiles, totalFiles));
           continue; 
         }
 
@@ -124,7 +113,7 @@ export function ImageManagerDialog({
       } finally {
         if (totalFiles > 0) { 
             processedFiles++;
-            setUploadProgress(Math.round((processedFiles / totalFiles) * 100));
+            setUploadProgress(uploadPercent(processedFiles, totalFiles));
         }
       }
     }

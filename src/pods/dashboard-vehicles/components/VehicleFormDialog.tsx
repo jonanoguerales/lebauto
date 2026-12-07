@@ -33,7 +33,7 @@ import { Button } from "@/common/components/ui/button";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { Textarea } from "@/common/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
-import { Car } from "@/lib/definitions";
+import type { Car } from "../dashboard-vehicles.vm";
 
 const vehicleSchema = z.object({
   id: z.string().optional(),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterAndSortChargers, nextSort } from "./dashboard-chargers.table";
+import { filterAndSortChargers } from "./dashboard-chargers.table";
 import type { Charger } from "./dashboard-chargers.vm";
 
 // T-12c · AC-25 (specs/001-lebauto.md): listar cargadores en /dashboard/cargadores (búsqueda y orden).
@@ -33,13 +33,5 @@ describe("filterAndSortChargers (AC-25)", () => {
     const input = [...chargers];
     filterAndSortChargers(input, "", { field: "power_kw", direction: "desc" });
     expect(input).toEqual(chargers);
-  });
-});
-
-describe("nextSort (AC-25)", () => {
-  it("un campo nuevo empieza en ascendente y repetirlo alterna el sentido", () => {
-    const first = nextSort({ field: "name", direction: "desc" }, "price_eur");
-    expect(first).toEqual({ field: "price_eur", direction: "asc" });
-    expect(nextSort(first, "price_eur")).toEqual({ field: "price_eur", direction: "desc" });
   });
 });

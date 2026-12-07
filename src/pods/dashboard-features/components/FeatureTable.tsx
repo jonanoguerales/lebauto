@@ -15,8 +15,6 @@ import {
   Edit,
   Trash2,
   Search,
-  ChevronDown,
-  ChevronUp,
   Save,
   X,
 } from "lucide-react";
@@ -30,7 +28,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/common/components/ui/alert-dialog";
-import { filterAndSortFeatures, nextSort } from "../dashboard-features.table";
+import { SortableHead } from "@/common/components/SortableHead";
+import { nextSort } from "@/common/helpers/sort";
+import { filterAndSortFeatures } from "../dashboard-features.table";
 import type { Feature, FeatureSort, FeatureSortField } from "../dashboard-features.vm";
 
 interface FeaturesTableProps {
@@ -51,8 +51,6 @@ export function FeaturesTable({
   const [editFeatureName, setEditFeatureName] = useState("");
 
   const handleSort = (field: FeatureSortField) => setSort((current) => nextSort(current, field));
-  const ariaSort = (field: FeatureSortField) =>
-    sort.field === field ? (sort.direction === "asc" ? "ascending" : "descending") : undefined;
 
   const sortedFeatures = filterAndSortFeatures(features, searchTerm, sort);
 
@@ -103,25 +101,9 @@ export function FeaturesTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col" aria-sort={ariaSort("name")}>
-                {/* MWG sortable-table: botón nativo dentro del <th> y estado en aria-sort. aria-description es
-                    global en ARIA 1.3, pero jsx-a11y aún no lo reconoce. */}
-                {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
-                <button
-                  type="button"
-                  aria-description="Ordenable"
-                  onClick={() => handleSort("name")}
-                  className="flex min-h-6 w-full cursor-pointer items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Nombre de la característica
-                  {sort.field === "name" &&
-                    (sort.direction === "asc" ? (
-                      <ChevronUp className="ml-1 h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="ml-1 h-4 w-4" aria-hidden="true" />
-                    ))}
-                </button>
-              </TableHead>
+              <SortableHead sort={sort} field="name" onSort={handleSort} buttonClassName="flex items-center">
+                Nombre de la característica
+              </SortableHead>
               <TableHead scope="col" className="w-[120px]">Acciones</TableHead>
             </TableRow>
           </TableHeader>
