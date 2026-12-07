@@ -92,7 +92,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Retirar `tailwind-v3-compat.css` cuando los `space-*` pasen a `gap`. | `styles` | Fase 5 |
 | [ ] | `Pagination` sin usos (usarlo en T-14 o borrarlo). | `common/components/Pagination.tsx` | T-14 |
 | [ ] | `CarCardGrid` con dominio dentro de `common/`. | `common/components` | revisar |
-| [ ] | Ficheros que siguen grandes: `VehicleFormDialog` (879), `ChargerFormDialog`, dashboard. | `features/dashboard` | T-12 |
+| [x] | Ficheros grandes del dashboard: `ChargerFormDialog` 434 → 156 (T-12c) y `VehicleFormDialog` 879 → 123 (T-12e). | pods del dashboard | T-12 |
 | [ ] | Tests e2e (Playwright) de los flujos principales: catálogo, ficha, contacto, venta, login, portada → catálogo. | `e2e/` | T-26 |
 | [ ] | Comentarios desactualizados: `scripts/seed/catalog-values.ts:8`, `charger-list.api.ts`. | varios | limpieza |
 | [ ] | Actualizar la skill modern-web-guidance (hay versión 2026_11_26). | `.claude/skills` | mantenimiento |
@@ -107,3 +107,6 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Dashboard de vehículos: carga en cliente con `useEffect` («Cargando vehículos...», D-22, D-28); FeaturesManagerDialog vuelve a pedir las características al abrirse; selección de imágenes con `div onClick` (no accesible por teclado, `key={index}`); el diálogo promete «reordenar» pero no existe ordenar ni marcar principal (AC-24); subida secuencial sin signed URLs; tabla sin `<caption>` ni región `status`. | `pods/dashboard-vehicles` | T-15 |
 | [ ] | Un coche sin marca, modelo, año, estado ni ubicación no aparece en la tabla del dashboard ni con la búsqueda vacía. Heredado. | `pods/dashboard-vehicles/dashboard-vehicles.table.ts` | T-15 |
 | [ ] | `filterFeaturesByName` (vehículos) duplica el filtro de `dashboard-features`; valorar subirlo a `common`. | pods del dashboard | limpieza |
+| [ ] | Formulario de vehículos: el alta arranca en «Seminuevo» pero el `reset` pone «Nuevo», que no es opción del select; puertas y plazas dicen «al menos 2» con `min(1)`; año máximo calculado al cargar el módulo; `form.watch` impide que React Compiler optimice el diálogo (`useWatch`); sincronización con `useEffect` + `reset` (montar con `key`). Heredado. | `pods/dashboard-vehicles/components/vehicle-form` | T-15 |
+| [ ] | Accesibilidad del formulario de vehículos: errores de pestañas ocultas no visibles ni enfocados, paneles sin `hidden="until-found"`, radios/`<select>` nativo en lugar de Radix, `required` y marca visual, `inputmode`/`min`, `fieldset`/`legend` en el bloque eléctrico, «Guardar» no se desactiva al enviar. | `pods/dashboard-vehicles` | Fase 5 |
+| [ ] | Duplicados entre formularios del dashboard: alias `*-form.types.ts`, arnés de `renderToStaticMarkup` de los tests (helper de test en `common/`), bloque de casilla con descripción. | pods del dashboard | limpieza |

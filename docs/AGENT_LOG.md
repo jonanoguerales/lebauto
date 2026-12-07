@@ -238,3 +238,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `src/pods/dashboard-vehicles/` con el patrón de T-12b/c (página fina, `VehiclesManager` como isla, `api/` que reexporta, vm, `table.ts`/`list.ts`/`selection.ts` con tests); VehiclesTable pasa de 301 a 210 líneas; ImageManagerDialog y FeaturesManagerDialog con `git mv`; `VehicleFormDialog` solo movido (T-12e); `nextSort`/`sortByField` a `common/helpers/sort.ts` y `SortableHead` genérico a `common/components`, usados por los tres pods del dashboard; `aria-label` en el menú de acciones y los buscadores; `src/features/` desaparece · Testing: PASS (CRUD y actualizaciones de estado idénticas a HEAD, orden y aspecto de las tres tablas conservados, HTML prerenderizado igual)
 - Observaciones: anotadas en PENDIENTES.md (carga en cliente, gestor de imágenes no accesible y sin «ordenar/principal» de AC-24, coche sin campos invisible, filtro duplicado).
 - Commit: ab51ff0
+
+## T-12e · VehicleFormDialog partido
+- Spec: specs/001-lebauto.md (AC-24)
+- Vuelta 1 · Develop: `VehicleFormDialog` pasa de 879 a 123 líneas en `components/vehicle-form/` con 6 secciones (Basic, Details, Technical, Electric, Pricing, Description) según el patrón de T-12c; `vehicleSchema` a `dashboard-vehicles.schema.ts` (literal) y valores por defecto/mapeos a `dashboard-vehicles.form.ts`; 12 tests (esquema, form y renderizado de las 27 etiquetas) · Testing: PASS (JSX reconstruido idéntico a HEAD, esquema y mapeos iguales campo a campo, HTML/RSC de `/dashboard/vehiculos` iguales salvo hashes, comprobado reconstruyendo HEAD)
+- Observaciones: defectos heredados del formulario y su accesibilidad → T-15/Fase 5; duplicados entre formularios del dashboard → limpieza (en PENDIENTES.md). Con esto queda cerrada T-12 y la Fase 2.
+- Commit: (ver siguiente)

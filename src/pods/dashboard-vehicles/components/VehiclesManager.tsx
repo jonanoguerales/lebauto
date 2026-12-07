@@ -9,7 +9,7 @@ import { fetchCars, createCar, updateCar, deleteCar } from "../api/dashboard-veh
 import { patchVehicle, removeVehicle, replaceVehicle } from "../dashboard-vehicles.list";
 import type { Car } from "../dashboard-vehicles.vm";
 import { VehiclesTable } from "./VehiclesTable";
-import { VehicleFormDialog } from "./VehicleFormDialog";
+import { VehicleFormDialog } from "./vehicle-form/VehicleFormDialog";
 import { ImageManagerDialog } from "./ImageManagerDialog";
 import { FeaturesManagerDialog } from "./FeaturesManagerDialog";
 
