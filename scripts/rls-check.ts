@@ -43,6 +43,11 @@ export function isBlocked(outcome: QueryOutcome): boolean {
   return !outcome.ok || outcome.rows === 0;
 }
 
+/** Postgres rechaza la operación (permiso o RLS); no basta con que no afecte a ninguna fila. */
+export function isDenied(outcome: QueryOutcome): boolean {
+  return !outcome.ok;
+}
+
 /** Una operación está permitida si no falla y devuelve o afecta al menos a `minRows` filas. */
 export function isAllowed(outcome: QueryOutcome, minRows = 1): boolean {
   return outcome.ok && outcome.rows >= minRows;

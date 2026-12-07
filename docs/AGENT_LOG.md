@@ -244,3 +244,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `VehicleFormDialog` pasa de 879 a 123 líneas en `components/vehicle-form/` con 6 secciones (Basic, Details, Technical, Electric, Pricing, Description) según el patrón de T-12c; `vehicleSchema` a `dashboard-vehicles.schema.ts` (literal) y valores por defecto/mapeos a `dashboard-vehicles.form.ts`; 12 tests (esquema, form y renderizado de las 27 etiquetas) · Testing: PASS (JSX reconstruido idéntico a HEAD, esquema y mapeos iguales campo a campo, HTML/RSC de `/dashboard/vehiculos` iguales salvo hashes, comprobado reconstruyendo HEAD)
 - Observaciones: defectos heredados del formulario y su accesibilidad → T-15/Fase 5; duplicados entre formularios del dashboard → limpieza (en PENDIENTES.md). Con esto queda cerrada T-12 y la Fase 2.
 - Commit: 73febd7
+
+## T-13 · Migraciones, RLS e índices (cierre)
+- Spec: specs/002-base-de-datos.md (AC-1, AC-4, AC-5); specs/001-lebauto.md (AC-5, AC-34)
+- Vuelta 1 · Develop: auditoría de solo lectura de la base frente a T-13 y las skills de Supabase (sin deriva con 0001–0003; RLS en las 8 tablas; políticas con `(select is_admin())`; todas las FK indexadas); migración `0004_catalog_indexes_and_is_admin_grants.sql` con `cars_created_at_idx` (orden «más recientes»), `cars_condition_created_at_idx` (filtro por estado) y `revoke execute` de `is_admin()` a anon/public; `check-rls` comprueba que anon no puede ejecutarla (`isDenied`); validada en `begin … rollback` (idempotente, EXPLAIN usa los índices) · Testing: PASS (ninguna política que evalúe anon usa `is_admin()`; lecturas públicas intactas, comprobado en rollback)
+- Aplicación (con permiso del humano): `pnpm db:migrate` aplicó la 0004; `pnpm db:check-rls` 57/57.
+- Observaciones: `match_documentos` ejecutable por anon (chatbot) → T-24; CLI de Supabase para advisors; desempate por `id` al paginar → T-14 (en PENDIENTES.md).
+- Commit: (ver siguiente)

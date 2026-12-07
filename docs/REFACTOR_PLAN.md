@@ -187,7 +187,7 @@ Al terminar cada fase:
 - [x] T-10e Portada: categoría Km0 y Ocasión filtradas por estado (AC-34) y ayudas sin cifras (AC-35)
 - [x] T-11 pods sell-car, contact, chatbot, sign-in
 - [x] T-12 pods del dashboard (vehicles, chargers, features, overview)
-- [ ] T-13 Migración baseline + RLS + índices + db:check-rls
+- [x] T-13 Migración baseline + RLS + índices + db:check-rls
 - [ ] T-14 Consultas sin N+1 y filtrado solo en servidor
 - [ ] T-15 Mutaciones del dashboard con Server Actions + updateTag (+ bug deleteCar)
 - [ ] T-16 Dashboard con estadísticas reales

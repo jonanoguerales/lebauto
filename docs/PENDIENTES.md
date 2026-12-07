@@ -78,13 +78,16 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | `/auth/callback` sin validar `redirect_to`; dashboard sin chequeo de admin en el layout (D-13); cookies del proxy en redirecciones. | auth | T-17 |
 | [ ] | `signInAction` con su propio cliente de cookies persistentes; `AuthButton` con cliente de navegador y lectura del usuario en un efecto; `signOutAction` sin uso. | `pods/sign-in`, `layouts/dashboard` | T-17 |
 | [ ] | `deleteCar` borra de `car_documents` en vez de `documentos`. | `app/supabase/supabase.ts` | T-15 |
+| [x] | `is_admin()` (security definer) ejecutable por anon → revocado en la migración 0004 (T-13). | base de datos | T-13 |
+| [ ] | `match_documentos` sigue ejecutable por anon (lo necesita el chatbot): aceptarlo o documentarlo frente al advisor de Supabase; valorar mover las funciones `security definer` a un esquema no expuesto. | base de datos | T-24 |
+| [ ] | Instalar el CLI `supabase` para ejecutar `supabase db advisors` oficialmente (hoy se sustituyó por consultas SQL). | herramientas | mantenimiento |
 
 ## 5. Calidad técnica y rendimiento
 
 | | Pendiente | Dónde | Destino |
 |---|---|---|---|
 | [ ] | N+1 de imágenes y características en catálogo, ficha y portada; consultas duplicadas entre pods (`fetchCatalogCars`/`fetchCars`, `HomeChargerRow`). | `api/` de los pods, `app/supabase/supabase.ts` | T-14 |
-| [ ] | Filtrado solo en servidor con `range()` (incluido `condition`), y volver a `router.replace` + skeleton. | `pods/car-catalog` | T-14 |
+| [ ] | Filtrado solo en servidor con `range()` (incluido `condition`), y volver a `router.replace` + skeleton. Ordenar por `created_at desc` y desempatar por `id` para una paginación estable (índices de la 0004). | `pods/car-catalog` | T-14 |
 | [ ] | Unificar `CarRow` con las columnas del concesionario (tipos `Database`). | `lib/definitions.ts` | T-13/T-14 |
 | [ ] | Quitar los `instant = false`, `cacheTag`/invalidación, decidir `partialPrefetching`. | rutas | Fase 4 |
 | [ ] | `'use client'` que sobran: SellYourCar, RentingBanner, los dos AdvisorBanner, `CarCardSkeleton`. | `pods/home`, `common` | T-20 |

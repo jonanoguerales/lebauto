@@ -15,6 +15,7 @@ import {
   expectCheck,
   isAllowed,
   isBlocked,
+  isDenied,
   summarizeChecks,
   type CheckResult,
   type DbRole,
@@ -116,8 +117,14 @@ async function runChecks(tx: Tx): Promise<CheckResult[]> {
     check(`${actor} no lee admins`, isBlocked(admins), admins);
     const match = await attempt(tx, (sp) => sp`select * from public.match_documentos(${vector}::extensions.vector, -1, 3)`);
     check(`${actor} usa match_documentos`, isAllowed(match), match);
-    const [{ is_admin }] = await tx<{ is_admin: boolean }[]>`select public.is_admin() as is_admin`;
-    check(`${actor} no es admin`, is_admin === false);
+    if (actor === "anon") {
+      // 0004: anon no tiene EXECUTE sobre is_admin() (no la necesita y no queda expuesta por RPC).
+      const exec = await attempt(tx, (sp) => sp`select public.is_admin()`);
+      check("anon no puede ejecutar is_admin()", isDenied(exec), exec);
+    } else {
+      const admin = await attempt(tx, (sp) => sp`select 1 where public.is_admin()`);
+      check(`${actor} no es admin`, admin.ok && isBlocked(admin), admin);
+    }
 
     const writes: [string, Query][] = [
       ["inserta en cars", (sp) => sp`insert into public.cars (brand, model, condition, price, year, mileage, fuel, color, doors, seats) values ('X', 'Y', 'Seminuevo', 1, 2020, 0, 'Gasolina', 'Negro', 5, 5) returning id`],

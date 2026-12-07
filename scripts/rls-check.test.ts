@@ -6,6 +6,7 @@ import {
   expectCheck,
   isAllowed,
   isBlocked,
+  isDenied,
   summarizeChecks,
 } from "./rls-check";
 
@@ -32,6 +33,12 @@ describe("002 · AC-5 · utilidades de la verificación de RLS", () => {
     expect(isBlocked({ ok: false, error: "permission denied for table cars" })).toBe(true);
     expect(isBlocked({ ok: true, rows: 0 })).toBe(true);
     expect(isBlocked({ ok: true, rows: 1 })).toBe(false);
+  });
+
+  it("T-13 · una operación está denegada solo si Postgres la rechaza (no basta con 0 filas)", () => {
+    expect(isDenied({ ok: false, error: "permission denied for function is_admin" })).toBe(true);
+    expect(isDenied({ ok: true, rows: 0 })).toBe(false);
+    expect(isDenied({ ok: true, rows: 1 })).toBe(false);
   });
 
   it("una operación está permitida solo si no falla y devuelve filas", () => {
