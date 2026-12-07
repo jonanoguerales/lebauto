@@ -250,4 +250,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: auditoría de solo lectura de la base frente a T-13 y las skills de Supabase (sin deriva con 0001–0003; RLS en las 8 tablas; políticas con `(select is_admin())`; todas las FK indexadas); migración `0004_catalog_indexes_and_is_admin_grants.sql` con `cars_created_at_idx` (orden «más recientes»), `cars_condition_created_at_idx` (filtro por estado) y `revoke execute` de `is_admin()` a anon/public; `check-rls` comprueba que anon no puede ejecutarla (`isDenied`); validada en `begin … rollback` (idempotente, EXPLAIN usa los índices) · Testing: PASS (ninguna política que evalúe anon usa `is_admin()`; lecturas públicas intactas, comprobado en rollback)
 - Aplicación (con permiso del humano): `pnpm db:migrate` aplicó la 0004; `pnpm db:check-rls` 57/57.
 - Observaciones: `match_documentos` ejecutable por anon (chatbot) → T-24; CLI de Supabase para advisors; desempate por `id` al paginar → T-14 (en PENDIENTES.md).
-- Commit: (ver siguiente)
+- Commit: 7f8d9f5
