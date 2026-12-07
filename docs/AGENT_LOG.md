@@ -220,3 +220,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `src/pods/dashboard-overview/` con container (síncrono; el Orquestador lo mantiene para T-16), component, vm, `data.ts` (datos de ejemplo, listos para cambiar la fuente en T-16), `format.ts` (`statusBadgeVariant`, `formatShareLabel`) con tests, test de datos, 4 componentes movidos y barrel; página fina; solo los dos gráficos de recharts son de cliente · Testing: PASS (datos y JSX idénticos a HEAD; HTML prerenderizado de `/dashboard` idéntico; `/dashboard` sigue ○). Tras el PASS, Develop corrigió un comentario desactualizado de `data.ts`.
 - Observaciones: fechas, importes e icono en el VM → T-16; dashboard ○ en vez de dinámico → T-16/T-17 (anotados en PENDIENTES.md).
 - Commit: 6da8b13
+
+## T-12b · Pod dashboard-features
+- Spec: specs/001-lebauto.md (AC-26)
+- Vuelta 1 · Develop: `src/pods/dashboard-features/` con component (Server Component), vm (`Feature` sigue en `lib/definitions` porque lo usan los vehículos), `table.ts` (`filterAndSortFeatures`, `nextSort`, `normalizeFeatureName`, 7 tests), `api/` que reexporta `supabase.ts` (TODO T-15), `FeaturesManager` (isla con el CRUD y `DashboardHeader`), FeatureTable y FeatureFormDialog (`git mv`); `page.tsx` deja de ser `'use client'`; cabeceras ordenables con `<button>` en `<th scope="col">`, `aria-sort` y `aria-label` en los botones de icono (guía `sortable-table`, sin cambio visual) · Testing: PASS (CRUD línea a línea igual que HEAD, `Intl.Collator` ordena igual que `localeCompare`, la isla se reduce, `/dashboard/caracteristicas` sigue ○)
+- Observaciones: carga en cliente, validación del diálogo y de la edición en línea, etiquetas de los inputs, `<caption>`/`status` → T-15 (en PENDIENTES.md).
+- Commit: (ver siguiente)

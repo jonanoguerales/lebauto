@@ -12,6 +12,7 @@ import {
 import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
+import { normalizeFeatureName } from "../dashboard-features.table";
 
 interface FeatureFormDialogProps {
   open: boolean;
@@ -27,8 +28,9 @@ export function FeatureFormDialog({
   const [featureName, setFeatureName] = useState("");
 
   const handleSave = () => {
-    if (featureName.trim() === "") return;
-    onSave({ name: featureName.trim() });
+    const name = normalizeFeatureName(featureName);
+    if (name === null) return;
+    onSave({ name });
     setFeatureName("");
     onOpenChange(false);
   };
