@@ -15,6 +15,7 @@ import {
   buildCarRow,
   buildChargerRow,
   buildExcludedSetClause,
+  buildFeatureRows,
   buildPublicStorageUrl,
 } from "./seed/seed-lib";
 
@@ -60,8 +61,8 @@ async function main(): Promise<void> {
   try {
     await sql.begin(async (tx) => {
       await tx`
-        insert into public.features ${tx(FEATURE_NAMES.map((name) => ({ name })))}
-        on conflict (name) do nothing
+        insert into public.features ${tx(buildFeatureRows(FEATURE_NAMES))}
+        on conflict (name) do update set position = excluded.position
       `;
       const features = await tx<{ id: string; name: string }[]>`
         select id, name from public.features where name in ${tx([...FEATURE_NAMES])}

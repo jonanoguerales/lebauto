@@ -1,11 +1,11 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/core/supabase/public";
-import { CAR_DETAIL_COLUMNS, type CarDetailRow } from "./car-detail.api-model";
+import { CAR_DETAIL_COLUMNS, CAR_DETAIL_FEATURES_ORDER, type CarDetailRow } from "./car-detail.api-model";
 
 // Una sola petición: el coche con sus imágenes y sus características embebidas. Las imágenes salen en el orden
-// en que se subieron (created_at) y el equipamiento por orden alfabético. generateStaticParams y cacheTag, en la
-// Fase 4.
+// en que se subieron (created_at) y el equipamiento agrupado por tipo: `features.position` (migración 0005, AC-9)
+// con el nombre como desempate. generateStaticParams y cacheTag, en la Fase 4.
 
 /**
  * Coche por slug con sus imágenes y características. Datos públicos (sin cookies) cacheados 1 minuto, como el
@@ -17,12 +17,14 @@ export async function getCarBySlug(slug: string): Promise<CarDetailRow | null> {
 
   try {
     const supabase = createPublicClient();
-    const { data, error } = await supabase
+    let query = supabase
       .from("cars")
       .select(`${CAR_DETAIL_COLUMNS.join(", ")}, car_images(image_url), features(name)`)
       .eq("slug", slug)
-      .order("created_at", { referencedTable: "car_images" })
-      .order("name", { referencedTable: "features" })
+      .order("created_at", { referencedTable: "car_images" });
+    // Cada order() añade una columna a `features.order` (position.asc,name.asc), no la sustituye.
+    for (const column of CAR_DETAIL_FEATURES_ORDER) query = query.order(column, { referencedTable: "features" });
+    const { data, error } = await query
       .single()
       .overrideTypes<CarDetailRow, { merge: false }>();
 

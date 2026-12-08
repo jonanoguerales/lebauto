@@ -6,6 +6,7 @@ import {
   buildCarRow,
   buildChargerRow,
   buildExcludedSetClause,
+  buildFeatureRows,
   buildPublicStorageUrl,
   publicImage,
   resolveImageUrl,
@@ -54,6 +55,14 @@ describe("002 · AC-6 · filas del seed", () => {
 
   it("la fila del cargador lleva slug", () => {
     expect(buildChargerRow(SEED_CHARGERS[0]).slug).toMatch(/^cargador-domestico-74-kw-0b6e2d4f$/);
+  });
+
+  it("001 · AC-9 · numera las características en el orden de la lista, desde 1", () => {
+    expect(buildFeatureRows(["Navegador GPS", "Cámara 360°", "Bomba de calor"])).toEqual([
+      { name: "Navegador GPS", position: 1 },
+      { name: "Cámara 360°", position: 2 },
+      { name: "Bomba de calor", position: 3 },
+    ]);
   });
 
   it("falla si un coche usa una característica que no existe", () => {

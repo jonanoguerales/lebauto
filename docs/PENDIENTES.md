@@ -83,6 +83,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | `deleteCar` borra de `car_documents` en vez de `documentos`. | `app/supabase/supabase.ts` | T-15 |
 | [x] | `is_admin()` (security definer) ejecutable por anon → revocado en la migración 0004 (T-13). | base de datos | T-13 |
 | [ ] | `match_documentos` sigue ejecutable por anon (lo necesita el chatbot): aceptarlo o documentarlo frente al advisor de Supabase; valorar mover las funciones `security definer` a un esquema no expuesto. | base de datos | T-24 |
+| [ ] | Función de trigger `features_set_position` con EXECUTE por defecto para public/anon (no explotable, no es RPC); revocar si el advisor lo marca; `check (position > 0)` si el dashboard permite reordenar. | base de datos | T-15 |
 | [ ] | Instalar el CLI `supabase` para ejecutar `supabase db advisors` oficialmente (hoy se sustituyó por consultas SQL). | herramientas | mantenimiento |
 | [ ] | Facetas del catálogo leen todas las filas (5 columnas) para sacar valores distintos; si la tabla crece, vista o RPC con `distinct`; `cacheTag('cars')` en la Fase 4; marcas ahora ordenadas de la más reciente a la más antigua. | `pods/car-catalog/api` | Fase 4 |
 
@@ -92,7 +93,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 |---|---|---|---|
 | [x] | N+1 en catálogo, ficha y portada: una consulta con relaciones embebidas por función (37/4/9 → 1 petición, T-14a). | `api/` de los pods públicos | T-14a |
 | [ ] | N+1 en `fetchCars`/`fetchCarById` del dashboard (`app/supabase/supabase.ts`) y duplicación `HomeChargerRow`/charger-list. | `app/supabase/supabase.ts` | T-15 |
-| [ ] | Equipamiento de la ficha en orden por tipo: migración `features.position` (hoy alfabético desde T-14a, decisión del humano, AC-9). | base de datos, `pods/car-detail` | T-14c |
+| [x] | Equipamiento de la ficha en orden por tipo: migración `features.position` (hoy alfabético desde T-14a, decisión del humano, AC-9). | base de datos, `pods/car-detail` | T-14c (resuelto en T-14c: migración 0005 aplicada) |
 | [ ] | Orden de imágenes con empate de `created_at` (las 7 del Tesla) depende del orden físico: columna `car_images.position` (portada y reordenar en el dashboard). | base de datos | T-15 |
 | [x] | Filtrado solo en servidor con `range()` (incluido `condition`), y volver a `router.replace` + skeleton. Ordenar por `created_at desc` y desempatar por `id` para una paginación estable (índices de la 0004). | `pods/car-catalog` | T-14 (resuelto en T-14b) |
 | [x] | Unificar `CarRow` con las columnas del concesionario (T-14a; los tipos `Database` generados siguen pendientes). | `lib/definitions.ts` | T-14a |

@@ -264,3 +264,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 2 · Develop: `normalizeBound` (`ceil`/`floor` en columnas enteras, cláusula omitida o `in.()` fuera de rango, `price` acotado) con tests; Pagination sin `span aria-disabled` y página actual subrayada · Testing: PASS (376 comprobaciones de equivalencia con HEAD sin fallos; inyección y `page` probados; `in.()` válido con `count`)
 - Observaciones: anotadas en PENDIENTES.md (catálogo sin JS, CLS con respuestas lentas, error de Supabase como «sin resultados», facetas sin `distinct`, e2e de la paginación con más de 12 coches).
 - Commit: 12e0b0f
+
+## T-14c · Equipamiento de la ficha ordenado por tipo (`features.position`)
+- Spec: specs/001-lebauto.md (AC-9, decisión del humano); specs/002-base-de-datos.md (AC-1)
+- Vuelta 1 · Develop: migración `0005_features_position.sql` (columna `position`, relleno por nombre con el orden del seed, el resto al final por nombre, trigger `features_set_position` para las altas nuevas, `not null`), seed con `position` (`buildFeatureRows`, `on conflict … do update`), la ficha ordena por `position, name`; tests de la migración, del seed y de la consulta · Testing: PASS (en rollback: reaplicable, las 12 fichas en el orden de antes de T-14a, el alta del admin desde el dashboard funciona, anon y no admin siguen bloqueados; confirmado que sin la 0005 la ficha daría 404)
+- Aplicación (con permiso del humano): `pnpm db:migrate` aplicó la 0005; `db:check-rls` 57/57; la ficha responde 200 con el equipamiento agrupado por tipo.
+- Con esto queda cerrada T-14.
+- Commit: (ver siguiente)

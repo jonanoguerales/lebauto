@@ -35,8 +35,15 @@ export const CAR_DETAIL_COLUMNS = [
 ] as const;
 
 /**
+ * Orden del equipamiento embebido (AC-9): agrupado por tipo con `features.position` (migración 0005) y, si dos
+ * comparten posición (altas concurrentes desde el dashboard), por nombre.
+ */
+export const CAR_DETAIL_FEATURES_ORDER = ["position", "name"] as const;
+
+/**
  * Fila de la ficha con sus imágenes (`car_images(image_url)`) y sus características (`features(name)`, la
- * relación muchos a muchos a través de `car_features`) embebidas y ya ordenadas por la consulta.
+ * relación muchos a muchos a través de `car_features`) embebidas y ya ordenadas por la consulta (el
+ * equipamiento según `CAR_DETAIL_FEATURES_ORDER`).
  */
 export type CarDetailRow = Pick<CarRow, (typeof CAR_DETAIL_COLUMNS)[number]> & {
   car_images: { image_url: string }[];

@@ -124,6 +124,11 @@ export function buildCarImageRows(
   );
 }
 
+/** Filas de `features` con su `position` (1, 2, …): el orden de la lista es el de la ficha (spec 001, AC-9). */
+export function buildFeatureRows(featureNames: readonly string[]): { name: string; position: number }[] {
+  return featureNames.map((name, index) => ({ name, position: index + 1 }));
+}
+
 /** Pares (car_id, nombre de característica); falla si un coche usa una característica que no existe. */
 export function buildCarFeaturePairs(
   cars: SeedCar[],
