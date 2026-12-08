@@ -5,14 +5,13 @@ import { Checkbox } from "@/common/components/ui/checkbox";
 import { Label } from "@/common/components/ui/label";
 import { BadgeCheck } from "lucide-react";
 import { useCatalogFilters } from "../../car-catalog.hooks";
-import type { CatalogCar } from "../../car-catalog.vm";
-import { getUniqueConditions } from "../../car-catalog.filters";
+import type { CatalogFacets } from "../../car-catalog.vm";
 
 // Estado del vehículo (AC-34): casillas con los estados que tienen coches disponibles. Mismo aspecto que Color y
 // Ubicación; el grupo va en un fieldset con su legend (oculta, el título ya se ve en el acordeón).
-export function ConditionFilter({ allCars }: { allCars: CatalogCar[] }) {
+export function ConditionFilter({ facets }: { facets: CatalogFacets }) {
   const { filters, setFilter, removeFilter } = useCatalogFilters();
-  const conditions = getUniqueConditions(allCars);
+  const { conditions } = facets;
 
   const handleConditionChange = (condition: string, checked: boolean) => {
     if (checked) setFilter("condition", condition);

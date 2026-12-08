@@ -1,155 +1,58 @@
-"use client";
-
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react";
-import { Button } from "@/common/components/ui/button";
+import Link from "next/link";
+import type { Route } from "next";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { buttonVariants } from "@/common/components/ui/button";
+import { cn } from "@/common/helpers/cn";
+import { getPageItems } from "@/common/helpers/pagination";
 
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
-  itemsPerPage: number;
-  totalItems: number;
+  /** URL de cada página: son enlaces de verdad, así que la paginación funciona sin JavaScript. */
+  pageHref: (page: number) => Route;
 }
 
-export function Pagination({
-  currentPage,
-  totalPages,
-  onPageChange,
-  itemsPerPage,
-  totalItems,
-}: PaginationProps) {
-  if (totalPages <= 1) {
-    return null; // No mostrar paginación si solo hay una página o ninguna
-  }
+// Objetivo táctil de 44 px (D-23). La página actual va además subrayada: no depende solo del fondo (forced-colors).
+const item = "size-11 aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4";
 
-  const handlePrevious = () => {
-    if (currentPage > 1) {
-      onPageChange(currentPage - 1);
-    }
-  };
+// Paginación con enlaces: `nav` con su nombre, lista de páginas y la actual con aria-current.
+export function Pagination({ currentPage, totalPages, pageHref }: PaginationProps) {
+  if (totalPages <= 1) return null;
 
-  const handleNext = () => {
-    if (currentPage < totalPages) {
-      onPageChange(currentPage + 1);
-    }
-  };
-
-  const handleFirst = () => {
-    onPageChange(1);
-  };
-
-  const handleLast = () => {
-    onPageChange(totalPages);
-  };
-
-  // Lógica para generar los números de página (ej. 1 ... 4 5 6 ... 10)
-  const getPageNumbers = () => {
-    const pageNumbers = [];
-    const maxPagesToShow = 5; // Cuántos números de página mostrar como máximo
-    const halfPagesToShow = Math.floor(maxPagesToShow / 2);
-
-    if (totalPages <= maxPagesToShow) {
-      for (let i = 1; i <= totalPages; i++) {
-        pageNumbers.push(i);
-      }
-    } else {
-      if (currentPage <= halfPagesToShow + 1) {
-        for (let i = 1; i <= maxPagesToShow - 1; i++) {
-          pageNumbers.push(i);
-        }
-        pageNumbers.push("...");
-        pageNumbers.push(totalPages);
-      } else if (currentPage >= totalPages - halfPagesToShow) {
-        pageNumbers.push(1);
-        pageNumbers.push("...");
-        for (let i = totalPages - maxPagesToShow + 2; i <= totalPages; i++) {
-          pageNumbers.push(i);
-        }
-      } else {
-        pageNumbers.push(1);
-        pageNumbers.push("...");
-        for (let i = currentPage - halfPagesToShow + 1; i <= currentPage + halfPagesToShow -1 ; i++) {
-          pageNumbers.push(i);
-        }
-        pageNumbers.push("...");
-        pageNumbers.push(totalPages);
-      }
-    }
-    return pageNumbers;
-  };
-
-  const pageNumbers = getPageNumbers();
-  const startItem = (currentPage - 1) * itemsPerPage + 1;
-  const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+  // Anterior y siguiente solo existen si hay página a la que ir: un control desactivado no se anunciaría bien.
+  const step = (page: number, label: string, icon: React.ReactNode) =>
+    page >= 1 &&
+    page <= totalPages && (
+      <li>
+        <Link href={pageHref(page)} className={cn(buttonVariants({ variant: "outline" }), item)}>
+          <span className="sr-only">{label}</span>
+          {icon}
+        </Link>
+      </li>
+    );
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between space-y-2 sm:space-y-0 sm:space-x-4 py-4">
-      <div className="text-sm text-muted-foreground">
-        Mostrando {startItem}-{endItem} de {totalItems} vehículos
-      </div>
-      <div className="flex items-center space-x-1">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleFirst}
-          disabled={currentPage === 1}
-          aria-label="Primera página"
-        >
-          <ChevronsLeft className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handlePrevious}
-          disabled={currentPage === 1}
-          aria-label="Página anterior"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-
-        {pageNumbers.map((page, index) =>
-          typeof page === "number" ? (
-            <Button
-              key={index}
-              variant={currentPage === page ? "default" : "outline"}
-              size="icon"
-              onClick={() => onPageChange(page)}
-              aria-label={`Página ${page}`}
-              aria-current={currentPage === page ? "page" : undefined}
-            >
-              {page}
-            </Button>
-          ) : (
-            <span key={index} className="px-2 py-1">
-              {page}
-            </span>
-          )
-        )}
-
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleNext}
-          disabled={currentPage === totalPages}
-          aria-label="Página siguiente"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleLast}
-          disabled={currentPage === totalPages}
-          aria-label="Última página"
-        >
-          <ChevronsRight className="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
+    <nav aria-label="Paginación" className="flex justify-center py-6">
+      <ul className="flex flex-wrap items-center justify-center gap-1">
+        {step(currentPage - 1, "Página anterior", <ChevronLeft aria-hidden="true" />)}
+        {getPageItems(currentPage, totalPages).map((page, index) => (
+          <li key={page === "ellipsis" ? `ellipsis-${index}` : page}>
+            {page === "ellipsis" ? (
+              <span aria-hidden="true" className="px-2">…</span>
+            ) : (
+              <Link
+                href={pageHref(page)}
+                aria-current={page === currentPage ? "page" : undefined}
+                className={cn(buttonVariants({ variant: page === currentPage ? "default" : "outline" }), item)}
+              >
+                <span className="sr-only">Página </span>
+                {page}
+              </Link>
+            )}
+          </li>
+        ))}
+        {step(currentPage + 1, "Página siguiente", <ChevronRight aria-hidden="true" />)}
+      </ul>
+    </nav>
   );
 }

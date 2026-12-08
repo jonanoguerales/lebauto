@@ -87,3 +87,13 @@
     animation: bounce 1s infinite;
   }
 }
+
+/* Skeleton de recarga del catálogo (AC-8): sale de golpe a los 200 ms, así que si la respuesta llega antes no hay
+   parpadeo. No hay movimiento (solo cambia `visibility`), por eso no depende de prefers-reduced-motion. */
+@keyframes appear-after-delay {
+  from { visibility: hidden; }
+}
+
+@utility animate-appear-delayed {
+  animation: appear-after-delay 0s 200ms backwards;
+}

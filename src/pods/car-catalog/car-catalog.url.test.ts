@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalogHref, parseCatalogUrl } from "./car-catalog.url";
+import { buildCatalogHref, parseCatalogUrl, toUrlSearchParams } from "./car-catalog.url";
 import type { FiltersData } from "./car-catalog.vm";
 
 // T-07b/T-07c · AC-4 y AC-5: los filtros y el orden viven en la URL (enlace compartible) y se leen de ella.
@@ -36,7 +36,7 @@ const parse = (query: string) => parseCatalogUrl(new URLSearchParams(query));
 
 describe("parseCatalogUrl", () => {
   it("AC-4/AC-5: sin parámetros no hay filtros y el orden es «más recientes»", () => {
-    expect(parse("")).toEqual({ filters: {}, sort: "recent" });
+    expect(parse("")).toEqual({ filters: {}, sort: "recent", page: 1 });
   });
 
   it("AC-4: lee todas las claves de siempre (también environmental_tag, motor y tracción)", () => {
@@ -98,7 +98,7 @@ describe("parseCatalogUrl", () => {
     };
     const href = buildCatalogHref(filters, "price-desc");
     const back = parseCatalogUrl(new URL(href, "https://lebauto.test").searchParams);
-    expect(back).toEqual({ filters, sort: "price-desc" });
+    expect(back).toEqual({ filters, sort: "price-desc", page: 1 });
     expect(buildCatalogHref(back.filters, back.sort)).toBe(href);
   });
 });
@@ -120,7 +120,7 @@ describe("condition en la URL", () => {
     const filters: FiltersData = { brand: ["Tesla"], fuel: ["Eléctrico"], condition: ["Seminuevo", "KM0"] };
     const href = buildCatalogHref(filters, "price-asc");
     const back = parseCatalogUrl(new URL(href, "https://lebauto.test").searchParams);
-    expect(back).toEqual({ filters, sort: "price-asc" });
+    expect(back).toEqual({ filters, sort: "price-asc", page: 1 });
     expect(buildCatalogHref(back.filters, back.sort)).toBe(href);
   });
 
@@ -129,5 +129,30 @@ describe("condition en la URL", () => {
     const state = parseCatalogUrl(new URL(old, "https://lebauto.test").searchParams);
     expect(state.filters.condition).toBeUndefined();
     expect(buildCatalogHref(state.filters, state.sort)).toBe(old);
+  });
+});
+
+// T-14b · AC-6: la página va en `?page=` (al final, solo desde la 2) y el servidor lee los `searchParams` de Next.
+describe("página en la URL", () => {
+  it("AC-6: la primera página no se escribe; las demás van detrás del orden", () => {
+    expect(buildCatalogHref({}, "recent", 1)).toBe("/coches-segunda-mano");
+    expect(buildCatalogHref({}, "recent", 2)).toBe("/coches-segunda-mano?page=2");
+    expect(buildCatalogHref({ color: ["Negro"] }, "km-asc", 3)).toBe("/coches-segunda-mano?color=Negro&sort=km-asc&page=3");
+  });
+
+  it("AC-6: solo enteros desde 1; lo demás es la primera página", () => {
+    expect(parse("page=4").page).toBe(4);
+    for (const bad of ["page=0", "page=-2", "page=1.5", "page=dos", "page=", "page=1e400"]) expect(parse(bad).page).toBe(1);
+  });
+
+  it("AC-6: ida y vuelta con filtros, orden y página", () => {
+    const href = buildCatalogHref({ condition: ["KM0"] }, "price-asc", 2);
+    const back = parseCatalogUrl(new URL(href, "https://lebauto.test").searchParams);
+    expect(back).toEqual({ filters: { condition: ["KM0"] }, sort: "price-asc", page: 2 });
+  });
+
+  it("AC-4: los searchParams del servidor se leen igual que los del navegador (si se repite, el primero)", () => {
+    const params = toUrlSearchParams({ color: ["Negro", "Blanco"], page: "2", sort: undefined });
+    expect(parseCatalogUrl(params)).toEqual({ filters: { color: ["Negro"] }, sort: "recent", page: 2 });
   });
 });

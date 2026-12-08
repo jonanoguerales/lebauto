@@ -1,7 +1,13 @@
-import type { ArrayFilterKey, CatalogCar, FilterKey, FiltersData } from "./car-catalog.vm";
+import type { ArrayFilterKey, CatalogFacetSource, FilterKey, FiltersData } from "./car-catalog.vm";
 
 // Lógica pura de los filtros del catálogo: opciones disponibles, etiquetas de «Tu búsqueda», qué quitar al
 // eliminar una etiqueta y cómo cambia `FiltersData` al poner o quitar un filtro (antes, el store).
+
+/**
+ * Precio por defecto de los campos del filtro (lo que se ve y lo que se aplica al vaciarlos). El máximo cubre todo
+ * el stock: hay coches por encima de 100.000 € (un 911 a 224.900 €), así que con 100.000 se quedaban fuera.
+ */
+export const PRICE_RANGE_DEFAULT = { min: 0, max: 1_000_000 } as const;
 
 export interface ActiveFilter {
   type: string;
@@ -14,7 +20,7 @@ export interface FilterRemoval {
 }
 
 /** Marcas (en orden de aparición) y modelos de cada marca, sin repetir. */
-export function getBrandModels(cars: CatalogCar[]) {
+export function getBrandModels(cars: CatalogFacetSource[]) {
   const brands = Array.from(new Set(cars.map((car) => car.brand)));
   const modelsByBrand: Record<string, string[]> = {};
   brands.forEach((brand) => {
@@ -49,7 +55,7 @@ export function getAllModelsState(filters: FiltersData, modelsByBrand: Record<st
   return state;
 }
 
-export function getUniqueColors(cars: CatalogCar[]) {
+export function getUniqueColors(cars: CatalogFacetSource[]) {
   return Array.from(new Set(cars.map((car) => car.color)));
 }
 
@@ -59,12 +65,12 @@ const CONDITION_ORDER = ["KM0", "Seminuevo", "Ocasión"];
 const UNAVAILABLE_CONDITIONS = new Set(["Reservado", "Vendido"]);
 
 /** Estados con coches disponibles: primero los conocidos en orden fijo y después los nuevos según aparecen. */
-export function getUniqueConditions(cars: CatalogCar[]) {
+export function getUniqueConditions(cars: CatalogFacetSource[]) {
   const present = new Set(cars.map((car) => car.condition).filter((c) => c && !UNAVAILABLE_CONDITIONS.has(c)));
   return [...CONDITION_ORDER.filter((c) => present.has(c)), ...[...present].filter((c) => !CONDITION_ORDER.includes(c))];
 }
 
-export function getUniqueLocations(cars: CatalogCar[]) {
+export function getUniqueLocations(cars: CatalogFacetSource[]) {
   return Array.from(new Set(cars.filter((car) => car.location).map((car) => car.location!)));
 }
 
@@ -90,7 +96,7 @@ export function getActiveFilters(
   pushEach(active, "fuel", filters.fuel);
   pushEach(active, "location", filters.location);
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-    active.push({ type: "price", value: `Precio: ${filters.minPrice || 0}€ - ${filters.maxPrice || 1000000}€` });
+    active.push({ type: "price", value: `Precio: ${filters.minPrice || PRICE_RANGE_DEFAULT.min}€ - ${filters.maxPrice || PRICE_RANGE_DEFAULT.max}€` });
   }
   if (filters.minYear !== undefined || filters.maxYear !== undefined) {
     active.push({ type: "year", value: `Año: ${filters.minYear || 1990} - ${filters.maxYear || currentYear}` });

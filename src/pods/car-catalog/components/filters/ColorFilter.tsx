@@ -9,8 +9,7 @@ import { Checkbox } from "@/common/components/ui/checkbox";
 import { Label } from "@/common/components/ui/label";
 import { Palette } from "lucide-react";
 import { useCatalogFilters } from "../../car-catalog.hooks";
-import type { CatalogCar } from "../../car-catalog.vm";
-import { getUniqueColors } from "../../car-catalog.filters";
+import type { CatalogFacets } from "../../car-catalog.vm";
 
 const colorMap: Record<string, string> = {
   Amarillo: "#FFD700",
@@ -28,9 +27,9 @@ const colorMap: Record<string, string> = {
   "Violeta / Lila": "#8F00FF",
 };
 
-export function ColorFilter({ allCars }: { allCars: CatalogCar[] }) {
+export function ColorFilter({ facets }: { facets: CatalogFacets }) {
   const { filters, setFilter, removeFilter } = useCatalogFilters();
-  const uniqueColors = getUniqueColors(allCars);
+  const uniqueColors = facets.colors;
 
   const handleColorChange = (color: string, checked: boolean) => {
     if (checked) setFilter("color", color);

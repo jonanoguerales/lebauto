@@ -12,12 +12,13 @@ import { useDebouncedRange } from "@/common/hooks/useDebouncedRange";
 import { useDraftState } from "@/common/hooks/useDraftState";
 import { useCatalogFilters } from "../../car-catalog.hooks";
 import { getRangeFilters, rangeFilterHandlers } from "../carFilterRanges";
+import { PRICE_RANGE_DEFAULT } from "../../car-catalog.filters";
 
 // Los campos son un borrador de la URL: arrancan con su valor y vuelven a él cuando cambia (quitar o limpiar).
 export function PriceFilter() {
   const { filters, setFilter } = useCatalogFilters();
-  const [minPrice, setMinPrice] = useDraftState(filters.minPrice?.toString() || "0");
-  const [maxPrice, setMaxPrice] = useDraftState(filters.maxPrice?.toString() || "100000");
+  const [minPrice, setMinPrice] = useDraftState(String(filters.minPrice || PRICE_RANGE_DEFAULT.min));
+  const [maxPrice, setMaxPrice] = useDraftState(String(filters.maxPrice || PRICE_RANGE_DEFAULT.max));
   const { validateMin: debouncedValidateMinPrice, validateMax: debouncedValidateMaxPrice } = useDebouncedRange({
     min: minPrice,
     max: maxPrice,

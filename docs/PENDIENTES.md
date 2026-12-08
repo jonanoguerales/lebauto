@@ -16,9 +16,9 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | En **soporte del chatbot**, «Sí, ¡gracias!» lleva al mismo error (`support_anotherQuestion_or_end` inexistente); `sellCar_thankYou` y `renting_thankYou` tampoco existen. Heredado. | `pods/chatbot/flows/` | T-11d | Tarea chatbot |
 | [ ] | «Te mostraré algunos coches…» del chatbot **no lleva al catálogo** (`navigateTo` solo compacta el popup). Heredado. | `pods/chatbot` | T-11d | Tarea chatbot |
 | [ ] | «Atrás» del chatbot **duplica mensajes** y a veces vuelve a otro paso. Heredado. | `pods/chatbot` | T-11d | Tarea chatbot |
-| [ ] | Estado vacío del catálogo **sin botón «limpiar filtros»** (AC-7). Heredado. | `pods/car-catalog/components/CarList.tsx` | T-07c | T-14 |
-| [ ] | Precio máximo incoherente: el campo muestra 100000 pero al vaciarlo se aplica 1000000. Heredado. | `pods/car-catalog/components/carFilterRanges.ts` | T-07c | T-14 |
-| [ ] | El **skeleton de recarga** no aparece al filtrar (filtrado en cliente) (AC-8). | catálogo | T-07a/T-07c | T-14 |
+| [x] | Estado vacío del catálogo **sin botón «limpiar filtros»** (AC-7). Heredado. | `pods/car-catalog/components/CarList.tsx` | T-07c | T-14 (resuelto en T-14b) |
+| [x] | Precio máximo incoherente: el campo muestra 100000 pero al vaciarlo se aplica 1000000. Heredado. | `pods/car-catalog/components/carFilterRanges.ts` | T-07c | T-14 (resuelto en T-14b) |
+| [x] | El **skeleton de recarga** no aparece al filtrar (filtrado en cliente) (AC-8). | catálogo | T-07a/T-07c | T-14 (resuelto en T-14b) |
 | [ ] | Errores del **formulario de venta en inglés** (mensajes por defecto de Zod) (AC-17, D-25). Heredado. | `pods/sell-car/sell-car.schema.ts` | T-11a | T-21 |
 | [ ] | Error de login de Supabase en inglés («Invalid login credentials») (AC-22). Heredado. | `pods/sign-in` | T-11c | T-17 |
 | [ ] | Título del login «Sign in» en inglés y placeholder «Tú contraseña» (debe ser «Tu»). Heredado. | `pods/sign-in/components/SignInForm.tsx` | T-06/T-11c | T-17 |
@@ -33,6 +33,9 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Potencia de cargadores sin formato español («7.4 kW»); `{x && …}` pintaría «0». | `pods/charger-detail` | T-09 | Fase 5 |
 | [ ] | Imagen OG del listado de cargadores (`/cargadores/cargador-opengraph.png`) no existe. | `/cargadores` | T-09 | Fase 5 (SEO) |
 | [ ] | JSON-LD de la portada con teléfono y dirección de ejemplo. | `pods/home/home.data.ts` | plan | Fase 5 (SEO) |
+| [ ] | El catálogo **no se ve sin JavaScript**: con PPR el listado va en streaming dentro de `<Suspense>` y sin JS solo queda el skeleton (los datos sí están en el HTML). Heredado. Decisión: ◐ frente a contenido sin JS. | `/coches-segunda-mano` | T-19 (humano) |
+| [ ] | Con respuestas de más de 500 ms el listado provoca CLS 0,43–0,55 al llegar los resultados (valorar `min-block-size` mientras la transición está pendiente); cambiar de página con los enlaces no muestra el skeleton; «Ver resultados (N)» del móvil muestra el total anterior mientras carga. | `pods/car-catalog` | T-19/T-22 |
+| [ ] | Si Supabase falla, el catálogo muestra «No se encontraron vehículos» como si no hubiera resultados; falta un estado de error propio. | `pods/car-catalog` | T-25 |
 
 ## 2. Decisiones pendientes del humano
 
@@ -81,6 +84,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | `is_admin()` (security definer) ejecutable por anon → revocado en la migración 0004 (T-13). | base de datos | T-13 |
 | [ ] | `match_documentos` sigue ejecutable por anon (lo necesita el chatbot): aceptarlo o documentarlo frente al advisor de Supabase; valorar mover las funciones `security definer` a un esquema no expuesto. | base de datos | T-24 |
 | [ ] | Instalar el CLI `supabase` para ejecutar `supabase db advisors` oficialmente (hoy se sustituyó por consultas SQL). | herramientas | mantenimiento |
+| [ ] | Facetas del catálogo leen todas las filas (5 columnas) para sacar valores distintos; si la tabla crece, vista o RPC con `distinct`; `cacheTag('cars')` en la Fase 4; marcas ahora ordenadas de la más reciente a la más antigua. | `pods/car-catalog/api` | Fase 4 |
 
 ## 5. Calidad técnica y rendimiento
 
@@ -90,16 +94,16 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | N+1 en `fetchCars`/`fetchCarById` del dashboard (`app/supabase/supabase.ts`) y duplicación `HomeChargerRow`/charger-list. | `app/supabase/supabase.ts` | T-15 |
 | [ ] | Equipamiento de la ficha en orden por tipo: migración `features.position` (hoy alfabético desde T-14a, decisión del humano, AC-9). | base de datos, `pods/car-detail` | T-14c |
 | [ ] | Orden de imágenes con empate de `created_at` (las 7 del Tesla) depende del orden físico: columna `car_images.position` (portada y reordenar en el dashboard). | base de datos | T-15 |
-| [ ] | Filtrado solo en servidor con `range()` (incluido `condition`), y volver a `router.replace` + skeleton. Ordenar por `created_at desc` y desempatar por `id` para una paginación estable (índices de la 0004). | `pods/car-catalog` | T-14 |
+| [x] | Filtrado solo en servidor con `range()` (incluido `condition`), y volver a `router.replace` + skeleton. Ordenar por `created_at desc` y desempatar por `id` para una paginación estable (índices de la 0004). | `pods/car-catalog` | T-14 (resuelto en T-14b) |
 | [x] | Unificar `CarRow` con las columnas del concesionario (T-14a; los tipos `Database` generados siguen pendientes). | `lib/definitions.ts` | T-14a |
 | [ ] | Quitar los `instant = false`, `cacheTag`/invalidación, decidir `partialPrefetching`. | rutas | Fase 4 |
 | [ ] | `'use client'` que sobran: SellYourCar, RentingBanner, los dos AdvisorBanner, `CarCardSkeleton`. | `pods/home`, `common` | T-20 |
 | [ ] | sonner suma ~45 KB a todas las páginas (montado en el layout raíz). | `app/layout.tsx` | T-20 |
 | [ ] | Retirar `tailwind-v3-compat.css` cuando los `space-*` pasen a `gap`. | `styles` | Fase 5 |
-| [ ] | `Pagination` sin usos (usarlo en T-14 o borrarlo). | `common/components/Pagination.tsx` | T-14 |
+| [x] | `Pagination` sin usos (usarlo en T-14 o borrarlo). | `common/components/Pagination.tsx` | T-14 (resuelto en T-14b) |
 | [ ] | `CarCardGrid` con dominio dentro de `common/`. | `common/components` | revisar |
 | [x] | Ficheros grandes del dashboard: `ChargerFormDialog` 434 → 156 (T-12c) y `VehicleFormDialog` 879 → 123 (T-12e). | pods del dashboard | T-12 |
-| [ ] | Tests e2e (Playwright) de los flujos principales: catálogo, ficha, contacto, venta, login, portada → catálogo. | `e2e/` | T-26 |
+| [ ] | Tests e2e (Playwright) de los flujos principales: catálogo, ficha, contacto, venta, login, portada → catálogo.; paginación del catálogo con más de 12 coches (datos de prueba). | `e2e/` | T-26 |
 | [ ] | Comentarios desactualizados: `scripts/seed/catalog-values.ts:8`, `charger-list.api.ts`. | varios | limpieza |
 | [ ] | Actualizar la skill modern-web-guidance (hay versión 2026_11_26). | `.claude/skills` | mantenimiento |
 | [ ] | Dashboard sin revisar en el navegador (no hay usuario de prueba con sesión). | dashboard | T-12/T-15 |

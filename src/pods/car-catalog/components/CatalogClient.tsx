@@ -15,23 +15,34 @@ import {
   SelectItem,
 } from "@/common/components/ui/select";
 import { Badge } from "@/common/components/ui/badge";
-import { useCatalogFilters, useResponsiveView } from "../car-catalog.hooks";
+import type { Route } from "next";
+import {
+  CatalogNavigationContext,
+  catalogFilters,
+  useCatalogNavigationState,
+  useResponsiveView,
+} from "../car-catalog.hooks";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
-import { parseSort, sortCars } from "../car-catalog.sort";
-import { filterCars } from "../car-catalog.filter-cars";
+import { Pagination } from "@/common/components/Pagination";
+import { parseSort } from "../car-catalog.sort";
 import { countActiveFilters } from "../car-catalog.filters";
+import { CATALOG_PAGE_SIZE } from "../car-catalog.query";
+import { buildCatalogHref } from "../car-catalog.url";
 
-// Filtros y orden salen de la URL (única fuente de verdad); hasta T-14 se filtra aquí, sobre `allCars`.
-export default function CatalogClient({ allCars }: CarCatalogProps) {
+// Filtros, orden y página salen de la URL (única fuente de verdad); el servidor devuelve ya la página filtrada.
+// Esta isla comparte con los filtros la navegación (una transición: `isPending` → skeleton del listado).
+export default function CatalogClient({ cars, total, page, facets }: CarCatalogProps) {
   const { view, setView } = useViewStore();
-  const { filters, sort, setSort } = useCatalogFilters();
+  const navigation = useCatalogNavigationState();
+  const { filters, sort, setSort } = catalogFilters(navigation);
   const [isOpen, setIsOpen] = useState(false);
 
   useResponsiveView();
 
-  // Calculado en cada render a partir de la URL: sin copia en un store ni efectos de sincronización.
-  const sortedCars = sortCars(filterCars(allCars, filters), sort);
   const activeFiltersCount = countActiveFilters(filters);
+  const totalPages = Math.ceil(total / CATALOG_PAGE_SIZE);
+  // Los enlaces de página bajan al principio de los resultados (también sin JavaScript).
+  const pageHref = (n: number) => `${buildCatalogHref(filters, sort, n)}#resultados` as Route;
 
   const isMobile = useMediaQuery("(max-width: 767px)");
   // Estado derivado: la barra de orden se pega justo debajo de la navbar (50 px en móvil, 80 px en escritorio).
@@ -62,120 +73,129 @@ export default function CatalogClient({ allCars }: CarCatalogProps) {
   }, [isOpen]);
 
   return (
-    <div
-      className={`container mx-auto flex flex-col lg:flex-row min-h-screen pt-4 pb-12 gap-8 md:mt-20 animate-fadeInAfterLoad ${
-        isOpen ? "mt-0" : "mt-[50px]"
-      }`}
-    >
-      <aside className="hidden lg:block lg:w-80 lg:min-w-80">
-        <div className="sticky top-24 bg-white rounded-lg border shadow-md max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
-          <CarFilters allCars={allCars} />
-        </div>
-      </aside>
-
-      {isOpen && (
-        <div className="fixed inset-0 z-60 bg-white flex flex-col h-dvh lg:hidden">
-          <div className="flex justify-between items-center p-4 border-b">
-            <h2 className="text-xl font-semibold">Filtros</h2>
-            <Button variant="ghost" size="icon" onClick={toggleMenu}>
-              <X className="h-5 w-5" />
-            </Button>
+    <CatalogNavigationContext value={navigation}>
+      <div
+        className={`container mx-auto flex flex-col lg:flex-row min-h-screen pt-4 pb-12 gap-8 md:mt-20 animate-fadeInAfterLoad ${
+          isOpen ? "mt-0" : "mt-[50px]"
+        }`}
+      >
+        <aside className="hidden lg:block lg:w-80 lg:min-w-80">
+          <div className="sticky top-24 bg-white rounded-lg border shadow-md max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
+            <CarFilters facets={facets} />
           </div>
-          <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <CarFilters allCars={allCars} />
-          </div>
-          <div className="p-4 border-t bg-white">
-            <Button
-              onClick={toggleMenu}
-              className="w-full bg-gray-900 text-white h-10"
-            >
-              Ver resultados ({sortedCars.length})
-            </Button>
-          </div>
-        </div>
-      )}
+        </aside>
 
-      <section className="flex-1">
-        <header className="mb-8">
-          <h1 className="text-2xl lg:text-3xl font-bold">
-            Concesionario de coches de segunda mano, ocasión y km 0
-          </h1>
-        </header>
-
-        <div
-          className="sticky bg-background py-4 mb-8 z-20"
-          style={{ top: `${stickyHeaderTop}px` }}
-        >
-          <div className="flex flex-col-reverse sm:flex-row gap-4 justify-between items-center">
-            <h2 className="text-md md:text-lg lg:text-xl xl:text-2xl font-bold w-full">
-              Se han encontrado {sortedCars.length} vehículo(s)
-            </h2>
-            <div className="flex items-center gap-4 w-full justify-end">
-              <div className="hidden lg:flex gap-2">
-                <Button
-                  variant={view === "grid" ? "default" : "outline"}
-                  size="icon"
-                  onClick={() => setView("grid")}
-                  aria-label="Ver resultados en cuadrícula"
-                  title="Vista en cuadrícula"
-                >
-                  <Grid className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant={view === "list" ? "default" : "outline"}
-                  size="icon"
-                  onClick={() => setView("list")}
-                  aria-label="Ver resultados en lista"
-                  title="Vista en lista"
-                >
-                  <List className="h-4 w-4" />
-                </Button>
-              </div>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={toggleMenu}
-                aria-label={isOpen ? "Cerrar filtros" : "Abrir filtros"}
-                title={isOpen ? "Cerrar filtros" : "Abrir filtros"}
-                className="lg:hidden relative"
-              >
-                <Filter className="h-4 w-4" />
-                {activeFiltersCount > 0 && (
-                  <Badge
-                    variant="destructive"
-                    className="absolute top-[-10px] right-[-13px] px-1.5 py-0.5 text-xs min-w-[20px] h-5 flex items-center justify-center"
-                    aria-label="Filtros activos"
-                    title="Filtros activos"
-                  >
-                    {activeFiltersCount}
-                  </Badge>
-                )}
+        {isOpen && (
+          <div className="fixed inset-0 z-60 bg-white flex flex-col h-dvh lg:hidden">
+            <div className="flex justify-between items-center p-4 border-b">
+              <h2 className="text-xl font-semibold">Filtros</h2>
+              <Button variant="ghost" size="icon" onClick={toggleMenu}>
+                <X className="h-5 w-5" />
               </Button>
-              <Select value={sort} onValueChange={(value) => setSort(parseSort(value))}>
-                <SelectTrigger aria-label="Ordenar vehículos por">
-                  <SelectValue placeholder="Ordenar resultados" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="recent">Más recientes</SelectItem>
-                  <SelectItem value="price-asc">
-                    Precio: menor a mayor
-                  </SelectItem>
-                  <SelectItem value="price-desc">
-                    Precio: mayor a menor
-                  </SelectItem>
-                  <SelectItem value="km-asc">
-                    Kilómetros: menor a mayor
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+            </div>
+            <div className="flex-1 overflow-y-auto custom-scrollbar">
+              <CarFilters facets={facets} />
+            </div>
+            <div className="p-4 border-t bg-white">
+              <Button
+                onClick={toggleMenu}
+                className="w-full bg-gray-900 text-white h-10"
+              >
+                Ver resultados ({total})
+              </Button>
             </div>
           </div>
-        </div>
+        )}
 
-        <div>
-          <CarList cars={sortedCars} />
-        </div>
-      </section>
-    </div>
+        <section id="resultados" className="flex-1 scroll-mt-24">
+          <header className="mb-8">
+            <h1 className="text-2xl lg:text-3xl font-bold">
+              Concesionario de coches de segunda mano, ocasión y km 0
+            </h1>
+          </header>
+
+          <div
+            className="sticky bg-background py-4 mb-8 z-20"
+            style={{ top: `${stickyHeaderTop}px` }}
+          >
+            <div className="flex flex-col-reverse sm:flex-row gap-4 justify-between items-center">
+              <div role="status" className="w-full">
+                <h2 className="text-md md:text-lg lg:text-xl xl:text-2xl font-bold">
+                  Se han encontrado {total} vehículo(s)
+                </h2>
+              </div>
+              <div className="flex items-center gap-4 w-full justify-end">
+                <div className="hidden lg:flex gap-2">
+                  <Button
+                    variant={view === "grid" ? "default" : "outline"}
+                    size="icon"
+                    onClick={() => setView("grid")}
+                    aria-label="Ver resultados en cuadrícula"
+                    title="Vista en cuadrícula"
+                  >
+                    <Grid className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant={view === "list" ? "default" : "outline"}
+                    size="icon"
+                    onClick={() => setView("list")}
+                    aria-label="Ver resultados en lista"
+                    title="Vista en lista"
+                  >
+                    <List className="h-4 w-4" />
+                  </Button>
+                </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={toggleMenu}
+                  aria-label={isOpen ? "Cerrar filtros" : "Abrir filtros"}
+                  title={isOpen ? "Cerrar filtros" : "Abrir filtros"}
+                  className="lg:hidden relative"
+                >
+                  <Filter className="h-4 w-4" />
+                  {activeFiltersCount > 0 && (
+                    <Badge
+                      variant="destructive"
+                      className="absolute top-[-10px] right-[-13px] px-1.5 py-0.5 text-xs min-w-[20px] h-5 flex items-center justify-center"
+                      aria-label="Filtros activos"
+                      title="Filtros activos"
+                    >
+                      {activeFiltersCount}
+                    </Badge>
+                  )}
+                </Button>
+                <Select value={sort} onValueChange={(value) => setSort(parseSort(value))}>
+                  <SelectTrigger aria-label="Ordenar vehículos por">
+                    <SelectValue placeholder="Ordenar resultados" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="recent">Más recientes</SelectItem>
+                    <SelectItem value="price-asc">
+                      Precio: menor a mayor
+                    </SelectItem>
+                    <SelectItem value="price-desc">
+                      Precio: mayor a menor
+                    </SelectItem>
+                    <SelectItem value="km-asc">
+                      Kilómetros: menor a mayor
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+
+          <CarList
+            cars={cars}
+            total={total}
+            isPending={navigation.isPending}
+            clearHref={activeFiltersCount > 0 ? buildCatalogHref({}, sort) : null}
+            firstPageHref={pageHref(1)}
+          />
+          <Pagination currentPage={page} totalPages={totalPages} pageHref={pageHref} />
+        </section>
+      </div>
+    </CatalogNavigationContext>
   );
 }

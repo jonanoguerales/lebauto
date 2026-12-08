@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import { applyRangeBound } from "@/common/hooks/useDebouncedRange";
 import { getRangeFilters, rangeFilterHandlers, type RangeFilterName } from "./carFilterRanges";
+import { getActiveFilters, PRICE_RANGE_DEFAULT } from "../car-catalog.filters";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
@@ -73,5 +74,24 @@ describe.each(cases)("filtro de rango $name (AC-4)", ({ name, keys, fallback, mi
     expect(toast.error).not.toHaveBeenCalled();
     expect(setFilter).toHaveBeenNthCalledWith(1, keys[0], fallback[0]);
     expect(setFilter).toHaveBeenNthCalledWith(2, keys[1], fallback[1]);
+  });
+});
+
+// T-14b · AC-4: un único precio máximo por defecto: el que se ve en el campo, el que se aplica al vaciarlo y el de
+// la etiqueta de «Tu búsqueda» (antes el campo mostraba 100000 y se aplicaba 1000000).
+describe("precio máximo por defecto", () => {
+  it("AC-4: el campo, el valor al vaciarlo y la etiqueta usan el mismo y cubre todo el stock", () => {
+    expect(PRICE_RANGE_DEFAULT).toEqual({ min: 0, max: 1_000_000 });
+    expect(getRangeFilters(CURRENT_YEAR).price.fallback).toEqual(PRICE_RANGE_DEFAULT);
+    expect(getActiveFilters({ minPrice: 5000 }, {}, CURRENT_YEAR)).toEqual([
+      { type: "price", value: "Precio: 5000€ - 1000000€" },
+    ]);
+  });
+
+  it("AC-4: vaciar el máximo aplica el mismo valor que muestra el campo", () => {
+    const setFilter = vi.fn();
+    const handlers = rangeFilterHandlers(getRangeFilters(CURRENT_YEAR).price, setFilter);
+    applyRangeBound("max", "", { min: "0", max: "", setMin: vi.fn(), setMax: vi.fn(), ...handlers });
+    expect(setFilter).toHaveBeenCalledWith("maxPrice", PRICE_RANGE_DEFAULT.max);
   });
 });

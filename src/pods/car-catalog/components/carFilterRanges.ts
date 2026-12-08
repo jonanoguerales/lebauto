@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import type { NumberFilterKey } from "../car-catalog.vm";
+import { PRICE_RANGE_DEFAULT } from "../car-catalog.filters";
 import type { RangeBound, RangeHandlers } from "@/common/hooks/useDebouncedRange";
 
 // Configuración de dominio de los filtros de rango del catálogo (claves, valores por defecto y avisos).
@@ -16,7 +17,7 @@ export function getRangeFilters(currentYear: number): Record<RangeFilterName, Ra
   return {
     price: {
       keys: { min: "minPrice", max: "maxPrice" },
-      fallback: { min: 0, max: 1000000 },
+      fallback: PRICE_RANGE_DEFAULT,
       messages: {
         min: "El precio mínimo no puede ser mayor que el precio máximo.",
         max: "El precio máximo no puede ser menor que el precio mínimo.",

@@ -9,12 +9,11 @@ import { Checkbox } from "@/common/components/ui/checkbox";
 import { Label } from "@/common/components/ui/label";
 import { MapPin } from "lucide-react";
 import { useCatalogFilters } from "../../car-catalog.hooks";
-import type { CatalogCar } from "../../car-catalog.vm";
-import { getUniqueLocations } from "../../car-catalog.filters";
+import type { CatalogFacets } from "../../car-catalog.vm";
 
-export function LocationFilter({ allCars }: { allCars: CatalogCar[] }) {
+export function LocationFilter({ facets }: { facets: CatalogFacets }) {
   const { filters, setFilter, removeFilter } = useCatalogFilters();
-  const uniqueLocations = getUniqueLocations(allCars);
+  const uniqueLocations = facets.locations;
 
   const handleLocationChange = (location: string, checked: boolean) => {
     if (checked) setFilter("location", location);

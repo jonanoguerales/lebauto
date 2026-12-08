@@ -1,5 +1,6 @@
-import type { CatalogCarRow } from "./api/car-catalog.api-model";
-import type { CatalogCar } from "./car-catalog.vm";
+import type { CatalogCarRow, CatalogFacetRow } from "./api/car-catalog.api-model";
+import type { CatalogCar, CatalogFacets } from "./car-catalog.vm";
+import { getBrandModels, getUniqueColors, getUniqueConditions, getUniqueLocations } from "./car-catalog.filters";
 
 // api-model (snake_case, columnas nullable a `null`, imágenes embebidas) → ViewModel del catálogo (camelCase,
 // `undefined`). Las imágenes conservan el orden en que llegan de la consulta.
@@ -34,3 +35,14 @@ export function mapCarRowToCatalogCar(row: CatalogCarRow): CatalogCar {
 
 export const mapCarRowsToCatalogCars = (rows: CatalogCarRow[]): CatalogCar[] =>
   rows.map(mapCarRowToCatalogCar);
+
+/** Filas de facetas → opciones de los filtros, sin repetir y en el orden en que llegan (los más recientes antes). */
+export function mapFacetRowsToCatalogFacets(rows: CatalogFacetRow[]): CatalogFacets {
+  const cars = rows.map((row) => ({ ...row, location: row.location ?? undefined }));
+  return {
+    ...getBrandModels(cars),
+    colors: getUniqueColors(cars),
+    conditions: getUniqueConditions(cars),
+    locations: getUniqueLocations(cars),
+  };
+}

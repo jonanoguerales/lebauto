@@ -1,16 +1,26 @@
-import { fetchCatalogCars } from "./api/car-catalog.api";
-import { mapCarRowsToCatalogCars } from "./car-catalog.mappers";
+import { getCatalogFacets, getCatalogPage } from "./api/car-catalog.api";
+import { mapCarRowsToCatalogCars, mapFacetRowsToCatalogFacets } from "./car-catalog.mappers";
+import { parseCatalogUrl, toUrlSearchParams } from "./car-catalog.url";
 import { CarCatalog } from "./car-catalog.component";
 
-// Corre dentro del <Suspense> de la página, así que el shell sigue siendo estático (◐). Hasta T-14 se filtra en
-// la isla a partir de la URL (useSearchParams), que en el SSR ya trae los filtros de la petición.
+// Corre dentro del <Suspense> de la página, así que el shell sigue siendo estático (◐). Filtra, ordena y pagina en
+// Supabase con la query de la URL (AC-4 a AC-6): el HTML del servidor ya sale con la página pedida. Las opciones
+// de los filtros salen de una consulta de facetas cacheada que no depende de los filtros activos.
 export async function CarCatalogContainer({
   searchParams,
 }: Pick<PageProps<"/coches-segunda-mano">, "searchParams">) {
-  // Se espera a la petición aunque no se lean aquí los filtros: el bloque queda dinámico y el HTML del servidor
-  // sale ya filtrado con la query de la URL. T-14 los usará para filtrar en la consulta.
-  await searchParams;
-  const allRows = await fetchCatalogCars();
+  const { filters, sort, page } = parseCatalogUrl(toUrlSearchParams(await searchParams));
+  const [{ rows, total }, facetRows] = await Promise.all([
+    getCatalogPage(filters, sort, page),
+    getCatalogFacets(),
+  ]);
 
-  return <CarCatalog allCars={mapCarRowsToCatalogCars(allRows)} />;
+  return (
+    <CarCatalog
+      cars={mapCarRowsToCatalogCars(rows)}
+      total={total}
+      page={page}
+      facets={mapFacetRowsToCatalogFacets(facetRows)}
+    />
+  );
 }

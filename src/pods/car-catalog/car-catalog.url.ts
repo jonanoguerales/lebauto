@@ -49,8 +49,11 @@ const LIST_KEYS = new Set<keyof FiltersData>([
   "condition",
 ] satisfies ArrayFilterKey[]);
 
-/** URL del catálogo con los filtros activos (listas separadas por comas) y el orden si no es el de por defecto. */
-export function buildCatalogHref(filters: FiltersData, sort: CatalogSort = DEFAULT_SORT): Route {
+/**
+ * URL del catálogo con los filtros activos (listas separadas por comas), el orden si no es el de por defecto y
+ * la página si no es la primera (AC-6).
+ */
+export function buildCatalogHref(filters: FiltersData, sort: CatalogSort = DEFAULT_SORT, page = 1): Route {
   const params = new URLSearchParams();
   for (const [key, param] of URL_PARAMS) {
     const value = filters[key];
@@ -61,16 +64,34 @@ export function buildCatalogHref(filters: FiltersData, sort: CatalogSort = DEFAU
     }
   }
   if (sort !== DEFAULT_SORT) params.set("sort", sort);
+  if (page > 1) params.set("page", page.toString());
   return params.toString() ? `${CATALOG_PATH}?${params.toString()}` : CATALOG_PATH;
 }
 
 export interface CatalogUrlState {
   filters: FiltersData;
   sort: CatalogSort;
+  page: number;
+}
+
+/** `?page=`: entero desde 1; cualquier otro valor (o ausente) es la primera página. */
+function parsePage(value: string | null): number {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
+}
+
+/** `searchParams` de una página del servidor → `URLSearchParams`; si un parámetro se repite, cuenta el primero. */
+export function toUrlSearchParams(record: Record<string, string | string[] | undefined>): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(record)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first !== undefined) params.set(key, first);
+  }
+  return params;
 }
 
 /**
- * Filtros y orden a partir de la query de la URL. Las listas se separan por comas (sin vacíos ni repetidos) y
+ * Filtros, orden y página a partir de la query de la URL. Las listas se separan por comas (sin vacíos ni repetidos) y
  * los números que no lo son se ignoran; si un parámetro se repite, cuenta el primero.
  */
 export function parseCatalogUrl(params: Pick<URLSearchParams, "get">): CatalogUrlState {
@@ -85,5 +106,5 @@ export function parseCatalogUrl(params: Pick<URLSearchParams, "get">): CatalogUr
       Object.assign(filters, { [key]: Number(raw) });
     }
   }
-  return { filters, sort: parseSort(params.get("sort")) };
+  return { filters, sort: parseSort(params.get("sort")), page: parsePage(params.get("page")) };
 }

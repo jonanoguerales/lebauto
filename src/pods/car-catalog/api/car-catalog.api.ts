@@ -1,28 +1,83 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { createClient } from "@/core/supabase/server";
-import { CATALOG_CAR_COLUMNS, type CatalogCarRow } from "./car-catalog.api-model";
+import { createPublicClient } from "@/core/supabase/public";
+import { buildCatalogQueryPlan, type CatalogQueryPlan } from "../car-catalog.query";
+import type { CatalogSort } from "../car-catalog.sort";
+import type { FiltersData } from "../car-catalog.vm";
+import {
+  CATALOG_CAR_COLUMNS,
+  CATALOG_FACET_COLUMNS,
+  type CatalogCarRow,
+  type CatalogFacetRow,
+  type CatalogPageRows,
+} from "./car-catalog.api-model";
 
-// Una sola petición: los coches con sus imágenes embebidas (relación car_images.car_id → cars.id). Las imágenes
-// salen en el orden en que se subieron (created_at), que es el que tenían antes. El filtrado en el servidor con
-// range() llega en T-14b.
+// Filtrado, orden y paginación en Supabase (AC-4 a AC-6, AC-34) en una sola petición: los coches de la página con
+// sus imágenes embebidas (en el orden en que se subieron) y el total. `count: "exact"` porque el contador del
+// listado (AC-3) tiene que ser exacto y la tabla es pequeña; `estimated` usa las estadísticas del planificador,
+// que con filtros puede desviarse.
 
-/** Todos los coches con sus imágenes (base de los filtros de cliente). */
-export async function fetchCatalogCars(): Promise<CatalogCarRow[]> {
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
+function selectCars(supabase: ServerClient, plan: CatalogQueryPlan, columns: string, head = false) {
+  let query = supabase.from("cars").select(columns, { count: "exact", head });
+  for (const { column, operator, value } of plan.filters) query = query.filter(column, operator, value);
+  for (const expression of plan.or) query = query.or(expression);
+  return query;
+}
+
+/** Coches de la página pedida y total de resultados con esos filtros. Si Supabase falla, página vacía. */
+export async function getCatalogPage(filters: FiltersData, sort: CatalogSort, page: number): Promise<CatalogPageRows> {
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("cars")
-      .select(`${CATALOG_CAR_COLUMNS.join(", ")}, car_images(image_url)`)
+    const plan = buildCatalogQueryPlan(filters, sort, page);
+    let query = selectCars(supabase, plan, `${CATALOG_CAR_COLUMNS.join(", ")}, car_images(image_url)`);
+    for (const { column, ascending } of plan.order) query = query.order(column, { ascending });
+    const { data, count, error } = await query
       .order("created_at", { referencedTable: "car_images" })
+      .range(...plan.range)
       .overrideTypes<CatalogCarRow[], { merge: false }>();
 
+    // Página más allá del final (PGRST103, 416): no hay filas, pero el contador sigue mostrando el total.
+    if (error?.code === "PGRST103") {
+      const { count: total } = await selectCars(supabase, plan, "id", true);
+      return { rows: [], total: total ?? 0 };
+    }
     if (error) {
-      console.error("Error fetching cars:", error);
+      console.error("Error fetching catalog page:", error);
+      return { rows: [], total: 0 };
+    }
+    return { rows: data, total: count ?? data.length };
+  } catch (error) {
+    console.error("Error in getCatalogPage:", error);
+    return { rows: [], total: 0 };
+  }
+}
+
+/**
+ * Valores de marca y modelo, color, estado y ubicación de todo el stock, para las opciones de los filtros. No
+ * dependen de los filtros activos: datos públicos cacheados 1 minuto (cliente anónimo, sin cookies). cacheTag
+ * llega en la Fase 4.
+ */
+export async function getCatalogFacets(): Promise<CatalogFacetRow[]> {
+  "use cache";
+  cacheLife("minutes");
+
+  try {
+    const { data, error } = await createPublicClient()
+      .from("cars")
+      .select(CATALOG_FACET_COLUMNS.join(", "))
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .overrideTypes<CatalogFacetRow[], { merge: false }>();
+    if (error) {
+      console.error("Error fetching catalog facets:", error);
       return [];
     }
     return data;
   } catch (error) {
-    console.error("Error in fetchCatalogCars:", error);
+    console.error("Error in getCatalogFacets:", error);
     return [];
   }
 }

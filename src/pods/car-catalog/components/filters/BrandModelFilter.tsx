@@ -12,18 +12,18 @@ import { Checkbox } from "@/common/components/ui/checkbox";
 import { CarIcon, ChevronDown, ChevronRight, ListTodo, Search, X } from "lucide-react";
 import { useState } from "react";
 import { useCatalogFilters } from "../../car-catalog.hooks";
-import { filterBrandsBySearch, getAllModelsState, getBrandModels } from "../../car-catalog.filters";
-import type { CatalogCar } from "../../car-catalog.vm";
+import { filterBrandsBySearch, getAllModelsState } from "../../car-catalog.filters";
+import type { CatalogFacets } from "../../car-catalog.vm";
 
 // El buscador y las marcas desplegadas son estado local; «Eliminar filtros» los reinicia remontando (`key`).
-export function BrandModelFilter({ allCars }: { allCars: CatalogCar[] }) {
+export function BrandModelFilter({ facets }: { facets: CatalogFacets }) {
   const { filters, setFilter, removeFilter } = useCatalogFilters();
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedBrands, setExpandedBrands] = useState<Record<string, boolean>>({});
   const [showAllBrands, setShowAllBrands] = useState<boolean>(false);
 
   const lowerSearch = searchTerm.toLowerCase();
-  const { brands, modelsByBrand } = getBrandModels(allCars);
+  const { brands, modelsByBrand } = facets;
   const filteredBrands = filterBrandsBySearch(brands, modelsByBrand, searchTerm);
   const displayedBrands = showAllBrands ? filteredBrands : filteredBrands.slice(0, 6);
   const selectAllModelsState = getAllModelsState(filters, modelsByBrand);

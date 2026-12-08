@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Accordion } from "@/common/components/ui/accordion";
 import { useCatalogFilters } from "../car-catalog.hooks";
-import { getActiveFilters, getBrandModels, getFilterRemovals } from "../car-catalog.filters";
-import type { CatalogCar } from "../car-catalog.vm";
+import { getActiveFilters, getFilterRemovals } from "../car-catalog.filters";
+import type { CatalogFacets } from "../car-catalog.vm";
 import { ActiveFilters } from "./filters/ActiveFilters";
 import { BrandModelFilter } from "./filters/BrandModelFilter";
 import { PriceFilter } from "./filters/PriceFilter";
@@ -18,11 +18,11 @@ import { ConditionFilter } from "./filters/ConditionFilter";
 
 // Compone el panel de filtros. Cada filtro lee y escribe la URL por su cuenta (useCatalogFilters); aquí quedan
 // «Tu búsqueda» y el reinicio del buscador de marcas al limpiar. Los rangos vuelven solos al valor de la URL.
-export default function CarFilters({ allCars }: { allCars: CatalogCar[] }) {
+export default function CarFilters({ facets }: { facets: CatalogFacets }) {
   const { filters, removeFilters, clearFilters } = useCatalogFilters();
   const [brandSearchKey, setBrandSearchKey] = useState(0);
 
-  const { brands, modelsByBrand } = getBrandModels(allCars);
+  const { brands, modelsByBrand } = facets;
   const activeFilters = getActiveFilters(filters, modelsByBrand, new Date().getFullYear());
 
   const handleClearFilters = () => {
@@ -38,9 +38,9 @@ export default function CarFilters({ allCars }: { allCars: CatalogCar[] }) {
     <div className="space-y-6 pl-4 pr-[1.8rem] py-2">
       <ActiveFilters activeFilters={activeFilters} onRemove={handleRemoveFilter} onClear={handleClearFilters} />
       <Accordion type="multiple" defaultValue={["marca"]}>
-        <BrandModelFilter key={brandSearchKey} allCars={allCars} />
+        <BrandModelFilter key={brandSearchKey} facets={facets} />
 
-        <ConditionFilter allCars={allCars} />
+        <ConditionFilter facets={facets} />
 
         <PriceFilter />
 
@@ -51,9 +51,9 @@ export default function CarFilters({ allCars }: { allCars: CatalogCar[] }) {
 
         <KmFilter />
 
-        <ColorFilter allCars={allCars} />
+        <ColorFilter facets={facets} />
 
-        <LocationFilter allCars={allCars} />
+        <LocationFilter facets={facets} />
       </Accordion>
     </div>
   );

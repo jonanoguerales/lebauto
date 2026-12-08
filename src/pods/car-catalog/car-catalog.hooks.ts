@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { createContext, use, useEffect, useOptimistic, useRef, useTransition } from "react";
+import type { Route } from "next";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
 import { useViewStore } from "./car-catalog.store";
 import { buildCatalogHref, parseCatalogUrl, type CatalogUrlState } from "./car-catalog.url";
@@ -21,21 +22,66 @@ export function useResponsiveView() {
   }, [isDesktop, setView]);
 }
 
-// Escritura: se parte siempre de `window.location`, que `history.replaceState` actualiza al momento, para que
-// varias llamadas seguidas en el mismo evento (marca + modelos) se acumulen; `useSearchParams` se pone al día
-// después, en una transición. `replaceState` no pide nada al servidor (hasta T-14 se filtra en el cliente) y no
-// deja una entrada de historial por cada filtro, como el `router.replace` de antes.
-function updateCatalogUrl(change: (state: CatalogUrlState) => CatalogUrlState) {
-  const { filters, sort } = change(parseCatalogUrl(new URLSearchParams(window.location.search)));
-  window.history.replaceState(null, "", buildCatalogHref(filters, sort));
+// Navegación del catálogo (AC-4 a AC-8): cada cambio de filtro, orden o página hace `router.replace` dentro de una
+// transición, así que el servidor devuelve la página filtrada y `isPending` permite mostrar el skeleton del listado.
+// - Varios cambios en el mismo evento (marca + modelos) se acumulan sobre la última URL pedida y salen en una sola
+//   navegación (una petición RSC), en una microtarea.
+// - Mientras llega la respuesta, la URL que se lee es la pedida (useOptimistic): las casillas cambian al momento.
+export interface CatalogNavigation {
+  search: string;
+  isPending: boolean;
+  update: (change: (state: CatalogUrlState) => CatalogUrlState) => void;
 }
 
-const updateFilters = (change: (filters: FiltersData) => FiltersData) =>
-  updateCatalogUrl(({ filters, sort }) => ({ filters: change(filters), sort }));
+export const CatalogNavigationContext = createContext<CatalogNavigation | null>(null);
+
+export function useCatalogNavigationState(): CatalogNavigation {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+  const [search, setOptimisticSearch] = useOptimistic(searchParams.toString());
+  // Última URL pedida y aún sin confirmar: `window.location` no cambia hasta que termina la transición.
+  const requested = useRef<URL | null>(null);
+  const flushScheduled = useRef(false);
+
+  useEffect(() => {
+    if (!isPending) requested.current = null;
+  }, [isPending]);
+
+  const flush = () => {
+    flushScheduled.current = false;
+    const target = requested.current;
+    if (!target) return;
+    startTransition(() => {
+      setOptimisticSearch(target.searchParams.toString());
+      router.replace(`${target.pathname}${target.search}` as Route, { scroll: false });
+    });
+  };
+
+  const update: CatalogNavigation["update"] = (change) => {
+    const base = requested.current ?? new URL(window.location.href);
+    const { filters, sort, page } = change(parseCatalogUrl(base.searchParams));
+    requested.current = new URL(buildCatalogHref(filters, sort, page), window.location.origin);
+    if (flushScheduled.current) return;
+    flushScheduled.current = true;
+    queueMicrotask(flush);
+  };
+
+  return { search, isPending, update };
+}
 
 /** Filtros y orden del catálogo: se leen de la URL (única fuente de verdad) y se escriben en ella. */
 export function useCatalogFilters() {
-  const { filters, sort } = parseCatalogUrl(useSearchParams());
+  const navigation = use(CatalogNavigationContext);
+  if (!navigation) throw new Error("useCatalogFilters solo funciona dentro de CatalogClient");
+  return catalogFilters(navigation);
+}
+
+/** Cambiar un filtro o el orden vuelve siempre a la primera página (AC-6). */
+export function catalogFilters({ search, update }: CatalogNavigation) {
+  const { filters, sort } = parseCatalogUrl(new URLSearchParams(search));
+  const updateFilters = (change: (filters: FiltersData) => FiltersData) =>
+    update((state) => ({ filters: change(state.filters), sort: state.sort, page: 1 }));
   return {
     filters,
     sort,
@@ -44,6 +90,6 @@ export function useCatalogFilters() {
     removeFilters: (removals: FilterRemoval[]) =>
       updateFilters((f) => removals.reduce((acc, r) => withoutFilter(acc, r.key, r.value), f)),
     clearFilters: () => updateFilters(() => ({})),
-    setSort: (next: CatalogSort) => updateCatalogUrl(({ filters }) => ({ filters, sort: next })),
+    setSort: (next: CatalogSort) => update((state) => ({ filters: state.filters, sort: next, page: 1 })),
   };
 }

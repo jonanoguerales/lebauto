@@ -27,6 +27,18 @@ export interface CatalogCar {
   seats: number;
 }
 
+/** Lo que necesitan las opciones de los filtros de cada coche (la consulta de facetas solo lee esto). */
+export type CatalogFacetSource = Pick<CatalogCar, "brand" | "model" | "color" | "condition" | "location">;
+
+/** Opciones de los filtros: salen de todo el stock, no de los filtros activos. */
+export interface CatalogFacets {
+  brands: string[];
+  modelsByBrand: Record<string, string[]>;
+  colors: string[];
+  conditions: string[];
+  locations: string[];
+}
+
 /** Filtros activos del catálogo, leídos de la URL (`parseCatalogUrl`). */
 export interface FiltersData {
   brand?: string[];
