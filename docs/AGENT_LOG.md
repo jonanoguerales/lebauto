@@ -291,4 +291,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Develop propuso antes de escribir código dividir T-15c1 (no cabía en ~300 líneas); el Orquestador lo aprobó: T-15c1a (carga y borrado) y T-15c1b (alta y edición).
 - Vuelta 1 · Develop: `getDashboardCars` en una consulta embebida (sin el N+1 de `fetchCars`) con container en `<Suspense>` y skeleton; `deleteCarAction` (`requireAdmin` → `z.uuid()` → lectura de imágenes → `delete().select()` → Storage solo con rutas `cars/<id>/<nombre>.<ext>` → `updateTag("cars")`), apoyado en el `on delete cascade` (desaparece el bug de `car_documents`); `cacheTag("cars")` en ficha, portada y facetas; borrado optimista; fuera `fetchCars`, `fetchCarById` y `deleteCar`; alta, edición y diálogos vía `legacy.ts`. 338 líneas (unas 75 mecánicas): aceptado · Testing: PASS (misma carga que HEAD contra la base real, salvo el orden invisible de las características; cascade 0/0/0 en rollback; 35 URLs maliciosas sin salir de `cars/<id>/`)
 - Observaciones: en PENDIENTES.md (alta y edición → T-15c1b; extensión en mayúsculas y uuid en mayúsculas → T-15c2).
-- Commit: (ver siguiente)
+- Commit: 22f3d20
