@@ -271,3 +271,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Aplicación (con permiso del humano): `pnpm db:migrate` aplicó la 0005; `db:check-rls` 57/57; la ficha responde 200 con el equipamiento agrupado por tipo.
 - Con esto queda cerrada T-14.
 - Commit: ae33449
+
+## T-15a · `requireAdmin` y Server Actions de características
+- Spec: specs/001-lebauto.md (AC-23, AC-26; D-12, D-13, D-16, D-36)
+- Vuelta 1 · Develop: `core/auth/require-admin.ts` (`getUser()` + `rpc("is_admin")`, resultado tipado `unauthenticated`/`forbidden`, deniega si la RPC falla); `api/dashboard-features.actions.ts` (create/update/delete con `requireAdmin` → Zod → cliente de servidor → `{ ok, data | error }` genérico → `updateTag("features")`; el borrado detecta 0 filas de RLS); `core/cache/tags.ts` y `cacheTag("features")` en `getCarBySlug`; carga en el servidor (`getFeatures`, container `async` en `<Suspense>` con skeleton), sin `useEffect`; isla con `useOptimistic`; diálogo y edición en línea como `<form>` con error junto al campo; fuera `updateFeature`/`deleteFeature` de `supabase.ts`; `/dashboard/caracteristicas` pasa de ○ a ◐ · Testing: FAIL (D-26: a los campos de nombre les faltaban `required`, `maxlength` y `name` según la guía `forms`)
+- Vuelta 2 · Develop: `name`, `required` y `maxLength` en los dos campos, obligatorio marcado; id temporal con `crypto.randomUUID()` y acciones desactivadas en filas pendientes; mensajes genéricos en español cuando Zod falla por algo que no es el nombre (+3 tests) · Testing: PASS (seguridad comprobada en rollback: anon sin `is_admin()`, 0 filas detectadas con RLS)
+- Observaciones: en PENDIENTES.md (`<caption>`/`status`, CRUD con JS, duplicados, puerto 3000 de Playwright); comprobación de admin en el layout → T-17.
+- Commit: (ver siguiente)

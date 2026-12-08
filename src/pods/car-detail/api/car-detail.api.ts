@@ -1,11 +1,12 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { CACHE_TAGS } from "@/core/cache/tags";
 import { createPublicClient } from "@/core/supabase/public";
 import { CAR_DETAIL_COLUMNS, CAR_DETAIL_FEATURES_ORDER, type CarDetailRow } from "./car-detail.api-model";
 
 // Una sola petición: el coche con sus imágenes y sus características embebidas. Las imágenes salen en el orden
 // en que se subieron (created_at) y el equipamiento agrupado por tipo: `features.position` (migración 0005, AC-9)
-// con el nombre como desempate. generateStaticParams y cacheTag, en la Fase 4.
+// con el nombre como desempate. generateStaticParams y el resto de cacheTag (coche, catálogo), en la Fase 4.
 
 /**
  * Coche por slug con sus imágenes y características. Datos públicos (sin cookies) cacheados 1 minuto, como el
@@ -14,6 +15,8 @@ import { CAR_DETAIL_COLUMNS, CAR_DETAIL_FEATURES_ORDER, type CarDetailRow } from
 export async function getCarBySlug(slug: string): Promise<CarDetailRow | null> {
   "use cache";
   cacheLife("minutes");
+  // Muestra los nombres del equipamiento: el CRUD de características del dashboard la invalida (T-15a).
+  cacheTag(CACHE_TAGS.features);
 
   try {
     const supabase = createPublicClient();

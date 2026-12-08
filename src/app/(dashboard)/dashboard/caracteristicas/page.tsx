@@ -1,5 +1,10 @@
-import { DashboardFeatures } from "@/pods/dashboard-features";
+import { Suspense } from "react";
+import { DashboardFeaturesContainer, DashboardFeaturesSkeleton } from "@/pods/dashboard-features";
 
 export default function FeaturesPage() {
-  return <DashboardFeatures />;
+  return (
+    <Suspense fallback={<DashboardFeaturesSkeleton />}>
+      <DashboardFeaturesContainer />
+    </Suspense>
+  );
 }

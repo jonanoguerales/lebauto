@@ -17,3 +17,20 @@ export function normalizeFeatureName(name: string): string | null {
   const trimmed = name.trim();
   return trimmed === "" ? null : trimmed;
 }
+
+export type FeatureChange =
+  | { type: "create"; feature: Feature }
+  | { type: "update"; id: string; name: string }
+  | { type: "delete"; id: string };
+
+// Aplica un alta, edición o baja a la lista. La usan el estado optimista y el estado confirmado de la isla.
+export function applyFeatureChange(features: Feature[], change: FeatureChange): Feature[] {
+  switch (change.type) {
+    case "create":
+      return [...features, change.feature];
+    case "update":
+      return features.map((f) => (f.id === change.id ? { ...f, name: change.name } : f));
+    case "delete":
+      return features.filter((f) => f.id !== change.id);
+  }
+}

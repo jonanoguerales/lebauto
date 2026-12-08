@@ -413,6 +413,8 @@ export async function deleteCar(id: string): Promise<boolean> {
   }
 }
 
+// fetchFeatures/createFeature solo los usa FeaturesManagerDialog de vehículos hasta T-15c; el CRUD de
+// características del dashboard va por Server Actions (pods/dashboard-features, T-15a).
 export async function fetchFeatures(): Promise<Feature[]> {
   const { data, error } = await supabaseClient.from("features").select("*");
 
@@ -441,36 +443,6 @@ export async function createFeature(
   }
 
   return data;
-}
-
-export async function updateFeature(
-  id: string,
-  feature: Partial<Feature>
-): Promise<Feature | null> {
-  const { data, error } = await supabaseClient
-    .from("features")
-    .update(feature)
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error) {
-    console.error("Error updating feature:", error);
-    return null;
-  }
-
-  return data;
-}
-
-export async function deleteFeature(id: string): Promise<boolean> {
-  const { error } = await supabaseClient.from("features").delete().eq("id", id);
-
-  if (error) {
-    console.error("Error deleting feature:", error);
-    return false;
-  }
-
-  return true;
 }
 
 // --- Funciones CRUD para Cargadores ---

@@ -1,1 +1,2 @@
-export { DashboardFeatures } from "./dashboard-features.component";
+export { DashboardFeaturesContainer } from "./dashboard-features.container";
+export { DashboardFeaturesSkeleton } from "./components/DashboardFeaturesSkeleton";

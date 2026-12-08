@@ -104,13 +104,15 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | `Pagination` sin usos (usarlo en T-14 o borrarlo). | `common/components/Pagination.tsx` | T-14 (resuelto en T-14b) |
 | [ ] | `CarCardGrid` con dominio dentro de `common/`. | `common/components` | revisar |
 | [x] | Ficheros grandes del dashboard: `ChargerFormDialog` 434 → 156 (T-12c) y `VehicleFormDialog` 879 → 123 (T-12e). | pods del dashboard | T-12 |
+| [ ] | `playwright.config.ts` arranca el servidor en el puerto 3000 (reservado al humano): cambiar el puerto del `webServer` antes de escribir los e2e. | `playwright.config.ts` | T-26 |
 | [ ] | Tests e2e (Playwright) de los flujos principales: catálogo, ficha, contacto, venta, login, portada → catálogo.; paginación del catálogo con más de 12 coches (datos de prueba). | `e2e/` | T-26 |
 | [ ] | Comentarios desactualizados: `scripts/seed/catalog-values.ts:8`, `charger-list.api.ts`. | varios | limpieza |
 | [ ] | Actualizar la skill modern-web-guidance (hay versión 2026_11_26). | `.claude/skills` | mantenimiento |
 | [ ] | Dashboard sin revisar en el navegador (no hay usuario de prueba con sesión). | dashboard | T-12/T-15 |
 | [ ] | Overview del dashboard con datos de ejemplo; al pasar a datos reales: fechas en es-ES con zona `Europe/Madrid` (hoy en-US), importes con `formatCurrency` (hoy «€345,897»), y el icono del VM como clave serializable en vez de `LucideIcon`. | `pods/dashboard-overview` | T-16 |
 | [ ] | Las rutas del dashboard salen ○ (estáticas) aunque D-28 pide SSR dinámico, porque no leen sesión ni datos. | dashboard | T-16/T-17 |
-| [ ] | Dashboard de características: carga en cliente con `useEffect` y texto «Cargando…» en vez de container de servidor + skeleton (D-28, D-22); el diálogo de alta no se envía con Enter ni muestra errores; la edición en línea no recorta ni valida el nombre; inputs sin etiqueta accesible; falta `<caption>` y región `status` del orden. | `pods/dashboard-features` | T-15 |
+| [x] | Dashboard de características: carga en el servidor con skeleton, Server Actions con `requireAdmin` + Zod + `updateTag`, diálogo y edición en línea con validación (resuelto en T-15a). | `pods/dashboard-features` | T-15a |
+| [ ] | Dashboard de características: falta `<caption>` y región `status` del orden; el CRUD necesita JS (diálogo de Radix, D-21); un nombre duplicado muestra el mensaje genérico (se podría distinguir el 23505); el skeleton usa `aria-busy` y no la región de estado retrasada de la guía `skeleton`. | `pods/dashboard-features` | Fase 5 |
 | [ ] | Dashboard de cargadores: carga en cliente con `useEffect` (D-22, D-28); formulario sin JS, «Imagen Principal» sin etiqueta asociada ni `name`, falta `fieldset`/`legend`, quitar imagen solo con hover, `URL.createObjectURL` sin revocar, `console.warn` con la URL; `chargerSchema` a `dashboard-chargers.schema.ts` y borrar `lib/validations.ts`; subida con signed URLs. | `pods/dashboard-chargers` | T-15 |
 | [ ] | Buscador de la tabla de cargadores compara la categoría con la clave interna («home») y no con la etiqueta en español («Doméstico»). Heredado. | `pods/dashboard-chargers/dashboard-chargers.table.ts` | T-15 |
 | [ ] | `ChargerFormValues` duplicado y sin uso en `lib/definitions.ts`. | `lib/definitions.ts` | T-15 |

@@ -1,87 +1,78 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import { PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { DashboardHeader } from "@/layouts/dashboard";
 import {
-  createFeature,
-  deleteFeature,
-  fetchFeatures,
-  updateFeature,
-} from "../api/dashboard-features.api";
-import type { Feature } from "../dashboard-features.vm";
+  createFeatureAction,
+  deleteFeatureAction,
+  updateFeatureAction,
+} from "../api/dashboard-features.actions";
+import { FEATURE_MESSAGES, type FeatureOperation } from "../dashboard-features.messages";
+import { applyFeatureChange, type FeatureChange } from "../dashboard-features.table";
+import type { Feature, FeatureActionResult } from "../dashboard-features.vm";
 import { FeatureFormDialog } from "./FeatureFormDialog";
 import { FeaturesTable } from "./FeatureTable";
 
-// Isla de cliente del CRUD de características. El encabezado va dentro porque su botón abre el diálogo.
-// TODO(T-15): la carga pasa al container de servidor y las mutaciones a Server Actions.
-export function FeaturesManager() {
-  const [features, setFeatures] = useState<Feature[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+interface FeaturesManagerProps {
+  initialFeatures: Feature[];
+  loadFailed: boolean;
+}
+
+// Isla de cliente del CRUD de características (estado de la tabla, diálogo y avisos). Los datos llegan del
+// container de servidor y los cambios van por Server Actions. El encabezado va dentro porque su botón abre el
+// diálogo. Cada cambio se ve al instante (useOptimistic) y se confirma, o se deshace, con el resultado.
+export function FeaturesManager({ initialFeatures, loadFailed }: FeaturesManagerProps) {
+  const [features, setFeatures] = useState(initialFeatures);
+  const [optimisticFeatures, addOptimistic] = useOptimistic(features, applyFeatureChange);
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
+  // Altas aún sin confirmar (solo existen en el estado optimista): no se pueden editar ni eliminar todavía.
+  const confirmedIds = new Set(features.map((f) => f.id));
+  const isPending = (id: string) => !confirmedIds.has(id);
 
-  useEffect(() => {
-    const loadFeatures = async () => {
-      setIsLoading(true);
+  function mutate<T>(
+    operation: FeatureOperation,
+    optimistic: FeatureChange,
+    action: () => Promise<FeatureActionResult<T>>,
+    confirmed: (data: T) => FeatureChange,
+  ) {
+    startTransition(async () => {
+      addOptimistic(optimistic);
+      const messages = FEATURE_MESSAGES[operation];
       try {
-        const fetched = await fetchFeatures();
-        setFeatures(fetched);
-      } catch (error) {
-        console.error("Error al cargar características:", error);
-        toast.error("Error", { description: "No se pudieron cargar las características. Inténtalo de nuevo." });
-      } finally {
-        setIsLoading(false);
+        const result = await action();
+        if (!result.ok) {
+          toast.error("Error", { description: result.error });
+          return;
+        }
+        startTransition(() => setFeatures((prev) => applyFeatureChange(prev, confirmed(result.data))));
+        toast.success(messages.success.title, { description: messages.success.description });
+      } catch {
+        toast.error("Error", { description: messages.unexpected });
       }
-    };
-    loadFeatures();
-  }, []);
+    });
+  }
 
-  const handleSaveFeature = async (newFeatureData: { name: string }) => {
-    try {
-      const created = await createFeature(newFeatureData);
-      if (created) {
-        setFeatures((prev) => [...prev, created]);
-        toast.success("Característica añadida", { description: "La característica ha sido añadida correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudo añadir la característica. Inténtalo de nuevo." });
-      }
-    } catch (error) {
-      console.error("Error añadiendo característica:", error);
-      toast.error("Error", { description: "Ocurrió un error al añadir la característica." });
-    }
-  };
+  const handleCreate = (name: string) =>
+    mutate(
+      "create",
+      { type: "create", feature: { id: crypto.randomUUID(), name } },
+      () => createFeatureAction({ name }),
+      (feature) => ({ type: "create", feature }),
+    );
 
-  const handleEditFeature = async (id: string, newName: string) => {
-    try {
-      const updated = await updateFeature(id, { name: newName });
-      if (updated) {
-        setFeatures((prev) => prev.map((f) => (f.id === id ? { ...f, name: newName } : f)));
-        toast.success("Característica actualizada", { description: "La característica ha sido actualizada correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudo actualizar la característica. Inténtalo de nuevo." });
-      }
-    } catch (error) {
-      console.error("Error actualizando característica:", error);
-      toast.error("Error", { description: "Ocurrió un error al actualizar la característica." });
-    }
-  };
+  const handleEdit = (id: string, name: string) =>
+    mutate(
+      "update",
+      { type: "update", id, name },
+      () => updateFeatureAction({ id, name }),
+      (feature) => ({ type: "update", id: feature.id, name: feature.name }),
+    );
 
-  const handleDeleteFeature = async (id: string) => {
-    try {
-      const success = await deleteFeature(id);
-      if (success) {
-        setFeatures((prev) => prev.filter((f) => f.id !== id));
-        toast.success("Característica eliminada", { description: "La característica ha sido eliminada correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudo eliminar la característica. Inténtalo de nuevo." });
-      }
-    } catch (error) {
-      console.error("Error eliminando característica:", error);
-      toast.error("Error", { description: "Ocurrió un error al eliminar la característica." });
-    }
-  };
+  const handleDelete = (id: string) =>
+    mutate("delete", { type: "delete", id }, () => deleteFeatureAction(id), () => ({ type: "delete", id }));
 
   return (
     <div className="space-y-6">
@@ -90,21 +81,26 @@ export function FeaturesManager() {
         description="Administra las características disponibles"
         action={
           <Button onClick={() => setIsFormDialogOpen(true)}>
-            <PlusCircle className="mr-2 h-4 w-4" />
+            <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
             Añadir Característica
           </Button>
         }
       />
 
-      {isLoading ? (
-        <div className="text-center py-8">
-          <p>Cargando características...</p>
-        </div>
-      ) : (
-        <FeaturesTable features={features} onEdit={handleEditFeature} onDelete={handleDeleteFeature} />
+      {loadFailed && (
+        <p role="alert" className="text-sm text-destructive">
+          {FEATURE_MESSAGES.loadFailed}
+        </p>
       )}
 
-      <FeatureFormDialog open={isFormDialogOpen} onOpenChange={setIsFormDialogOpen} onSave={handleSaveFeature} />
+      <FeaturesTable
+        features={optimisticFeatures}
+        isPending={isPending}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+
+      <FeatureFormDialog open={isFormDialogOpen} onOpenChange={setIsFormDialogOpen} onSave={handleCreate} />
     </div>
   );
 }

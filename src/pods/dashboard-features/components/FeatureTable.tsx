@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Table,
   TableBody,
@@ -30,17 +30,24 @@ import {
 } from "@/common/components/ui/alert-dialog";
 import { SortableHead } from "@/common/components/SortableHead";
 import { nextSort } from "@/common/helpers/sort";
+import { FEATURE_NAME_MAX_LENGTH, parseFeatureName } from "../dashboard-features.schema";
 import { filterAndSortFeatures } from "../dashboard-features.table";
 import type { Feature, FeatureSort, FeatureSortField } from "../dashboard-features.vm";
 
+const EDIT_FORM_ID = "edit-feature-form";
+const EDIT_ERROR_ID = "edit-feature-error";
+
 interface FeaturesTableProps {
   features: Feature[];
+  /** Alta optimista aún sin confirmar por el servidor. */
+  isPending: (id: string) => boolean;
   onEdit: (id: string, newName: string) => void;
   onDelete: (id: string) => void;
 }
 
 export function FeaturesTable({
   features,
+  isPending,
   onEdit,
   onDelete,
 }: FeaturesTableProps) {
@@ -49,6 +56,8 @@ export function FeaturesTable({
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editFeatureId, setEditFeatureId] = useState<string | null>(null);
   const [editFeatureName, setEditFeatureName] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
 
   const handleSort = (field: FeatureSortField) => setSort((current) => nextSort(current, field));
 
@@ -73,12 +82,20 @@ export function FeaturesTable({
   const handleCancelEdit = () => {
     setEditFeatureId(null);
     setEditFeatureName("");
+    setEditError(null);
   };
 
-  const handleSaveEdit = (featureId: string) => {
-    onEdit(featureId, editFeatureName);
-    setEditFeatureId(null);
-    setEditFeatureName("");
+  // Misma validación que la Server Action; si falla, el error queda junto al campo y el foco vuelve a él.
+  const handleSaveEdit = (event: React.FormEvent<HTMLFormElement>, featureId: string) => {
+    event.preventDefault();
+    const parsed = parseFeatureName(editFeatureName);
+    if (!parsed.ok) {
+      setEditError(parsed.error);
+      editInputRef.current?.focus();
+      return;
+    }
+    onEdit(featureId, parsed.name);
+    handleCancelEdit();
   };
 
   return (
@@ -119,11 +136,29 @@ export function FeaturesTable({
                 <TableRow key={feature.id}>
                   <TableCell className="font-medium">
                     {editFeatureId === feature.id ? (
-                      <Input
-                        value={editFeatureName}
-                        onChange={(e) => setEditFeatureName(e.target.value)}
-                        autoFocus
-                      />
+                      // Enter envía de forma nativa; el botón Guardar de la otra celda se asocia con `form`.
+                      <form id={EDIT_FORM_ID} noValidate onSubmit={(e) => handleSaveEdit(e, feature.id)}>
+                        <Input
+                          ref={editInputRef}
+                          name="name"
+                          required
+                          maxLength={FEATURE_NAME_MAX_LENGTH}
+                          value={editFeatureName}
+                          onChange={(e) => {
+                            setEditFeatureName(e.target.value);
+                            setEditError(null);
+                          }}
+                          aria-label="Nombre de la característica"
+                          aria-invalid={editError !== null}
+                          aria-describedby={editError ? EDIT_ERROR_ID : undefined}
+                          autoFocus
+                        />
+                        {editError && (
+                          <p id={EDIT_ERROR_ID} className="mt-1 text-sm text-destructive">
+                            {editError}
+                          </p>
+                        )}
+                      </form>
                     ) : (
                       <Input
                         value={feature.name || ""}
@@ -137,9 +172,10 @@ export function FeaturesTable({
                       {editFeatureId === feature.id ? (
                         <>
                           <Button
+                            type="submit"
+                            form={EDIT_FORM_ID}
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleSaveEdit(feature.id)}
                             aria-label="Guardar cambios"
                           >
                             <Save className="h-4 w-4" aria-hidden="true" />
@@ -159,6 +195,7 @@ export function FeaturesTable({
                             variant="ghost"
                             size="icon"
                             onClick={() => handleEditClick(feature)}
+                            disabled={isPending(feature.id)}
                             aria-label={`Editar ${feature.name}`}
                           >
                             <Edit className="h-4 w-4" aria-hidden="true" />
@@ -167,6 +204,7 @@ export function FeaturesTable({
                             variant="ghost"
                             size="icon"
                             onClick={() => handleDeleteClick(feature.id)}
+                            disabled={isPending(feature.id)}
                             aria-label={`Eliminar ${feature.name}`}
                             className="text-destructive focus:text-destructive"
                           >

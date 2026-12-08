@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterAndSortFeatures, normalizeFeatureName } from "./dashboard-features.table";
+import { applyFeatureChange, filterAndSortFeatures, normalizeFeatureName } from "./dashboard-features.table";
 
 // T-12b · AC-26 (specs/001-lebauto.md): listar y crear características en /dashboard/caracteristicas
 // (búsqueda y orden de la tabla, nombre de la nueva característica).
@@ -38,5 +38,24 @@ describe("normalizeFeatureName (AC-26)", () => {
     expect(normalizeFeatureName("  Techo solar ")).toBe("Techo solar");
     expect(normalizeFeatureName("   ")).toBeNull();
     expect(normalizeFeatureName("")).toBeNull();
+  });
+});
+
+// T-15a · AC-26: el estado optimista y el confirmado de la isla aplican el mismo cambio.
+describe("applyFeatureChange (AC-26)", () => {
+  it("añade al final", () => {
+    const result = applyFeatureChange(features, { type: "create", feature: { id: "4", name: "ABS" } });
+    expect(result.map((f) => f.id)).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("cambia el nombre solo de la característica editada", () => {
+    const result = applyFeatureChange(features, { type: "update", id: "3", name: "Bluetooth 5" });
+    expect(result).toEqual([features[0], features[1], { id: "3", name: "Bluetooth 5" }]);
+  });
+
+  it("elimina por id sin mutar la lista de entrada", () => {
+    const input = [...features];
+    expect(applyFeatureChange(input, { type: "delete", id: "2" }).map((f) => f.id)).toEqual(["1", "3"]);
+    expect(input).toEqual(features);
   });
 });
