@@ -270,4 +270,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: migración `0005_features_position.sql` (columna `position`, relleno por nombre con el orden del seed, el resto al final por nombre, trigger `features_set_position` para las altas nuevas, `not null`), seed con `position` (`buildFeatureRows`, `on conflict … do update`), la ficha ordena por `position, name`; tests de la migración, del seed y de la consulta · Testing: PASS (en rollback: reaplicable, las 12 fichas en el orden de antes de T-14a, el alta del admin desde el dashboard funciona, anon y no admin siguen bloqueados; confirmado que sin la 0005 la ficha daría 404)
 - Aplicación (con permiso del humano): `pnpm db:migrate` aplicó la 0005; `db:check-rls` 57/57; la ficha responde 200 con el equipamiento agrupado por tipo.
 - Con esto queda cerrada T-14.
-- Commit: (ver siguiente)
+- Commit: ae33449
