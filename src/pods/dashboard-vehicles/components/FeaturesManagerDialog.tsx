@@ -15,7 +15,7 @@ import { Label } from "@/common/components/ui/label";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { PlusCircle, Search } from "lucide-react";
 import { toast } from "sonner";
-import { fetchFeatures, createFeature } from "../api/dashboard-vehicles.api";
+import { fetchFeatures, createFeature } from "../api/dashboard-vehicles.legacy";
 import { filterFeaturesByName, toggleInList } from "../dashboard-vehicles.selection";
 import type { Car, Feature } from "../dashboard-vehicles.vm";
 

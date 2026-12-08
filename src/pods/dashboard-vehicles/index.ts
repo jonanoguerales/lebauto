@@ -1,1 +1,2 @@
-export { DashboardVehicles } from "./dashboard-vehicles.component";
+export { DashboardVehiclesContainer } from "./dashboard-vehicles.container";
+export { DashboardVehiclesSkeleton } from "./components/DashboardVehiclesSkeleton";

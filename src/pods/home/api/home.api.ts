@@ -10,7 +10,7 @@ import {
 
 // Las mismas consultas que los antiguos fetchElectricVehicles y fetchChargers (src/app/supabase/supabase.ts), con el cliente
 // anónimo de servidor. Datos públicos (sin cookies) cacheados 1 minuto: entran en el prerender y la portada sigue
-// siendo estática (○). Los cargadores llevan la etiqueta `chargers` (T-15b); el resto de cacheTag, en la Fase 4.
+// siendo estática (○). Llevan las etiquetas `cars` (T-15c) y `chargers` (T-15b).
 // Si Supabase falla se devuelve [] y la sección muestra su mensaje de «no hay», sin romper la portada.
 
 /**
@@ -20,6 +20,7 @@ import {
 export async function getElectricVehicles(limit = 8): Promise<HomeElectricVehicleRow[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CACHE_TAGS.cars); // La invalida el CRUD de vehículos del dashboard (T-15c).
 
   try {
     const supabase = createPublicClient();

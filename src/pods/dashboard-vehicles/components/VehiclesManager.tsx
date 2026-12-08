@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { startTransition, useOptimistic, useState, Suspense } from "react";
 import { DashboardHeader } from "@/layouts/dashboard";
 import { Button } from "@/common/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { toast } from "sonner";
-import { fetchCars, createCar, updateCar, deleteCar } from "../api/dashboard-vehicles.api";
+import { createCar, updateCar } from "../api/dashboard-vehicles.legacy";
+import { deleteCarAction } from "../api/dashboard-vehicles.actions";
+import { VEHICLE_MESSAGES } from "../dashboard-vehicles.messages";
 import { patchVehicle, removeVehicle, replaceVehicle } from "../dashboard-vehicles.list";
 import type { Car } from "../dashboard-vehicles.vm";
 import { VehiclesTable } from "./VehiclesTable";
@@ -13,32 +15,22 @@ import { VehicleFormDialog } from "./vehicle-form/VehicleFormDialog";
 import { ImageManagerDialog } from "./ImageManagerDialog";
 import { FeaturesManagerDialog } from "./FeaturesManagerDialog";
 
-// Isla de cliente del CRUD de vehículos. El encabezado va dentro porque su botón abre el diálogo.
-// TODO(T-15): la carga pasa al container de servidor y las mutaciones a Server Actions.
-export function VehiclesManager() {
-  const [vehicles, setVehicles] = useState<Car[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+interface VehiclesManagerProps {
+  initialVehicles: Car[];
+  loadFailed: boolean;
+}
+
+// Isla de cliente del CRUD de vehículos (estado de la tabla, diálogos y avisos). Los datos llegan del container de
+// servidor. El encabezado va dentro porque su botón abre el diálogo. El borrado va por Server Action y se ve al
+// instante (useOptimistic); alta, edición, imágenes y características siguen en el navegador hasta T-15c1b/T-15c2.
+export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManagerProps) {
+  const [vehicles, setVehicles] = useState(initialVehicles);
+  const [optimisticVehicles, removeOptimistic] = useOptimistic(vehicles, removeVehicle);
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const [isFeaturesDialogOpen, setIsFeaturesDialogOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Car | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Car | null>(null);
-
-  useEffect(() => {
-    const loadVehicles = async () => {
-      setIsLoading(true);
-      try {
-        const cars = await fetchCars();
-        setVehicles(cars);
-      } catch (error) {
-        console.error("Error loading vehicles:", error);
-        toast.error("Error", { description: "No se pudieron cargar los vehículos. Inténtalo de nuevo." });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadVehicles();
-  }, []);
 
   const handleAddNew = () => {
     setEditingVehicle(null);
@@ -118,19 +110,23 @@ export function VehiclesManager() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    try {
-      const success = await deleteCar(id);
-      if (success) {
-        setVehicles((prev) => removeVehicle(prev, id));
-        toast.success("Vehículo eliminado", { description: "El vehículo ha sido eliminado correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudo eliminar el vehículo. Inténtalo de nuevo." });
+  // La fila desaparece al momento; si el servidor no lo confirma, vuelve a aparecer con el aviso de error.
+  const handleDelete = (id: string) => {
+    const messages = VEHICLE_MESSAGES.delete;
+    startTransition(async () => {
+      removeOptimistic(id);
+      try {
+        const result = await deleteCarAction(id);
+        if (!result.ok) {
+          toast.error(messages.errorTitle, { description: result.error });
+          return;
+        }
+        startTransition(() => setVehicles((prev) => removeVehicle(prev, id)));
+        toast.success(messages.success.title, { description: messages.success.description });
+      } catch {
+        toast.error(messages.errorTitle, { description: messages.unexpected });
       }
-    } catch (error) {
-      console.error("Error deleting vehicle:", error);
-      toast.error("Error", { description: "Ocurrió un error al eliminar el vehículo." });
-    }
+    });
   };
 
   return (
@@ -140,25 +136,25 @@ export function VehiclesManager() {
         description="Administra tu inventario de vehículos"
         action={
           <Button onClick={handleAddNew}>
-            <PlusCircle className="mr-2 h-4 w-4" />
+            <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
             Añadir vehículo
           </Button>
         }
       />
 
-      {isLoading ? (
-        <div className="text-center py-8">
-          <p>Cargando vehículos...</p>
-        </div>
-      ) : (
-        <VehiclesTable
-          vehicles={vehicles}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onManageImages={handleManageImages}
-          onManageFeatures={handleManageFeatures}
-        />
+      {loadFailed && (
+        <p role="alert" className="text-sm text-destructive">
+          {VEHICLE_MESSAGES.loadFailed}
+        </p>
       )}
+
+      <VehiclesTable
+        vehicles={optimisticVehicles}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onManageImages={handleManageImages}
+        onManageFeatures={handleManageFeatures}
+      />
 
       {/* El formulario usa el año actual (new Date()) al renderizar: con Cache Components se aísla en <Suspense>.
           El diálogo empieza cerrado, así que el fallback vacío tiene la misma forma. */}

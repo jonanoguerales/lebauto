@@ -10,3 +10,6 @@ export type VehicleSort = SortState<VehicleSortField>;
 
 // Lo que necesita el gestor de imágenes: el id para la carpeta de Storage y el nombre para los textos.
 export type ImageManagerVehicle = Pick<Car, "id" | "brand" | "model" | "images">;
+
+/** Resultado de las Server Actions: el dato o un mensaje genérico en español (D-16). */
+export type VehicleActionResult<T> = { ok: true; data: T } | { ok: false; error: string };

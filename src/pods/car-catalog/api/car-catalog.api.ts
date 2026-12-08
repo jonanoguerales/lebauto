@@ -1,5 +1,6 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { CACHE_TAGS } from "@/core/cache/tags";
 import { createClient } from "@/core/supabase/server";
 import { createPublicClient } from "@/core/supabase/public";
 import { buildCatalogQueryPlan, type CatalogQueryPlan } from "../car-catalog.query";
@@ -57,12 +58,13 @@ export async function getCatalogPage(filters: FiltersData, sort: CatalogSort, pa
 
 /**
  * Valores de marca y modelo, color, estado y ubicación de todo el stock, para las opciones de los filtros. No
- * dependen de los filtros activos: datos públicos cacheados 1 minuto (cliente anónimo, sin cookies). cacheTag
- * llega en la Fase 4.
+ * dependen de los filtros activos: datos públicos cacheados 1 minuto (cliente anónimo, sin cookies) e invalidados
+ * por el CRUD de vehículos del dashboard (etiqueta `cars`, T-15c).
  */
 export async function getCatalogFacets(): Promise<CatalogFacetRow[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CACHE_TAGS.cars);
 
   try {
     const { data, error } = await createPublicClient()

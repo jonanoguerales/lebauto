@@ -105,98 +105,8 @@ export async function deleteImage(url: string): Promise<boolean> {
   }
 }
 
-export async function fetchCars(): Promise<Car[]> {
-  try {
-    const { data: cars, error } = await supabaseClient.from("cars").select("*");
-
-    if (error) {
-      console.error("Error fetching cars:", error);
-      return [];
-    }
-
-    const carsWithDetails = await Promise.all(
-      cars.map(async (car) => {
-        const { data: carImages } = await supabaseClient
-          .from("car_images")
-          .select("image_url")
-          .eq("car_id", car.id);
-
-        const { data: carFeatures } = await supabaseClient
-          .from("car_features")
-          .select("feature_id")
-          .eq("car_id", car.id);
-
-        let features: string[] = [];
-        if (carFeatures && carFeatures.length > 0) {
-          const featureIds = carFeatures.map((cf) => cf.feature_id);
-          const { data: featureDetails } = await supabaseClient
-            .from("features")
-            .select("id")
-            .in("id", featureIds);
-
-          features = featureDetails?.map((f) => f.id) || [];
-        }
-
-        return mapCarFromDB({
-          ...car,
-          images: carImages?.map((img) => img.image_url) || [],
-          features,
-        });
-      })
-    );
-
-    return carsWithDetails || [];
-  } catch (error) {
-    console.error("Error in fetchCars:", error);
-    return [];
-  }
-}
-
-export async function fetchCarById(id: string): Promise<Car | null> {
-  try {
-    const { data: car, error } = await supabaseClient
-      .from("cars")
-      .select("*")
-      .eq("id", id)
-      .single();
-
-    if (error) {
-      console.error("Error fetching car:", error);
-      return null;
-    }
-
-    const { data: carImages } = await supabaseClient
-      .from("car_images")
-      .select("image_url")
-      .eq("car_id", id);
-
-    const { data: carFeatures } = await supabaseClient
-      .from("car_features")
-      .select("feature_id")
-      .eq("car_id", id);
-
-    let features: string[] = [];
-    if (carFeatures && carFeatures.length > 0) {
-      const featureIds = carFeatures.map((cf) => cf.feature_id);
-      const { data: featureDetails } = await supabaseClient
-        .from("features")
-        .select("id")
-        .in("id", featureIds);
-
-      features = featureDetails?.map((f) => f.id) || [];
-    }
-
-    return mapCarFromDB({
-      ...car,
-      images: carImages?.map((img) => img.image_url) || [],
-      features,
-    });
-  } catch (error) {
-    console.error("Error in fetchCarById:", error);
-    return null;
-  }
-}
-
+// Alta y edición de coches desde el navegador hasta T-15c1b; la carga y el borrado ya van por el servidor
+// (pods/dashboard-vehicles, T-15c1a). updateCar lo usan también los diálogos de imágenes y características (T-15c2).
 export async function createCar(
   car: Omit<Car, "id" | "created_at" | "slug">
 ): Promise<Car | null> {
@@ -388,27 +298,6 @@ export async function updateCar(
   } catch (error) {
     console.error("Exception in updateCar:", error);
     return null;
-  }
-}
-
-export async function deleteCar(id: string): Promise<boolean> {
-  try {
-    await supabaseClient.from("car_features").delete().eq("car_id", id);
-    await supabaseClient.from("car_images").delete().eq("car_id", id);
-
-    const { error } = await supabaseClient.from("cars").delete().eq("id", id);
-
-    if (error) {
-      console.error("Error deleting car:", error);
-      return false;
-    }
-
-    await supabaseClient.from("car_documents").delete().eq("car_id", id);
-
-    return true;
-  } catch (error) {
-    console.error("Exception in deleteCar:", error);
-    return false;
   }
 }
 

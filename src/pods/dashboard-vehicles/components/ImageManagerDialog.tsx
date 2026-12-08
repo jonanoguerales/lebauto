@@ -17,7 +17,7 @@ import { Input } from "@/common/components/ui/input";
 import { Trash2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { uploadImage, deleteImage } from "../api/dashboard-vehicles.api";
+import { uploadImage, deleteImage } from "../api/dashboard-vehicles.legacy";
 import { toggleInSet, uploadPercent, withoutSelected } from "../dashboard-vehicles.selection";
 import type { ImageManagerVehicle } from "../dashboard-vehicles.vm";
 
