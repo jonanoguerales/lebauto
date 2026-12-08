@@ -1,1 +1,2 @@
-export { DashboardChargers } from "./dashboard-chargers.component";
+export { DashboardChargersContainer } from "./dashboard-chargers.container";
+export { DashboardChargersSkeleton } from "./components/DashboardChargersSkeleton";

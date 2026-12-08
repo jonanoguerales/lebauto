@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contactFormSchema } from "./contact.schema";
 
 // T-11b · AC-16, AC-17 (specs/001-lebauto.md): campos del formulario de contacto y sus mensajes.
-// El primer caso viene de lib/validations.test.ts (T-01 · AC-8, migración a Zod 4).
+// El primer caso viene del antiguo lib/validations.test.ts (T-01 · AC-8, migración a Zod 4).
 const valid = {
   name: "Ana",
   surnames: "López",

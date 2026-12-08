@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Charger } from "./dashboard-chargers.vm";
-import { addTag, getChargerFormDefaults, isStoredImage, toChargerSaveData } from "./dashboard-chargers.form";
+import { addTag, getChargerFormDefaults, toChargerSaveData } from "./dashboard-chargers.form";
 
 // T-01b.3 · AC-3 y AC-6: el diálogo de cargadores se monta de nuevo en cada apertura y rellena el
 // formulario con estos valores (antes los copiaba un efecto con form.reset).
@@ -74,16 +74,6 @@ describe("toChargerSaveData (T-12c AC-25)", () => {
     expect(result.brand).toBe("Lebauto");
     expect(result.dimensions).toBe("20x15");
     expect(result.image_url).toBeUndefined();
-  });
-});
-
-describe("isStoredImage (T-12c AC-25)", () => {
-  const stored = "https://example.com/c.png";
-
-  it("solo es la imagen guardada si coincide con la del cargador y no es un fichero local", () => {
-    expect(isStoredImage(stored, stored)).toBe(true);
-    expect(isStoredImage("blob:http://localhost/1", "blob:http://localhost/1")).toBe(false);
-    expect(isStoredImage(stored, undefined)).toBe(false);
   });
 });
 

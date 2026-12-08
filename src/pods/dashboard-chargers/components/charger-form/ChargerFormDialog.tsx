@@ -15,9 +15,11 @@ import {
 } from "@/common/components/ui/dialog";
 import { Form } from "@/common/components/ui/form";
 import { Button } from "@/common/components/ui/button";
-import { uploadImage, deleteImage } from "../../api/dashboard-chargers.api";
+import { uploadChargerImage } from "../../api/dashboard-chargers.upload";
 import { toast } from "sonner";
-import { getChargerFormDefaults, isStoredImage, toChargerSaveData } from "../../dashboard-chargers.form";
+import { CHARGER_MESSAGES } from "../../dashboard-chargers.messages";
+import { chargerImageFileSchema } from "../../dashboard-chargers.schema";
+import { getChargerFormDefaults, toChargerSaveData } from "../../dashboard-chargers.form";
 import { BasicSection } from "./BasicSection";
 import { ImageSection } from "./ImageSection";
 import { PricingSection } from "./PricingSection";
@@ -28,6 +30,7 @@ interface ChargerFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   charger: Charger | null;
+  /** Guarda con la Server Action; el padre cierra el diálogo solo si se guardó. */
   onSave: (data: ChargerFormValues, id?: string) => Promise<void>;
 }
 
@@ -50,59 +53,49 @@ export function ChargerFormDialog({
 
   const handleImageFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      setImageFileToUpload(file);
-      setCurrentImageUrlPreview(URL.createObjectURL(file)); 
-      form.setValue("image_url", URL.createObjectURL(file), { shouldValidate: true }); 
+    if (!file) return;
+    // Mismo tipo y tamaño que admite el bucket; el error sale junto al campo y el fichero no se usa.
+    const check = chargerImageFileSchema.safeParse({ contentType: file.type, size: file.size });
+    if (!check.success) {
+      event.target.value = "";
+      form.setError("image_url", { message: check.error.issues[0].message });
+      return;
     }
+    // La vista previa local (`blob:`) solo vive aquí: el esquema no la admite y al guardar se sustituye por la URL
+    // pública de la subida.
+    setImageFileToUpload(file);
+    setCurrentImageUrlPreview(URL.createObjectURL(file));
+    form.clearErrors("image_url");
   };
 
-  const handleRemoveImage = async () => {
-    if (currentImageUrlPreview && isStoredImage(currentImageUrlPreview, charger?.image_url)) {
-      setIsProcessing(true);
-      try {
-        await deleteImage(currentImageUrlPreview);
-        toast.success("Imagen eliminada del almacenamiento.");
-      } catch {
-        toast.error("Error", { description: "No se pudo eliminar la imagen del almacenamiento." });
-      }
-      setIsProcessing(false);
-    }
+  // Solo quita la imagen del formulario: la de Storage la borra el servidor al guardar (si se cancela, se conserva).
+  const handleRemoveImage = () => {
     setCurrentImageUrlPreview(undefined);
     setImageFileToUpload(null);
-    form.setValue("image_url", undefined, { shouldValidate: true }); 
+    form.setValue("image_url", undefined, { shouldValidate: true });
   };
 
-
+  // Primero sube la imagen nueva (si la hay) con la URL firmada y después guarda. La imagen anterior la borra la
+  // Server Action al guardar, no el navegador.
   const onSubmit = async (data: ChargerFormValues) => {
     setIsProcessing(true);
-    let finalImageUrl = data.image_url; 
-
-    if (imageFileToUpload) { 
-        if (charger?.image_url && charger.image_url !== currentImageUrlPreview) {
-             try {
-                await deleteImage(charger.image_url);
-             } catch (e) {
-                console.warn("No se pudo borrar la imagen antigua de Supabase Storage: " + charger.image_url, e);
-             }
+    try {
+      let finalImageUrl = currentImageUrlPreview ? data.image_url : undefined;
+      if (imageFileToUpload) {
+        const uploaded = await uploadChargerImage(imageFileToUpload, charger?.id);
+        if (!uploaded.ok) {
+          toast.error("Error", { description: uploaded.error });
+          return;
         }
-      const uploadedUrl = await uploadImage(imageFileToUpload, 'chargers', charger?.id || `temp-${Date.now()}`);
-      if (uploadedUrl) {
-        finalImageUrl = uploadedUrl;
-      } else {
-        toast.error("Error", { description: "No se pudo subir la nueva imagen." });
-        setIsProcessing(false);
-        return;
+        finalImageUrl = uploaded.data;
       }
-    } else if (!currentImageUrlPreview && charger?.image_url) {
-      finalImageUrl = undefined; 
+      await onSave(toChargerSaveData(data, finalImageUrl), charger?.id);
+    } catch {
+      toast.error("Error", { description: CHARGER_MESSAGES.upload.failed });
+    } finally {
+      setIsProcessing(false);
     }
-
-
-    await onSave(toChargerSaveData(data, finalImageUrl), charger?.id);
-    setIsProcessing(false);
   };
-
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => {
@@ -121,7 +114,7 @@ export function ChargerFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={(event) => form.handleSubmit(onSubmit)(event)} className="space-y-6 py-4">
+          <form noValidate onSubmit={(event) => form.handleSubmit(onSubmit)(event)} className="space-y-6 py-4">
             <BasicSection control={form.control} />
             <ImageSection
               control={form.control}

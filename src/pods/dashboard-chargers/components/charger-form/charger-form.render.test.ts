@@ -66,10 +66,26 @@ const LABELS_IN_ORDER = [
 
 describe("formulario de cargadores por secciones (T-12c AC-25)", () => {
   it("pinta todas las etiquetas en el orden del formulario original", () => {
-    const html = renderForm(null);
+    // El asterisco de los obligatorios (T-15b) va aparte, oculto al lector de pantalla.
+    const html = renderForm(null).replaceAll(' <span aria-hidden="true">*</span>', "");
     const positions = LABELS_IN_ORDER.map((label) => html.indexOf(`>${label}<`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  // T-15b · AC-25 y D-21: obligatorios marcados (`required` y asterisco) y el selector de imagen asociado a su
+  // etiqueta y ayuda, con los tipos que admite el bucket.
+  it("marca los obligatorios y asocia el selector de imagen (T-15b AC-25)", () => {
+    const html = renderForm(null);
+    for (const name of ["name", "power_kw", "price_eur"]) {
+      expect(html).toMatch(new RegExp(`<input[^>]*name="${name}"[^>]*required|<input[^>]*required[^>]*name="${name}"`));
+    }
+    expect(html).toMatch(/<input[^>]*maxLength="120"[^>]*name="name"|<input[^>]*name="name"[^>]*maxLength="120"/);
+    const file = html.match(/<input[^>]*type="file"[^>]*>/)?.[0] ?? "";
+    expect(file).toContain('accept="image/jpeg,image/png,image/webp,image/avif"');
+    const id = file.match(/id="([^"]+)"/)?.[1];
+    expect(html).toContain(`for="${id}"`);
+    expect(file).toMatch(/aria-describedby="[^"]*-form-item-description"/);
   });
 
   it("al editar, rellena los campos con los datos del cargador", () => {

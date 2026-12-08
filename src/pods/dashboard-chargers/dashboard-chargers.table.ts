@@ -24,3 +24,20 @@ export function filterAndSortChargers(
   );
   return sortByField(filtered, sort);
 }
+
+export type ChargerChange =
+  | { type: "create"; charger: Charger }
+  | { type: "update"; charger: Charger }
+  | { type: "delete"; id: string };
+
+// Aplica un alta, edición o baja a la lista. La usan el estado optimista y el estado confirmado de la isla.
+export function applyChargerChange(chargers: Charger[], change: ChargerChange): Charger[] {
+  switch (change.type) {
+    case "create":
+      return [...chargers, change.charger];
+    case "update":
+      return chargers.map((c) => (c.id === change.charger.id ? change.charger : c));
+    case "delete":
+      return chargers.filter((c) => c.id !== change.id);
+  }
+}

@@ -1,107 +1,96 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { DashboardHeader } from "@/layouts/dashboard";
-import { Button } from "@/common/components/ui/button";
+import { startTransition, useOptimistic, useState } from "react";
 import { PlusCircle } from "lucide-react";
-import {
-  fetchChargers,
-  createCharger,
-  updateCharger,
-  deleteCharger,
-} from "../api/dashboard-chargers.api";
 import { toast } from "sonner";
-import type { Charger } from "../dashboard-chargers.vm";
+import { Button } from "@/common/components/ui/button";
+import { DashboardHeader } from "@/layouts/dashboard";
+import { createChargerAction, deleteChargerAction, updateChargerAction } from "../api/dashboard-chargers.actions";
+import { CHARGER_MESSAGES } from "../dashboard-chargers.messages";
+import type { ChargerFormValues } from "../dashboard-chargers.schema";
+import { applyChargerChange, type ChargerChange } from "../dashboard-chargers.table";
+import type { Charger, ChargerActionResult } from "../dashboard-chargers.vm";
 import { ChargersTable } from "./ChargersTable";
 import { ChargerFormDialog } from "./charger-form/ChargerFormDialog";
 
-// Isla de cliente del CRUD de cargadores. El encabezado va dentro porque su botón abre el diálogo.
-// TODO(T-15): la carga pasa al container de servidor y las mutaciones a Server Actions.
-export function ChargersManager() {
-  const [chargers, setChargers] = useState<Charger[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+interface ChargersManagerProps {
+  initialChargers: Charger[];
+  loadFailed: boolean;
+}
+
+type Operation = "create" | "update" | "delete";
+
+// Isla de cliente del CRUD de cargadores (estado de la tabla, diálogo y avisos). Los datos llegan del container
+// de servidor y los cambios van por Server Actions. El encabezado va dentro porque su botón abre el diálogo.
+// Cada cambio se ve al instante en la tabla (useOptimistic) y se confirma, o se deshace, con el resultado.
+export function ChargersManager({ initialChargers, loadFailed }: ChargersManagerProps) {
+  const [chargers, setChargers] = useState(initialChargers);
+  const [optimisticChargers, addOptimistic] = useOptimistic(chargers, applyChargerChange);
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [editingCharger, setEditingCharger] = useState<Charger | null>(null);
   // Cada apertura monta el diálogo de nuevo (otra `key`) para que el formulario empiece con los datos correctos.
   const [formDialogKey, setFormDialogKey] = useState(0);
+  // Altas aún sin confirmar (solo existen en el estado optimista): no se pueden editar ni eliminar todavía.
+  const confirmedIds = new Set(chargers.map((c) => c.id));
+  const isPending = (id: string) => !confirmedIds.has(id);
 
-  useEffect(() => {
-    const loadChargers = async () => {
-      setIsLoading(true);
-      try {
-        const fetchedChargers = await fetchChargers();
-        setChargers(fetchedChargers);
-      } catch (error) {
-        console.error("Error al cargar cargadores:", error);
-        toast.error("Error", { description: "No se pudieron cargar los cargadores. Inténtalo de nuevo." });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadChargers();
-  }, []);
+  // Resuelve `true` si el servidor confirmó el cambio. El diálogo sigue abierto (con «Guardando...») hasta entonces
+  // y solo se cierra si se guardó, así que un error no hace perder lo escrito.
+  function mutate<T>(
+    operation: Operation,
+    optimistic: ChargerChange,
+    action: () => Promise<ChargerActionResult<T>>,
+    confirmed: (data: T) => ChargerChange,
+  ): Promise<boolean> {
+    const messages = CHARGER_MESSAGES[operation];
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        addOptimistic(optimistic);
+        try {
+          const result = await action();
+          if (!result.ok) {
+            toast.error(messages.errorTitle, { description: result.error });
+            return resolve(false);
+          }
+          startTransition(() => setChargers((prev) => applyChargerChange(prev, confirmed(result.data))));
+          toast.success(messages.success.title, { description: messages.success.description });
+          resolve(true);
+        } catch {
+          toast.error(messages.errorTitle, { description: messages.unexpected });
+          resolve(false);
+        }
+      });
+    });
+  }
 
-  const handleAddNew = () => {
-    setEditingCharger(null);
-    setFormDialogKey((key) => key + 1);
-    setIsFormDialogOpen(true);
-  };
-
-  const handleEdit = (charger: Charger) => {
+  const openDialog = (charger: Charger | null) => {
     setEditingCharger(charger);
     setFormDialogKey((key) => key + 1);
     setIsFormDialogOpen(true);
   };
 
-  const handleSaveCharger = async (
-    chargerData: Omit<Charger, "id" | "created_at" | "slug">,
-    id?: string
-  ) => {
-    try {
-      if (id && editingCharger) {
-        const updatedCharger = await updateCharger(id, chargerData);
-        if (updatedCharger) {
-          setChargers((prev) =>
-            prev.map((c) => (c.id === id ? updatedCharger : c))
-          );
-          toast.success("Cargador actualizado", { description: "El cargador ha sido actualizado correctamente." });
-        } else {
-          throw new Error("No se pudo actualizar el cargador.");
-        }
-      } else {
-        const newCharger = await createCharger({
-          ...chargerData,
-          features: chargerData.features ?? [],
-        });
-        if (newCharger) {
-          setChargers((prev) => [...prev, newCharger]);
-          toast.success("Cargador añadido", { description: "El cargador ha sido añadido correctamente." });
-        } else {
-          throw new Error("No se pudo crear el cargador.");
-        }
-      }
+  const handleSaveCharger = async (values: ChargerFormValues, id?: string) => {
+    const saved = id
+      ? await mutate(
+          "update",
+          { type: "update", charger: { ...values, id } },
+          () => updateChargerAction({ ...values, id }),
+          (charger) => ({ type: "update", charger }),
+        )
+      : await mutate(
+          "create",
+          { type: "create", charger: { ...values, id: crypto.randomUUID() } },
+          () => createChargerAction(values),
+          (charger) => ({ type: "create", charger }),
+        );
+    if (saved) {
       setIsFormDialogOpen(false);
       setEditingCharger(null);
-    } catch (error) {
-      console.error("Error guardando cargador:", error);
-      toast.error("Error al guardar", { description: (error instanceof Error && error.message) || "Ocurrió un error al guardar el cargador. Verifica los datos e inténtalo de nuevo." });
     }
   };
 
-  const handleDelete = async (id: string) => {
-    try {
-      const success = await deleteCharger(id);
-      if (success) {
-        setChargers((prev) => prev.filter((c) => c.id !== id));
-        toast.success("Cargador eliminado", { description: "El cargador ha sido eliminado correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudo eliminar el cargador. Inténtalo de nuevo." });
-      }
-    } catch (error) {
-      console.error("Error eliminando cargador:", error);
-      toast.error("Error", { description: "Ocurrió un error al eliminar el cargador." });
-    }
-  };
+  const handleDelete = (id: string) =>
+    void mutate("delete", { type: "delete", id }, () => deleteChargerAction(id), () => ({ type: "delete", id }));
 
   return (
     <div className="space-y-6">
@@ -109,24 +98,25 @@ export function ChargersManager() {
         title="Gestión de Cargadores"
         description="Administra el inventario de cargadores eléctricos"
         action={
-          <Button onClick={handleAddNew}>
-            <PlusCircle className="mr-2 h-4 w-4" />
+          <Button onClick={() => openDialog(null)}>
+            <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
             Añadir Cargador
           </Button>
         }
       />
 
-      {isLoading ? (
-        <div className="text-center py-8">
-          <p>Cargando cargadores...</p>
-        </div>
-      ) : (
-        <ChargersTable
-          chargers={chargers}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-        />
+      {loadFailed && (
+        <p role="alert" className="text-sm text-destructive">
+          {CHARGER_MESSAGES.loadFailed}
+        </p>
       )}
+
+      <ChargersTable
+        chargers={optimisticChargers}
+        isPending={isPending}
+        onEdit={openDialog}
+        onDelete={handleDelete}
+      />
 
       <ChargerFormDialog
         key={formDialogKey}

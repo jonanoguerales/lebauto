@@ -38,12 +38,15 @@ import type { Charger, ChargerSort, ChargerSortField } from "../dashboard-charge
 
 interface ChargersTableProps {
   chargers: Charger[];
+  /** Altas aún sin confirmar por el servidor: no se pueden editar ni eliminar todavía. */
+  isPending: (id: string) => boolean;
   onEdit: (charger: Charger) => void;
   onDelete: (id: string) => void;
 }
 
 export function ChargersTable({
   chargers,
+  isPending,
   onEdit,
   onDelete,
 }: ChargersTableProps) {
@@ -137,13 +140,20 @@ export function ChargersTable({
                   <TableCell className="text-right">{formatPrice(charger.price_eur)} €</TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-1">
-                      <Button variant="ghost" size="icon" onClick={() => onEdit(charger)} aria-label={`Editar ${charger.name}`}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onEdit(charger)}
+                        disabled={isPending(charger.id)}
+                        aria-label={`Editar ${charger.name}`}
+                      >
                         <Edit className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => handleDeleteClick(charger.id)}
+                        disabled={isPending(charger.id)}
                         className="text-destructive hover:text-destructive-foreground hover:bg-destructive"
                         aria-label={`Eliminar ${charger.name}`}
                       >

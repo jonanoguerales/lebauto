@@ -18,8 +18,8 @@ export function PricingSection({ control }: ChargerFormSectionProps) {
           name="price_eur"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Precio (€)</FormLabel>
-              <FormControl><Input type="number" step="0.01" placeholder="Ej: 699.99" {...field} /></FormControl>
+              <FormLabel>Precio (€) <span aria-hidden="true">*</span></FormLabel>
+              <FormControl><Input type="number" step="0.01" placeholder="Ej: 699.99" required {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}

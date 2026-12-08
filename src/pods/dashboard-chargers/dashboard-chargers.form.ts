@@ -55,11 +55,6 @@ export function toChargerSaveData(data: ChargerFormValues, imageUrl: string | un
   };
 }
 
-/** La vista previa es la imagen ya guardada del cargador (no un fichero local `blob:` recién elegido). */
-export function isStoredImage(previewUrl: string, storedUrl: string | undefined): boolean {
-  return storedUrl === previewUrl && !previewUrl.startsWith("blob:");
-}
-
 /** Añade la etiqueta recortada si no está vacía ni repetida; si no cambia nada, devuelve la misma lista. */
 export function addTag(tags: string[], rawTag: string): string[] {
   const tag = rawTag.trim();

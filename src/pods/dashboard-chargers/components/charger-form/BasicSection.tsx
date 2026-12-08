@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/common/components/ui/select";
 import { Input } from "@/common/components/ui/input";
+import { CHARGER_NAME_MAX_LENGTH } from "../../dashboard-chargers.schema";
 import type { ChargerFormSectionProps } from "./charger-form.types";
 
 // Datos básicos (nombre y marca) y especificaciones técnicas (potencia, conector y categoría).
@@ -25,8 +26,10 @@ export function BasicSection({ control }: ChargerFormSectionProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Nombre del Cargador</FormLabel>
-              <FormControl><Input placeholder="Ej: Wallbox Pro 22kW" {...field} /></FormControl>
+              <FormLabel>Nombre del Cargador <span aria-hidden="true">*</span></FormLabel>
+              <FormControl>
+                <Input placeholder="Ej: Wallbox Pro 22kW" required maxLength={CHARGER_NAME_MAX_LENGTH} {...field} />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -50,8 +53,8 @@ export function BasicSection({ control }: ChargerFormSectionProps) {
           name="power_kw"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Potencia (kW)</FormLabel>
-              <FormControl><Input type="number" step="0.1" placeholder="Ej: 7.4" {...field} /></FormControl>
+              <FormLabel>Potencia (kW) <span aria-hidden="true">*</span></FormLabel>
+              <FormControl><Input type="number" step="0.1" placeholder="Ej: 7.4" required {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}

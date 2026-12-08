@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterAndSortChargers } from "./dashboard-chargers.table";
+import { applyChargerChange, filterAndSortChargers } from "./dashboard-chargers.table";
 import type { Charger } from "./dashboard-chargers.vm";
 
 // T-12c · AC-25 (specs/001-lebauto.md): listar cargadores en /dashboard/cargadores (búsqueda y orden).
@@ -33,5 +33,17 @@ describe("filterAndSortChargers (AC-25)", () => {
     const input = [...chargers];
     filterAndSortChargers(input, "", { field: "power_kw", direction: "desc" });
     expect(input).toEqual(chargers);
+  });
+});
+
+// T-15b · AC-25: la isla aplica el mismo cambio al estado optimista y al confirmado.
+describe("applyChargerChange (T-15b AC-25)", () => {
+  it("añade al final, sustituye por id y elimina por id sin mutar la lista", () => {
+    const added = { ...chargers[0], id: "4", name: "Nuevo" };
+    expect(ids(applyChargerChange(chargers, { type: "create", charger: added }))).toEqual(["1", "2", "3", "4"]);
+    const edited = applyChargerChange(chargers, { type: "update", charger: { ...chargers[1], name: "Editado" } });
+    expect(edited[1].name).toBe("Editado");
+    expect(ids(applyChargerChange(chargers, { type: "delete", id: "2" }))).toEqual(["1", "3"]);
+    expect(ids(chargers)).toEqual(["1", "2", "3"]);
   });
 });
