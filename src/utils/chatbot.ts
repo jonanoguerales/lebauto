@@ -1,4 +1,5 @@
-import { supabaseClient } from "@/app/supabase/supabase";
+import "server-only";
+import { createPublicClient } from "@/core/supabase/public";
 import { getHFEmbedding } from "./getHFEmbedding";
 import { getServerEnv, requireServerEnv } from "@/core/env";
 
@@ -101,7 +102,9 @@ export async function getAssistantStream(
   // console.timeEnd("[PERF] Paso 1: getHFEmbedding");
 
   // console.time("[PERF] Paso 2: Supabase RPC match_documentos");
-  const { data: docsRaw, error: rpcError } = await supabaseClient.rpc(
+  // Cliente anónimo de servidor (D-11): el RPC (security definer) y el conteo de `cars` son lecturas públicas sin sesión.
+  const supabase = createPublicClient();
+  const { data: docsRaw, error: rpcError } = await supabase.rpc(
     "match_documentos",
     {
       p_query_embedding: queryEmbedding,
@@ -143,7 +146,7 @@ export async function getAssistantStream(
     lowerQuestion.includes("electricos")
   ) {
     // console.time("[PERF] Supabase COUNT Query (Eléctricos)");
-    const { count, error: countError } = await supabaseClient
+    const { count, error: countError } = await supabase
       .from("cars")
       .select("*", { count: "exact", head: true })
       .eq("fuel", "Eléctrico");

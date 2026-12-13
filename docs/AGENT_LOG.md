@@ -314,3 +314,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 2 · Develop: regla del nombre a `src/core/features/`; fuera `patchVehicle`; el error del nombre se pinta con `flushSync` antes de mover el foco · Testing: PASS
 - Observaciones: en PENDIENTES.md (`supabase.ts` → T-15d, lista cargada una vez por visita, `slug.ts` en `common/`). Falso positivo descartado: las características nuevas sí reciben `position` (trigger de la 0005).
 - Commit: b0dfa60
+
+## T-15d · Retirar `src/app/supabase/supabase.ts`
+- Spec: specs/001-lebauto.md (comportamiento del chat sin cambios; D-11)
+- Vuelta 1 · Develop: `chatbot.ts` pasa del cliente de navegador a `createPublicClient()` (anónimo de servidor, sin cookies) con `server-only`; se borra `src/app/supabase/`. Comparación con solo lecturas: `count` de eléctricos 8 → 8, RPC `match_documentos` sin error (0 filas: `documentos` vacía) · Testing: PASS
+- Con esto T-15 queda completa (T-15a, b, c1a, c1b, c2a, c2b, d).
+- Commit: (ver siguiente)
