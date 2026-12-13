@@ -13,3 +13,15 @@ export function patchVehicle(vehicles: Car[], id: string, patch: Partial<Car>): 
 export function removeVehicle(vehicles: Car[], id: string): Car[] {
   return vehicles.filter((vehicle) => vehicle.id !== id);
 }
+
+export type VehicleChange =
+  | { type: "create"; vehicle: Car }
+  | { type: "update"; vehicle: Car }
+  | { type: "delete"; id: string };
+
+// Aplica un alta, edición o baja a la lista. La usan el estado optimista y el estado confirmado de la isla.
+export function applyVehicleChange(vehicles: Car[], change: VehicleChange): Car[] {
+  if (change.type === "create") return [...vehicles, change.vehicle];
+  if (change.type === "update") return replaceVehicle(vehicles, change.vehicle.id, change.vehicle);
+  return removeVehicle(vehicles, change.id);
+}

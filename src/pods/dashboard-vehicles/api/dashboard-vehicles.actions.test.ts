@@ -1,20 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// T-15c1a · AC-24 (borrar un vehículo) y AC-23 (dashboard protegido), specs/001-lebauto.md.
+// T-15c1a/b · AC-24 (CRUD de vehículos y documento del chatbot) y AC-23 (dashboard protegido), specs/001-lebauto.md.
 // D-12 (Zod en el servidor), D-13 (admin en cada mutación), D-16 (errores genéricos) y D-36 (invalidación).
 const requireAdmin = vi.fn();
 const updateTag = vi.fn();
 const from = vi.fn();
 const storage = { remove: vi.fn() };
 const storageFrom = vi.fn(() => storage);
+const updateCarDocument = vi.fn();
 
 vi.mock("@/core/auth/require-admin", () => ({ requireAdmin: () => requireAdmin() }));
 vi.mock("next/cache", () => ({ updateTag: (tag: string) => updateTag(tag) }));
 vi.mock("@/core/env.public", () => ({ getPublicEnv: () => ({ NEXT_PUBLIC_SUPABASE_URL: BASE }) }));
+vi.mock("@/utils/carDocuments", () => ({ updateCarDocument: (car: unknown) => updateCarDocument(car) }));
 vi.mock("@/core/supabase/server", () => ({ createClient: async () => ({ from, storage: { from: storageFrom } }) }));
 
 const BASE = "https://abc.supabase.co";
-const { deleteCarAction } = await import("./dashboard-vehicles.actions");
+const { createCarAction, updateCarAction, refreshCarAction, deleteCarAction } = await import(
+  "./dashboard-vehicles.actions"
+);
 
 const ID = "3f1c7a52-8a43-4b8e-9d2f-0c6b1e2a4d5f";
 const OTHER = "9b2d4e61-1c3f-4a5b-8e7d-2f0a1b3c4d5e";
@@ -24,7 +28,9 @@ const FAILED = { ok: false, error: "No se pudo eliminar el vehículo. Inténtalo
 // Query builder simulado: cada método encadena y cada `await` resuelve la siguiente respuesta de la cola.
 function mockQueries(...responses: { data: unknown; error: unknown }[]) {
   const builder: Record<string, ReturnType<typeof vi.fn>> = {};
-  for (const method of ["delete", "select", "eq"]) builder[method] = vi.fn(() => builder);
+  for (const method of ["insert", "update", "delete", "select", "eq", "order", "single", "maybeSingle", "overrideTypes"]) {
+    builder[method] = vi.fn(() => builder);
+  }
   (builder as Record<string, unknown>).then = (resolve: (value: unknown) => unknown) =>
     Promise.resolve(responses.shift()).then(resolve);
   from.mockReturnValue(builder);
@@ -38,6 +44,91 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   requireAdmin.mockResolvedValue({ ok: true, user: { id: "admin" } });
   storage.remove.mockResolvedValue({ data: [], error: null });
+  updateCarDocument.mockResolvedValue({ success: true, message: "" });
+});
+
+const values = { brand: "Seat", model: "Ibiza", condition: "Seminuevo", price: 9000, year: 2020, mileage: 30000,
+  fuel: "Gasolina", color: "Rojo", doors: 5, seats: 5, variant: "", power: 95 };
+const row = (id: string) => ({ id, brand: "Seat", model: "Ibiza", variant: null, condition: "Seminuevo", price: 9000,
+  location: null, year: 2020, mileage: 30000, body_type: "", fuel: "Gasolina", transmission: "", environmental_tag: "",
+  drivetrain: null, power: 95, engine_displacement: null, color: "Rojo", doors: 5, seats: 5, electric_range: null,
+  battery_capacity: null, charging_time: null, fast_charge: false, charging_port: null, iva_deductible: false,
+  monthly_price: null, finance_price: null, description: null, slug: `seat-ibiza-con-30000km-2020-${id.slice(0, 8)}`,
+  car_images: [{ image_url: "a.webp" }], car_features: [{ feature_id: "f1" }] });
+const SAVE_FAILED = { create: "No se pudo añadir el vehículo. Inténtalo de nuevo.", update: "No se pudo actualizar el vehículo. Inténtalo de nuevo." };
+
+describe("alta y edición · autorización y validación (AC-23, D-12, D-13)", () => {
+  it("sin admin no escribe, no calcula el documento ni invalida", async () => {
+    requireAdmin.mockResolvedValue({ ok: false, reason: "forbidden" });
+    for (const result of [await createCarAction(values), await updateCarAction({ ...values, id: ID }), await refreshCarAction(ID)]) {
+      expect(result).toEqual({ ok: false, error: "No tienes permiso para realizar esta acción." });
+    }
+    expect(from).not.toHaveBeenCalled();
+    expect(updateCarDocument).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+
+  it("un campo no válido devuelve su mensaje; lo que no es del formulario, el genérico", async () => {
+    expect(await createCarAction({ ...values, doors: 0 })).toEqual({ ok: false, error: "El número de puertas debe ser al menos 1" });
+    expect(await createCarAction(null as never)).toEqual({ ok: false, error: SAVE_FAILED.create });
+    expect(await updateCarAction({ ...values, id: "1" })).toEqual({ ok: false, error: SAVE_FAILED.update });
+    expect(await refreshCarAction("1")).toEqual({ ok: false, error: SAVE_FAILED.update });
+    expect(from).not.toHaveBeenCalled();
+  });
+});
+
+describe("alta y edición · guardado (AC-24, D-16, D-36)", () => {
+  it("el alta inserta solo en cars con id y slug del servidor, actualiza el documento e invalida `cars`", async () => {
+    const builder = mockQueries({ data: row(ID), error: null });
+    const result = await createCarAction({ ...values, location: "   ", id: OTHER, slug: "otro" } as never);
+    expect(from.mock.calls.map(([table]) => table)).toEqual(["cars"]);
+    const inserted = builder.insert.mock.calls[0][0];
+    expect(inserted.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(inserted.id).not.toBe(OTHER);
+    expect(inserted.slug).toBe(`seat-ibiza-con-30000km-2020-${inserted.id.slice(0, 8)}`);
+    expect(inserted).toMatchObject({ variant: null, location: null, body_type: "", power: 95, engine_displacement: null });
+    expect(inserted).not.toHaveProperty("images");
+    expect(inserted).not.toHaveProperty("features");
+    expect(result).toMatchObject({ ok: true, data: { id: ID, images: ["a.webp"], features: ["f1"] } });
+    expect(updateCarDocument).toHaveBeenCalledWith(expect.objectContaining({ id: ID, brand: "Seat", features: ["f1"] }));
+    expect(updateTag).toHaveBeenCalledWith("cars");
+  });
+
+  it("la edición actualiza solo esa fila de cars y regenera el slug", async () => {
+    const builder = mockQueries({ data: [row(ID)], error: null });
+    expect(await updateCarAction({ ...values, id: ID })).toMatchObject({ ok: true, data: { id: ID } });
+    expect(from.mock.calls.map(([table]) => table)).toEqual(["cars"]);
+    expect(builder.eq).toHaveBeenCalledWith("id", ID);
+    expect(builder.update.mock.calls[0][0]).toMatchObject({ slug: `seat-ibiza-con-30000km-2020-${ID.slice(0, 8)}` });
+    expect(updateTag).toHaveBeenCalledWith("cars");
+  });
+
+  it("si falla el documento (o lanza), el coche queda guardado y solo se registra", async () => {
+    mockQueries({ data: row(ID), error: null });
+    updateCarDocument.mockRejectedValue(new Error("HF caído"));
+    expect(await createCarAction(values)).toMatchObject({ ok: true });
+    expect(console.error).toHaveBeenCalled();
+    expect(updateTag).toHaveBeenCalledWith("cars");
+  });
+
+  it.each([
+    ["alta con error de BD", () => createCarAction(values), { data: null, error: { code: "23514", message: "secreto" } }, "create"],
+    ["edición con error de BD", () => updateCarAction({ ...values, id: ID }), { data: null, error: { code: "X", message: "secreto" } }, "update"],
+    ["edición que RLS no aplica (0 filas)", () => updateCarAction({ ...values, id: ID }), { data: [], error: null }, "update"],
+    ["refresco de un coche que no existe", () => refreshCarAction(ID), { data: null, error: null }, "update"],
+  ] as const)("%s: mensaje genérico, sin documento ni invalidación", async (_, run, response, operation) => {
+    mockQueries(response);
+    expect(await run()).toEqual({ ok: false, error: SAVE_FAILED[operation] });
+    expect(updateCarDocument).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+
+  it("el refresco tras cambiar imágenes o características recalcula el documento e invalida `cars`", async () => {
+    mockQueries({ data: row(ID), error: null });
+    expect(await refreshCarAction(ID)).toEqual({ ok: true, data: { id: ID } });
+    expect(updateCarDocument).toHaveBeenCalledWith(expect.objectContaining({ id: ID, images: ["a.webp"] }));
+    expect(updateTag).toHaveBeenCalledWith("cars");
+  });
 });
 
 describe("deleteCarAction · autorización y validación (AC-23, D-12, D-13)", () => {

@@ -27,12 +27,14 @@ export function DetailsSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Color</FormLabel>
               <Select
+                name={field.name}
+                required
                 onValueChange={field.onChange}
                 value={field.value}
                 defaultValue={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona un color" />
                   </SelectTrigger>
                 </FormControl>
@@ -73,7 +75,7 @@ export function DetailsSection({ control }: VehicleFormSectionProps) {
                 defaultValue={String(field.value)}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona el número de puertas" />
                   </SelectTrigger>
                 </FormControl>
@@ -102,7 +104,7 @@ export function DetailsSection({ control }: VehicleFormSectionProps) {
                 defaultValue={String(field.value)}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona el número de plazas" />
                   </SelectTrigger>
                 </FormControl>
@@ -130,7 +132,7 @@ export function DetailsSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Ubicación</FormLabel>
               <FormControl>
-                <Input placeholder="Ej: Madrid" {...field} />
+                <Input placeholder="Ej: Madrid" maxLength={80} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -148,7 +150,7 @@ export function DetailsSection({ control }: VehicleFormSectionProps) {
                 value={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona un tipo" />
                   </SelectTrigger>
                 </FormControl>
@@ -181,7 +183,7 @@ export function DetailsSection({ control }: VehicleFormSectionProps) {
                 value={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona una etiqueta" />
                   </SelectTrigger>
                 </FormControl>

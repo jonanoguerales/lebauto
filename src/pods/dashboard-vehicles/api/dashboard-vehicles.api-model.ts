@@ -41,3 +41,6 @@ export type DashboardCarRow = Pick<CarRow, (typeof DASHBOARD_CAR_COLUMNS)[number
   car_images: { image_url: string }[];
   car_features: { feature_id: string }[];
 };
+
+/** Select de un coche con sus relaciones: lo comparten la carga del dashboard y lo que devuelven las acciones. */
+export const DASHBOARD_CAR_SELECT = `${DASHBOARD_CAR_COLUMNS.join(", ")}, car_images(image_url), car_features(feature_id)`;

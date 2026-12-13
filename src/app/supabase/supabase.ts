@@ -2,7 +2,6 @@ import { Car, CarRow, Feature } from "@/lib/definitions";
 import { mapCarFromDB, mapCarToDB } from "@/utils/mappers";
 import { generateVehicleSlug } from "@/common/helpers/slug";
 import { createClient } from "@/core/supabase/browser";
-import { updateCarDocument } from "@/utils/carDocuments";
 
 export const supabaseClient = createClient();
 
@@ -105,96 +104,8 @@ export async function deleteImage(url: string): Promise<boolean> {
   }
 }
 
-// Alta y edición de coches desde el navegador hasta T-15c1b; la carga y el borrado ya van por el servidor
-// (pods/dashboard-vehicles, T-15c1a). updateCar lo usan también los diálogos de imágenes y características (T-15c2).
-export async function createCar(
-  car: Omit<Car, "id" | "created_at" | "slug">
-): Promise<Car | null> {
-  try {
-    const { images, features, ...carData } = car;
-    // Convertir los datos a snake_case antes de enviarlos
-    const carDataDB = mapCarToDB(carData);
-
-    const { data: newCarData, error } = await supabaseClient
-      .from("cars")
-      .insert([carDataDB])
-      .select()
-      .single();
-
-    if (error || !newCarData) {
-      console.error("Error creating car:", error);
-      return null;
-    }
-
-    const newCarId = newCarData.id; // Asegurar que tenemos el ID
-
-    const slug = generateVehicleSlug({
-      brand: newCarData.brand,
-      model: newCarData.model,
-      mileage: newCarData.mileage,
-      year: newCarData.year,
-      id: newCarId,
-    });
-
-    const { data: updatedCarWithSlug, error: updateError } = await supabaseClient
-      .from("cars")
-      .update({ slug })
-      .eq("id", newCarId)
-      .select()
-      .single();
-
-    if (updateError) {
-      console.error("Error updating slug for car:", updateError);
-      // Decidir si devolver el coche sin slug o null. Por ahora, devolvemos con los datos que tenemos.
-      return mapCarFromDB({ ...newCarData, images: images || [], features: features || [] });
-    }
-    
-    const finalCarData = updatedCarWithSlug || newCarData;
-
-    if (images && images.length > 0) {
-      const carImagesData = images.map((imageUrl) => ({
-        car_id: newCarId,
-        image_url: imageUrl,
-      }));
-
-      const { error: imagesError } = await supabaseClient
-        .from("car_images")
-        .insert(carImagesData);
-
-      if (imagesError) {
-        console.error("Error adding car images:", imagesError);
-      }
-    }
-
-    if (features && features.length > 0) {
-      const carFeaturesData = features.map((featureId) => ({
-        car_id: newCarId,
-        feature_id: featureId,
-      }));
-
-      const { error: featuresError } = await supabaseClient
-        .from("car_features")
-        .insert(carFeaturesData);
-
-      if (featuresError) {
-        console.error("Error adding car features:", featuresError);
-      }
-    }
-
-    await updateCarDocument(mapCarFromDB({ ...finalCarData, images: images || [], features: features || [] }));
-
-    return mapCarFromDB({
-      ...finalCarData,
-      images: images || [],
-      features: features || [],
-    });
-  } catch (error) {
-    console.error("Exception in createCar:", error);
-    return null;
-  }
-}
-
-
+// Imágenes y características de un coche desde el navegador hasta T-15c2. La carga, el alta, la edición y el
+// borrado ya van por el servidor (pods/dashboard-vehicles); el documento del chatbot lo recalcula refreshCarAction.
 export async function updateCar(
   id: string,
   car: Partial<Car>
@@ -290,8 +201,6 @@ export async function updateCar(
         images: currentImages?.map(img => img.image_url) || [],
         features: currentFeatureIds,
     });
-
-    await updateCarDocument(finalCarState);
 
     return finalCarState;
 

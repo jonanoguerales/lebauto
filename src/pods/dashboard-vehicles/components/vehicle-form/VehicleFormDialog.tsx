@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { flushSync } from "react-dom";
+import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -17,10 +18,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui
 import type { Car } from "../../dashboard-vehicles.vm";
 import { vehicleSchema, type VehicleFormInput, type VehicleFormValues } from "../../dashboard-vehicles.schema";
 import {
-  getInitialVehicleFormValues,
+  firstInvalidField,
   getVehicleFormDefaults,
   hasElectricFields,
-  toVehicleSaveData,
+  type VehicleFormTab,
 } from "../../dashboard-vehicles.form";
 import { BasicSection } from "./BasicSection";
 import { DetailsSection } from "./DetailsSection";
@@ -33,7 +34,8 @@ interface VehicleFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   vehicle: Car | null;
-  onSave: (vehicle: Car) => void;
+  /** Guarda con la Server Action; el padre cierra el diálogo solo si se guardó. */
+  onSave: (values: VehicleFormValues) => Promise<void>;
 }
 
 export function VehicleFormDialog({
@@ -42,20 +44,27 @@ export function VehicleFormDialog({
   vehicle,
   onSave,
 }: VehicleFormDialogProps) {
+  // El padre monta el diálogo con otra `key` cada vez que lo abre: el formulario empieza aquí con el coche que se
+  // edita (o vacío para uno nuevo), sin efecto de sincronización.
   const form = useForm<VehicleFormInput, unknown, VehicleFormValues>({
     resolver: zodResolver(vehicleSchema),
-    defaultValues: getInitialVehicleFormValues(),
+    defaultValues: getVehicleFormDefaults(vehicle),
+    // El foco del primer error lo lleva onInvalid, que antes abre su pestaña (RHF solo ve los campos montados).
+    shouldFocusError: false,
   });
+  const [tab, setTab] = useState<VehicleFormTab>("general");
+  const showElectricFields = hasElectricFields(useWatch({ control: form.control, name: "fuel" }));
+  const isSaving = form.formState.isSubmitting;
 
-  useEffect(() => {
-    form.reset(getVehicleFormDefaults(vehicle));
-  }, [open, vehicle, form]);
-
-  const onSubmit = (data: VehicleFormValues) => {
-    onSave(toVehicleSaveData(data));
+  // Con noValidate el navegador no enfoca el primer campo no válido: lo hace esto. Las pestañas que no se ven no
+  // están montadas, así que primero se abre la del primer error (flushSync: su campo queda montado y registrado) y
+  // después se enfoca; al recibir el foco, el lector de pantalla lee su error (aria-describedby).
+  const onInvalid = (errors: FieldErrors<VehicleFormInput>) => {
+    const first = firstInvalidField(Object.keys(errors));
+    if (!first) return;
+    flushSync(() => setTab(first.tab));
+    form.setFocus(first.field);
   };
-
-  const showElectricFields = hasElectricFields(form.watch("fuel"));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -71,8 +80,8 @@ export function VehicleFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <Tabs defaultValue="general" className="w-full">
+          <form noValidate onSubmit={form.handleSubmit(onSave, onInvalid)} className="space-y-6">
+            <Tabs value={tab} onValueChange={(value) => setTab(value as VehicleFormTab)} className="w-full">
               <TabsList className="grid grid-cols-4 mb-4">
                 <TabsTrigger value="general">General</TabsTrigger>
                 <TabsTrigger value="technical">Técnico</TabsTrigger>
@@ -110,10 +119,13 @@ export function VehicleFormDialog({
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
+                disabled={isSaving}
               >
                 Cancelar
               </Button>
-              <Button type="submit">Guardar</Button>
+              <Button type="submit" disabled={isSaving}>
+                {isSaving ? "Guardando..." : "Guardar"}
+              </Button>
             </DialogFooter>
           </form>
         </Form>

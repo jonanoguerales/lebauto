@@ -1,14 +1,14 @@
 import type { VehicleFormInput, VehicleFormValues } from "./dashboard-vehicles.schema";
 import type { Car } from "./dashboard-vehicles.vm";
 
-// Lógica pura del formulario de vehículos, sacada de `VehicleFormDialog.tsx` sin cambiar ningún valor.
+// Lógica pura del formulario de vehículos. Un alta empieza en «Seminuevo», la primera opción del select de estado.
 
-function getEmptyVehicleFormValues(condition: string): VehicleFormInput {
+function getEmptyVehicleFormValues(): VehicleFormInput {
   return {
     brand: "",
     model: "",
     variant: "",
-    condition,
+    condition: "Seminuevo",
     price: 0,
     location: "",
     year: new Date().getFullYear(),
@@ -32,27 +32,18 @@ function getEmptyVehicleFormValues(condition: string): VehicleFormInput {
     monthly_price: 0,
     finance_price: 0,
     description: "",
-    images: [],
-    features: [],
   };
 }
 
-/** Valores con los que se crea `useForm`. El efecto del diálogo los sustituye nada más montarse. */
-export function getInitialVehicleFormValues(): VehicleFormInput {
-  return getEmptyVehicleFormValues("Seminuevo");
-}
-
-/** Valores con los que el diálogo reinicia el formulario: los del coche que se edita o los de uno nuevo. */
+/** Valores con los que se monta el formulario: los del coche que se edita o los de uno nuevo. */
 export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
-  // Un coche nuevo empieza en "Nuevo", que no es ninguna opción del select (se conserva tal cual; ver PENDIENTES).
-  if (!vehicle) return getEmptyVehicleFormValues("Nuevo");
+  if (!vehicle) return getEmptyVehicleFormValues();
 
   return {
-    id: vehicle.id,
     brand: vehicle.brand || "",
     model: vehicle.model || "",
     variant: vehicle.variant || "",
-    condition: vehicle.condition || "Nuevo",
+    condition: vehicle.condition || "Seminuevo",
     price: vehicle.price || 0,
     location: vehicle.location || "",
     year: vehicle.year || new Date().getFullYear(),
@@ -76,15 +67,17 @@ export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
     monthly_price: vehicle.monthlyPrice || 0,
     finance_price: vehicle.financePrice || 0,
     description: vehicle.description || "",
-    images: vehicle.images || [],
-    features: vehicle.features || [],
   };
 }
 
-/** Coche que el diálogo entrega a `onSave`: de snake_case a camelCase y con id nuevo si es un alta. */
-export function toVehicleSaveData(data: VehicleFormValues): Car {
+/**
+ * Fila que la tabla muestra mientras el servidor guarda: los valores del formulario en camelCase sobre el coche
+ * que se edita (conserva slug, imágenes y características, que el formulario no cambia) o con un id temporal.
+ */
+export function toOptimisticVehicle(data: VehicleFormValues, id: string, previous: Car | null): Car {
   return {
-    id: data.id || crypto.randomUUID(),
+    ...previous,
+    id,
     brand: data.brand,
     model: data.model,
     variant: data.variant,
@@ -112,9 +105,33 @@ export function toVehicleSaveData(data: VehicleFormValues): Car {
     monthlyPrice: data.monthly_price,
     financePrice: data.finance_price,
     description: data.description,
-    images: data.images,
-    features: data.features,
+    images: previous?.images ?? [],
+    features: previous?.features ?? [],
   };
+}
+
+// Pestaña de cada campo que no está en «General»: al enviar con errores se abre la del primero.
+const FIELD_TABS: Partial<Record<keyof VehicleFormInput, VehicleFormTab>> = {
+  fuel: "technical", transmission: "technical", drivetrain: "technical", power: "technical",
+  engine_displacement: "technical", electric_range: "technical", battery_capacity: "technical",
+  charging_time: "technical", charging_port: "technical", fast_charge: "technical",
+  price: "pricing", finance_price: "pricing", monthly_price: "pricing", iva_deductible: "pricing",
+  description: "description",
+};
+export const VEHICLE_FORM_TABS = ["general", "technical", "pricing", "description"] as const;
+export type VehicleFormTab = (typeof VEHICLE_FORM_TABS)[number];
+
+/** Primera pestaña (en su orden) con un campo con error y ese campo, o null si no hay errores. */
+export function firstInvalidField(fields: string[]): { tab: VehicleFormTab; field: keyof VehicleFormInput } | null {
+  const located = fields.map((field) => ({
+    field: field as keyof VehicleFormInput,
+    tab: FIELD_TABS[field as keyof VehicleFormInput] ?? "general",
+  }));
+  for (const tab of VEHICLE_FORM_TABS) {
+    const match = located.find((item) => item.tab === tab);
+    if (match) return match;
+  }
+  return null;
 }
 
 /** Los campos de batería y carga solo se muestran para eléctricos e híbridos enchufables. */

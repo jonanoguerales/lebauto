@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { patchVehicle, removeVehicle, replaceVehicle } from "./dashboard-vehicles.list";
+import { applyVehicleChange, patchVehicle, removeVehicle, replaceVehicle } from "./dashboard-vehicles.list";
 import type { Car } from "./dashboard-vehicles.vm";
 
 // T-12d · AC-24 (specs/001-lebauto.md): tras editar, gestionar imágenes/características o borrar un vehículo,
@@ -29,5 +29,11 @@ describe("lista de vehículos del dashboard (AC-24)", () => {
   it("removeVehicle quita el vehículo borrado", () => {
     expect(removeVehicle(vehicles, "1").map((v) => v.id)).toEqual(["2", "3"]);
     expect(removeVehicle(vehicles, "x")).toEqual(vehicles);
+  });
+
+  it("applyVehicleChange añade, sustituye o quita según el cambio (T-15c1b, estado optimista)", () => {
+    expect(applyVehicleChange(vehicles, { type: "create", vehicle: car("4") }).map((v) => v.id)).toEqual(["1", "2", "3", "4"]);
+    expect(applyVehicleChange(vehicles, { type: "update", vehicle: car("2", { model: "León" }) })[1].model).toBe("León");
+    expect(applyVehicleChange(vehicles, { type: "delete", id: "3" }).map((v) => v.id)).toEqual(["1", "2"]);
   });
 });

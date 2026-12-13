@@ -27,7 +27,7 @@ export function BasicSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Marca</FormLabel>
               <FormControl>
-                <Input placeholder="Ej: BMW" {...field} />
+                <Input placeholder="Ej: BMW" required maxLength={60} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -40,7 +40,7 @@ export function BasicSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Modelo</FormLabel>
               <FormControl>
-                <Input placeholder="Ej: X5" {...field} />
+                <Input placeholder="Ej: X5" required maxLength={80} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -53,7 +53,7 @@ export function BasicSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Variante</FormLabel>
               <FormControl>
-                <Input placeholder="Ej: xDrive40i" {...field} />
+                <Input placeholder="Ej: xDrive40i" maxLength={80} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -69,12 +69,14 @@ export function BasicSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Estado</FormLabel>
               <Select
+                name={field.name}
+                required
                 onValueChange={field.onChange}
                 defaultValue={field.value}
                 value={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona un estado" />
                   </SelectTrigger>
                 </FormControl>
@@ -97,7 +99,7 @@ export function BasicSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Año</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Input type="number" inputMode="numeric" required {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -110,7 +112,7 @@ export function BasicSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Kilometraje</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Input type="number" inputMode="numeric" required {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

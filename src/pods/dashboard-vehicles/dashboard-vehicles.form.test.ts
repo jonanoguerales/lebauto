@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { Car } from "./dashboard-vehicles.vm";
 import { vehicleSchema } from "./dashboard-vehicles.schema";
 import {
-  getInitialVehicleFormValues,
+  firstInvalidField,
   getVehicleFormDefaults,
   hasElectricFields,
-  toVehicleSaveData,
+  toOptimisticVehicle,
 } from "./dashboard-vehicles.form";
 
-// T-12e · AC-24 (specs/001-lebauto.md): crear y editar vehículos con los mismos valores que el diálogo original.
+// T-12e/T-15c1b · AC-24 (specs/001-lebauto.md): crear y editar vehículos con los valores del diálogo.
 const car: Car = {
   id: "v1",
   brand: "Tesla",
@@ -42,17 +42,15 @@ const car: Car = {
 };
 
 describe("valores del formulario de vehículos (T-12e AC-24)", () => {
-  it("useForm arranca con 'Seminuevo' y el reinicio de un alta con 'Nuevo', como en el original", () => {
-    const year = new Date().getFullYear();
-    expect(getInitialVehicleFormValues()).toMatchObject({ condition: "Seminuevo", year, doors: 5, seats: 5, price: 0 });
+  it("un alta empieza en «Seminuevo» (una opción del select), con el año actual y sin id (T-15c1b)", () => {
     const empty = getVehicleFormDefaults(null);
-    expect(empty).toEqual({ ...getInitialVehicleFormValues(), condition: "Nuevo" });
-    expect(empty.id).toBeUndefined();
+    expect(empty).toMatchObject({ condition: "Seminuevo", year: new Date().getFullYear(), doors: 5, seats: 5, price: 0 });
+    expect(empty).not.toHaveProperty("id");
+    expect(empty).not.toHaveProperty("images");
   });
 
-  it("al editar copia el coche y rellena lo que falta con los mismos valores por defecto", () => {
+  it("al editar copia las columnas del coche y rellena lo que falta con los valores por defecto", () => {
     expect(getVehicleFormDefaults(car)).toMatchObject({
-      id: "v1",
       brand: "Tesla",
       body_type: "Berlina",
       environmental_tag: "CERO",
@@ -60,23 +58,28 @@ describe("valores del formulario de vehículos (T-12e AC-24)", () => {
       electric_range: 600,
       fast_charge: true,
       iva_deductible: true,
-      images: ["a.jpg"],
-      features: ["f1"],
     });
-    const sparse = getVehicleFormDefaults({ ...car, condition: "", year: 0, doors: 0, features: undefined });
-    expect(sparse).toMatchObject({ condition: "Nuevo", year: new Date().getFullYear(), doors: 5, features: [] });
+    const sparse = getVehicleFormDefaults({ ...car, condition: "", year: 0, doors: 0 });
+    expect(sparse).toMatchObject({ condition: "Seminuevo", year: new Date().getFullYear(), doors: 5 });
   });
 
-  it("el envío vuelve a un Car con los mismos datos y conserva el id", () => {
+  it("la fila optimista de una edición conserva id, slug, imágenes y características (T-15c1b)", () => {
     const data = vehicleSchema.parse(getVehicleFormDefaults(car));
-    expect(toVehicleSaveData(data)).toEqual({ ...car, engineDisplacement: 0 });
+    const previous = { ...car, slug: "tesla-model-3-v1" };
+    expect(toOptimisticVehicle(data, "v1", previous)).toEqual({ ...previous, engineDisplacement: 0 });
   });
 
-  it("un alta recibe un id nuevo y los textos opcionales vacíos quedan como cadena vacía", () => {
+  it("la fila optimista de un alta usa el id temporal, sin imágenes ni características (T-15c1b)", () => {
     const data = vehicleSchema.parse({ ...getVehicleFormDefaults(null), brand: "Seat", model: "Ibiza", fuel: "Gasolina", color: "Rojo", price: 9000 });
-    const saved = toVehicleSaveData(data);
-    expect(saved.id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(saved).toMatchObject({ bodyType: "", transmission: "", environmentalTag: "", condition: "Nuevo" });
+    const row = toOptimisticVehicle(data, "tmp", null);
+    expect(row).toMatchObject({ id: "tmp", bodyType: "", transmission: "", condition: "Seminuevo", images: [], features: [] });
+  });
+
+  it("al enviar con errores elige la primera pestaña (en su orden) con un error y su campo (T-15c1b)", () => {
+    expect(firstInvalidField(["price", "fuel"])).toEqual({ tab: "technical", field: "fuel" });
+    expect(firstInvalidField(["description", "brand"])).toEqual({ tab: "general", field: "brand" });
+    expect(firstInvalidField(["price"])).toEqual({ tab: "pricing", field: "price" });
+    expect(firstInvalidField([])).toBeNull();
   });
 
   it("solo eléctricos e híbridos enchufables muestran los campos de batería y carga", () => {

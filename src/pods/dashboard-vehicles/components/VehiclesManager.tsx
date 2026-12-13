@@ -5,11 +5,13 @@ import { DashboardHeader } from "@/layouts/dashboard";
 import { Button } from "@/common/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { toast } from "sonner";
-import { createCar, updateCar } from "../api/dashboard-vehicles.legacy";
-import { deleteCarAction } from "../api/dashboard-vehicles.actions";
-import { VEHICLE_MESSAGES } from "../dashboard-vehicles.messages";
-import { patchVehicle, removeVehicle, replaceVehicle } from "../dashboard-vehicles.list";
-import type { Car } from "../dashboard-vehicles.vm";
+import { updateCar } from "../api/dashboard-vehicles.legacy";
+import { createCarAction, deleteCarAction, refreshCarAction, updateCarAction } from "../api/dashboard-vehicles.actions";
+import { toOptimisticVehicle } from "../dashboard-vehicles.form";
+import { VEHICLE_MESSAGES, type VehicleOperation } from "../dashboard-vehicles.messages";
+import { applyVehicleChange, patchVehicle, type VehicleChange } from "../dashboard-vehicles.list";
+import type { VehicleFormValues } from "../dashboard-vehicles.schema";
+import type { Car, VehicleActionResult } from "../dashboard-vehicles.vm";
 import { VehiclesTable } from "./VehiclesTable";
 import { VehicleFormDialog } from "./vehicle-form/VehicleFormDialog";
 import { ImageManagerDialog } from "./ImageManagerDialog";
@@ -21,24 +23,54 @@ interface VehiclesManagerProps {
 }
 
 // Isla de cliente del CRUD de vehículos (estado de la tabla, diálogos y avisos). Los datos llegan del container de
-// servidor. El encabezado va dentro porque su botón abre el diálogo. El borrado va por Server Action y se ve al
-// instante (useOptimistic); alta, edición, imágenes y características siguen en el navegador hasta T-15c1b/T-15c2.
+// servidor. El encabezado va dentro porque su botón abre el diálogo. Alta, edición y borrado van por Server Actions
+// y se ven al instante (useOptimistic); imágenes y características siguen en el navegador hasta T-15c2.
 export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManagerProps) {
   const [vehicles, setVehicles] = useState(initialVehicles);
-  const [optimisticVehicles, removeOptimistic] = useOptimistic(vehicles, removeVehicle);
+  const [optimisticVehicles, addOptimistic] = useOptimistic(vehicles, applyVehicleChange);
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const [isFeaturesDialogOpen, setIsFeaturesDialogOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Car | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Car | null>(null);
+  // Cada apertura monta el diálogo de nuevo (otra `key`) para que el formulario empiece con los datos correctos.
+  const [formDialogKey, setFormDialogKey] = useState(0);
+  // Altas aún sin confirmar (solo existen en el estado optimista): no se pueden editar ni eliminar todavía.
+  const confirmedIds = new Set(vehicles.map((v) => v.id));
+  const isPending = (id: string) => !confirmedIds.has(id);
 
-  const handleAddNew = () => {
-    setEditingVehicle(null);
-    setIsFormDialogOpen(true);
-  };
+  // Resuelve `true` si el servidor confirmó el cambio. El diálogo sigue abierto (con «Guardando...») hasta entonces
+  // y solo se cierra si se guardó, así que un error no hace perder lo escrito.
+  function mutate<T>(
+    operation: VehicleOperation,
+    optimistic: VehicleChange,
+    action: () => Promise<VehicleActionResult<T>>,
+    confirmed: (data: T) => VehicleChange,
+  ): Promise<boolean> {
+    const messages = VEHICLE_MESSAGES[operation];
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        addOptimistic(optimistic);
+        try {
+          const result = await action();
+          if (!result.ok) {
+            toast.error(messages.errorTitle, { description: result.error });
+            return resolve(false);
+          }
+          startTransition(() => setVehicles((prev) => applyVehicleChange(prev, confirmed(result.data))));
+          toast.success(messages.success.title, { description: messages.success.description });
+          resolve(true);
+        } catch {
+          toast.error(messages.errorTitle, { description: messages.unexpected });
+          resolve(false);
+        }
+      });
+    });
+  }
 
-  const handleEdit = (vehicle: Car) => {
+  const openForm = (vehicle: Car | null) => {
     setEditingVehicle(vehicle);
+    setFormDialogKey((key) => key + 1);
     setIsFormDialogOpen(true);
   };
 
@@ -52,30 +84,22 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
     setIsFeaturesDialogOpen(true);
   };
 
-  const handleSaveVehicle = async (vehicle: Car) => {
-    try {
-      if (editingVehicle) {
-        const updatedVehicle = await updateCar(vehicle.id, vehicle);
-        if (updatedVehicle) {
-          setVehicles((prev) => replaceVehicle(prev, vehicle.id, updatedVehicle));
-          toast.success("Vehículo actualizado", { description: "El vehículo ha sido actualizado correctamente." });
-        } else {
-          toast.error("Error", { description: "No se pudo actualizar el vehículo. Inténtalo de nuevo." });
-        }
-      } else {
-        const newVehicle = await createCar(vehicle);
-        if (newVehicle) {
-          setVehicles((prev) => [...prev, newVehicle]);
-          toast.success("Vehículo añadido", { description: "El vehículo ha sido añadido correctamente." });
-        } else {
-          toast.error("Error", { description: "No se pudo añadir el vehículo. Inténtalo de nuevo." });
-        }
-      }
-      setIsFormDialogOpen(false);
-    } catch (error) {
-      console.error("Error saving vehicle:", error);
-      toast.error("Error", { description: "Ocurrió un error al guardar el vehículo. Verifica los datos e inténtalo de nuevo." });
-    }
+  const handleSaveVehicle = async (values: VehicleFormValues) => {
+    const previous = editingVehicle;
+    const saved = previous
+      ? await mutate(
+          "update",
+          { type: "update", vehicle: toOptimisticVehicle(values, previous.id, previous) },
+          () => updateCarAction({ ...values, id: previous.id }),
+          (vehicle) => ({ type: "update", vehicle }),
+        )
+      : await mutate(
+          "create",
+          { type: "create", vehicle: toOptimisticVehicle(values, crypto.randomUUID(), null) },
+          () => createCarAction(values),
+          (vehicle) => ({ type: "create", vehicle }),
+        );
+    if (saved) setIsFormDialogOpen(false);
   };
 
   const handleSaveImages = async (images: string[]) => {
@@ -84,6 +108,8 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
       const updatedVehicle = await updateCar(selectedVehicle.id, { images: [...images] });
       if (updatedVehicle) {
         setVehicles((prev) => patchVehicle(prev, selectedVehicle.id, { images: updatedVehicle.images || [] }));
+        // Documento del chatbot y caché; sus fallos se registran en el servidor.
+        void refreshCarAction(selectedVehicle.id).catch(() => {});
         toast.success("Imágenes actualizadas", { description: "Las imágenes del vehículo han sido actualizadas correctamente." });
       } else {
         toast.error("Error", { description: "No se pudieron actualizar las imágenes. Inténtalo de nuevo." });
@@ -100,6 +126,7 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
       const updatedVehicle = await updateCar(selectedVehicle.id, { features });
       if (updatedVehicle) {
         setVehicles((prev) => patchVehicle(prev, selectedVehicle.id, { features: updatedVehicle.features || [] }));
+        void refreshCarAction(selectedVehicle.id).catch(() => {});
         toast.success("Características actualizadas", { description: "Las características del vehículo han sido actualizadas correctamente." });
       } else {
         toast.error("Error", { description: "No se pudieron actualizar las características. Inténtalo de nuevo." });
@@ -110,24 +137,8 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
     }
   };
 
-  // La fila desaparece al momento; si el servidor no lo confirma, vuelve a aparecer con el aviso de error.
-  const handleDelete = (id: string) => {
-    const messages = VEHICLE_MESSAGES.delete;
-    startTransition(async () => {
-      removeOptimistic(id);
-      try {
-        const result = await deleteCarAction(id);
-        if (!result.ok) {
-          toast.error(messages.errorTitle, { description: result.error });
-          return;
-        }
-        startTransition(() => setVehicles((prev) => removeVehicle(prev, id)));
-        toast.success(messages.success.title, { description: messages.success.description });
-      } catch {
-        toast.error(messages.errorTitle, { description: messages.unexpected });
-      }
-    });
-  };
+  const handleDelete = (id: string) =>
+    void mutate("delete", { type: "delete", id }, () => deleteCarAction(id), () => ({ type: "delete", id }));
 
   return (
     <div className="space-y-6">
@@ -135,7 +146,7 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
         title="Gestión de Vehículos"
         description="Administra tu inventario de vehículos"
         action={
-          <Button onClick={handleAddNew}>
+          <Button onClick={() => openForm(null)}>
             <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
             Añadir vehículo
           </Button>
@@ -150,7 +161,8 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
 
       <VehiclesTable
         vehicles={optimisticVehicles}
-        onEdit={handleEdit}
+        isPending={isPending}
+        onEdit={openForm}
         onDelete={handleDelete}
         onManageImages={handleManageImages}
         onManageFeatures={handleManageFeatures}
@@ -160,6 +172,7 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
           El diálogo empieza cerrado, así que el fallback vacío tiene la misma forma. */}
       <Suspense fallback={null}>
         <VehicleFormDialog
+          key={formDialogKey}
           open={isFormDialogOpen}
           onOpenChange={setIsFormDialogOpen}
           vehicle={editingVehicle}

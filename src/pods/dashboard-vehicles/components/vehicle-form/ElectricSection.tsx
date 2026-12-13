@@ -80,7 +80,7 @@ export function ElectricSection({ control }: VehicleFormSectionProps) {
                 value={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona un tipo" />
                   </SelectTrigger>
                 </FormControl>

@@ -22,6 +22,7 @@ export function DescriptionSection({ control }: VehicleFormSectionProps) {
               <Textarea
                 placeholder="Describe el vehículo con detalle..."
                 className="min-h-[200px]"
+                maxLength={5000}
                 {...field}
               />
             </FormControl>

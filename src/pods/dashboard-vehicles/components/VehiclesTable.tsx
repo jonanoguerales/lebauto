@@ -45,6 +45,8 @@ import type { Car, VehicleSort, VehicleSortField } from "../dashboard-vehicles.v
 
 interface VehiclesTableProps {
   vehicles: Car[];
+  /** Altas aún sin confirmar por el servidor: no se pueden editar, gestionar ni eliminar todavía. */
+  isPending: (id: string) => boolean;
   onEdit: (vehicle: Car) => void;
   onDelete: (id: string) => void;
   onManageImages: (vehicle: Car) => void;
@@ -53,6 +55,7 @@ interface VehiclesTableProps {
 
 export function VehiclesTable({
   vehicles,
+  isPending,
   onEdit,
   onDelete,
   onManageImages,
@@ -146,6 +149,7 @@ export function VehiclesTable({
                         <Button
                           variant="ghost"
                           size="icon"
+                          disabled={isPending(vehicle.id)}
                           aria-label={`Acciones de ${vehicle.brand || ""} ${vehicle.model || ""}`.trim()}
                         >
                           <ChevronDown className="h-4 w-4" />

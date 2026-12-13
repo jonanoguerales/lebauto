@@ -1,4 +1,6 @@
-"use server";
+import "server-only";
+
+// Solo servidor: lo llaman las Server Actions de vehículos, que ya comprueban que el usuario es admin (T-15c1b).
 
 import type { Car } from '@/lib/definitions';
 import { getHFEmbedding } from './getHFEmbedding';
@@ -52,18 +54,15 @@ export async function updateCarDocument(car: Car): Promise<{ success: boolean; m
     };
     
     const supabase = await createClient();
-    const { error, data } = await supabase
+    const { error } = await supabase
       .from('documentos')
-      .upsert(documentToUpsert, { onConflict: 'car_id' })
-      .select()
-      .single();
+      .upsert(documentToUpsert, { onConflict: 'car_id' });
 
     if (error) {
       console.error(`Error al hacer upsert en 'documentos' para car_id ${car.id}:`, error);
       return { success: false, message: `Error al actualizar el documento: ${error.message}` };
     }
     
-    console.log(`[updateCarDocument] Documento para ${car.id} actualizado/insertado exitosamente:`, data);
     return { success: true, message: 'Documento del vehículo actualizado para el chatbot.' };
 
   } catch (err) {

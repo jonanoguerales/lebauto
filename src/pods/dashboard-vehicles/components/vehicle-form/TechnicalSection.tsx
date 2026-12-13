@@ -27,12 +27,14 @@ export function TechnicalSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Combustible</FormLabel>
               <Select
+                name={field.name}
+                required
                 onValueChange={field.onChange}
                 defaultValue={field.value}
                 value={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona un tipo" />
                   </SelectTrigger>
                 </FormControl>
@@ -69,7 +71,7 @@ export function TechnicalSection({ control }: VehicleFormSectionProps) {
                 value={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona un tipo" />
                   </SelectTrigger>
                 </FormControl>
@@ -100,7 +102,7 @@ export function TechnicalSection({ control }: VehicleFormSectionProps) {
                 value={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
                     <SelectValue placeholder="Selecciona un tipo" />
                   </SelectTrigger>
                 </FormControl>

@@ -22,7 +22,7 @@ export function PricingSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Precio (€)</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Input type="number" inputMode="decimal" required {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
