@@ -30,6 +30,8 @@ export function parseChargerImageUrl(
   supabaseUrl: string,
 ): { path: string; folder: string } | null {
   if (!url || !URL.canParse(url) || !URL.canParse(supabaseUrl)) return null;
+  // Solo la forma canónica (la que devuelve getPublicUrl): sin `%2e%2e`, `./`, `\`, mayúsculas en el host ni puerto.
+  if (new URL(url).href !== url) return null;
   const { origin, pathname, search, hash, username, password } = new URL(url);
   if (origin !== new URL(supabaseUrl).origin || search || hash || username || password) return null;
   if (!pathname.startsWith(PUBLIC_PREFIX)) return null;

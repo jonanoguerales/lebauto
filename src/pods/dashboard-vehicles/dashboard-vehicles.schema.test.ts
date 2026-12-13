@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getVehicleFormDefaults } from "./dashboard-vehicles.form";
-import { updateVehicleSchema, vehicleSchema } from "./dashboard-vehicles.schema";
+import { carImagesSchema, carImageUploadSchema, updateVehicleSchema, vehicleSchema } from "./dashboard-vehicles.schema";
 
 // T-12e/T-15c1b · AC-24 (specs/001-lebauto.md): el mismo esquema valida en el diálogo y en las Server Actions
 // (D-12), con los límites de los CHECK de `cars` (0001_schema.sql).
@@ -95,5 +95,26 @@ describe("vehicleSchema (AC-24)", () => {
   it("la edición exige un id uuid", () => {
     expect(updateVehicleSchema.safeParse({ ...valid, id: "1" }).success).toBe(false);
     expect(updateVehicleSchema.safeParse({ ...valid, id: "3f1c7a52-8a43-4b8e-9d2f-0c6b1e2a4d5f" }).success).toBe(true);
+  });
+});
+
+describe("esquemas de imágenes (AC-24, T-15c2a)", () => {
+  const carId = "3f1c7a52-8a43-4b8e-9d2f-0c6b1e2a4d5f";
+  const upload = (contentType: string, size: number) => carImageUploadSchema.safeParse({ carId, contentType, size });
+  const messages = (contentType: string, size: number) => upload(contentType, size).error?.issues.map((i) => i.message);
+
+  it("la subida admite JPEG, PNG, WebP y AVIF de hasta 5 MB, como el bucket", () => {
+    for (const type of ["image/jpeg", "image/png", "image/webp", "image/avif"]) expect(upload(type, 1000).success).toBe(true);
+    expect(upload("image/png", 5 * 1024 * 1024).success).toBe(true);
+    expect(messages("image/svg+xml", 1000)).toEqual(["La imagen debe ser JPG, PNG, WebP o AVIF."]);
+    expect(messages("image/png", 5 * 1024 * 1024 + 1)).toEqual(["La imagen no puede superar los 5 MB."]);
+    expect(messages("image/png", 0)).toEqual(["La imagen está vacía."]);
+    expect(carImageUploadSchema.safeParse({ carId: "1", contentType: "image/png", size: 1 }).success).toBe(false);
+  });
+
+  it("la lista de imágenes no admite repetidas ni más de 50", () => {
+    expect(carImagesSchema.safeParse({ carId, images: ["a", "b"] }).success).toBe(true);
+    expect(carImagesSchema.safeParse({ carId, images: ["a", "a"] }).success).toBe(false);
+    expect(carImagesSchema.safeParse({ carId, images: Array.from({ length: 51 }, (_, i) => `${i}`) }).success).toBe(false);
   });
 });

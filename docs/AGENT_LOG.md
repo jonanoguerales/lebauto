@@ -299,3 +299,11 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 2 · Develop: `ref`/`onBlur` en los 10 `SelectTrigger`, `flushSync` + `setFocus` y `shouldFocusError: false`; `.int("Debe ser un número entero")`; textos opcionales con `trim`, precio `min(0.01)`, `.catch` en `refreshCarAction` · Testing: PASS (columnas y slug equivalentes a HEAD, límites iguales a `pg_constraint`, `carDocuments` fuera del cliente, orden del embebido válido en escritura con PostgREST)
 - Observaciones: en PENDIENTES.md (selects sin la opción 1, campo eléctrico oculto, documento con ids, e2e del foco).
 - Commit: 5406f8b
+
+## T-15c2a · Imágenes de un vehículo con Server Actions y subida firmada
+- Spec: specs/001-lebauto.md (AC-24; D-11, D-12, D-13, D-16, D-20, D-26, D-36)
+- Develop propuso antes de escribir código dividir T-15c2 (no cabía en ~300 líneas); el Orquestador lo aprobó: T-15c2a (imágenes) y T-15c2b (características).
+- Vuelta 1 · Develop: `createCarImageUploadAction` (admin + Zod, ruta `cars/<id>/<uuid>.<ext>` con extensión del MIME) y subida con `uploadToSignedUrl`; `saveCarImagesAction` (solo acepta imágenes previas o subidas propias, inserta las nuevas al final con `created_at` del servidor, borra las quitadas y en Storage solo rutas propias, documento + `updateTag("cars")`); helpers en `action-helpers.ts`; `carImagePath` con los dos formatos e id en minúsculas; selección con `<button aria-pressed>`, borrado al guardar y no al pulsar; fuera `uploadImage`/`deleteImage`. 343 líneas (unas 45 movidas): aceptado · Testing: FAIL (D-12: se aceptaban URL no canónicas como `%2e%2e`, `:443` o host en mayúsculas; D-36: escrituras confirmadas sin `updateTag` si fallaba un paso posterior)
+- Vuelta 2 · Develop: `new URL(url).href === url` en vehículos y, por decisión del Orquestador, también en cargadores (corrección de T-15b); `failAfterWrite` invalida la caché si ya se escribió algo; tests nuevos · Testing: PASS (sonda sin falsos positivos; las 24 URL guardadas en la base son canónicas)
+- Observaciones: en PENDIENTES.md (ordenar o principal, huérfanas, `created_at` empatados de la semilla, no atomicidad, jerga en un aviso).
+- Commit: (ver siguiente)

@@ -7,8 +7,9 @@ import { PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 import { updateCar } from "../api/dashboard-vehicles.legacy";
 import { createCarAction, deleteCarAction, refreshCarAction, updateCarAction } from "../api/dashboard-vehicles.actions";
+import { saveCarImagesAction } from "../api/dashboard-vehicles.images.actions";
 import { toOptimisticVehicle } from "../dashboard-vehicles.form";
-import { VEHICLE_MESSAGES, type VehicleOperation } from "../dashboard-vehicles.messages";
+import { VEHICLE_MESSAGES, type VehicleMutation } from "../dashboard-vehicles.messages";
 import { applyVehicleChange, patchVehicle, type VehicleChange } from "../dashboard-vehicles.list";
 import type { VehicleFormValues } from "../dashboard-vehicles.schema";
 import type { Car, VehicleActionResult } from "../dashboard-vehicles.vm";
@@ -23,8 +24,8 @@ interface VehiclesManagerProps {
 }
 
 // Isla de cliente del CRUD de vehículos (estado de la tabla, diálogos y avisos). Los datos llegan del container de
-// servidor. El encabezado va dentro porque su botón abre el diálogo. Alta, edición y borrado van por Server Actions
-// y se ven al instante (useOptimistic); imágenes y características siguen en el navegador hasta T-15c2.
+// servidor. El encabezado va dentro porque su botón abre el diálogo. Alta, edición, borrado e imágenes van por Server
+// Actions y se ven al instante (useOptimistic); las características siguen en el navegador hasta T-15c2b.
 export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManagerProps) {
   const [vehicles, setVehicles] = useState(initialVehicles);
   const [optimisticVehicles, addOptimistic] = useOptimistic(vehicles, applyVehicleChange);
@@ -42,7 +43,7 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
   // Resuelve `true` si el servidor confirmó el cambio. El diálogo sigue abierto (con «Guardando...») hasta entonces
   // y solo se cierra si se guardó, así que un error no hace perder lo escrito.
   function mutate<T>(
-    operation: VehicleOperation,
+    operation: VehicleMutation,
     optimistic: VehicleChange,
     action: () => Promise<VehicleActionResult<T>>,
     confirmed: (data: T) => VehicleChange,
@@ -102,22 +103,18 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
     if (saved) setIsFormDialogOpen(false);
   };
 
+  // El diálogo de imágenes sigue abierto (con «Guardando...») hasta que el servidor confirma y solo se cierra si se
+  // guardó: así un error no hace perder las imágenes que se acaban de subir.
   const handleSaveImages = async (images: string[]) => {
     if (!selectedVehicle) return;
-    try {
-      const updatedVehicle = await updateCar(selectedVehicle.id, { images: [...images] });
-      if (updatedVehicle) {
-        setVehicles((prev) => patchVehicle(prev, selectedVehicle.id, { images: updatedVehicle.images || [] }));
-        // Documento del chatbot y caché; sus fallos se registran en el servidor.
-        void refreshCarAction(selectedVehicle.id).catch(() => {});
-        toast.success("Imágenes actualizadas", { description: "Las imágenes del vehículo han sido actualizadas correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudieron actualizar las imágenes. Inténtalo de nuevo." });
-      }
-    } catch (error) {
-      console.error("Error saving images:", error);
-      toast.error("Error", { description: "Ocurrió un error al guardar las imágenes." });
-    }
+    const vehicle = selectedVehicle;
+    const saved = await mutate(
+      "images",
+      { type: "update", vehicle: { ...vehicle, images } },
+      () => saveCarImagesAction({ carId: vehicle.id, images }),
+      (updated) => ({ type: "update", vehicle: updated }),
+    );
+    if (saved) setIsImageDialogOpen(false);
   };
 
   const handleSaveFeatures = async (features: string[]) => {

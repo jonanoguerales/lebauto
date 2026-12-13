@@ -1,15 +1,11 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import type { z } from "zod";
 import { generateVehicleSlug } from "@/common/helpers/slug";
 import { requireAdmin } from "@/core/auth/require-admin";
 import { CACHE_TAGS } from "@/core/cache/tags";
 import { getPublicEnv } from "@/core/env.public";
 import { createClient } from "@/core/supabase/server";
-import { updateCarDocument } from "@/utils/carDocuments";
-import { mapDashboardCarRow } from "../dashboard-vehicles.mappers";
-import { VEHICLE_MESSAGES, type VehicleOperation } from "../dashboard-vehicles.messages";
 import {
   updateVehicleSchema,
   vehicleIdSchema,
@@ -19,6 +15,7 @@ import {
 } from "../dashboard-vehicles.schema";
 import { CAR_IMAGE_BUCKET, carImagePath } from "../dashboard-vehicles.storage";
 import type { Car, VehicleActionResult } from "../dashboard-vehicles.vm";
+import { fail, forbidden, invalid, reloadSaved, saved } from "./dashboard-vehicles.action-helpers";
 import { DASHBOARD_CAR_SELECT, type DashboardCarRow } from "./dashboard-vehicles.api-model";
 
 // CRUD de vehículos (AC-24) con el patrón de T-15a/b: admin en el servidor (D-13) → Zod (D-12) → cliente de
@@ -26,19 +23,6 @@ import { DASHBOARD_CAR_SELECT, type DashboardCarRow } from "./dashboard-vehicles
 // invalida ficha, portada y filtros del catálogo (D-36). Alta y edición solo escriben columnas de `cars`.
 
 const FORM_FIELDS = new Set<PropertyKey>(Object.keys(vehicleSchema.shape));
-
-function fail<T>(operation: VehicleOperation, error?: { code?: string; message?: string }): VehicleActionResult<T> {
-  if (error) console.error(`Error en ${operation} de vehículo:`, error.code, error.message);
-  return { ok: false, error: VEHICLE_MESSAGES[operation].failed };
-}
-
-// Solo los mensajes de los campos del formulario son nuestros (en español); cualquier otro fallo, el genérico.
-function invalid<T>(issues: z.core.$ZodIssue[], operation: VehicleOperation): VehicleActionResult<T> {
-  const issue = issues.find((i) => FORM_FIELDS.has(i.path[0] as PropertyKey) && i.code !== "invalid_type");
-  return issue ? { ok: false, error: issue.message } : fail(operation);
-}
-
-const forbidden = { ok: false, error: VEHICLE_MESSAGES.forbidden } as const;
 
 // Columnas de `cars` a partir de los valores validados. Los opcionales vacíos van a null (las columnas con
 // default '' reciben ''), y el slug se recalcula en cada guardado, como hacían createCar y updateCar.
@@ -75,27 +59,10 @@ function toRow(values: VehicleFormValues, id: string) {
   };
 }
 
-// Documento del chatbot (embeddings, AC-24), como al guardar antes: si falla, el coche ya está guardado y solo se
-// registra (updateCarDocument ya registra sus fallos; aquí solo las excepciones).
-async function refreshDocument(car: Car) {
-  try {
-    await updateCarDocument(car);
-  } catch (error) {
-    console.error("No se pudo actualizar el documento del vehículo:", error instanceof Error ? error.message : error);
-  }
-}
-
-async function saved(row: DashboardCarRow): Promise<VehicleActionResult<Car>> {
-  const car = mapDashboardCarRow(row);
-  await refreshDocument(car);
-  updateTag(CACHE_TAGS.cars);
-  return { ok: true, data: car };
-}
-
 export async function createCarAction(input: VehicleFormInput): Promise<VehicleActionResult<Car>> {
   if (!(await requireAdmin()).ok) return forbidden;
   const parsed = vehicleSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error.issues, "create");
+  if (!parsed.success) return invalid(parsed.error.issues, "create", FORM_FIELDS);
 
   // El id se genera aquí para insertar el coche con su slug en una sola escritura.
   const id = crypto.randomUUID();
@@ -112,7 +79,7 @@ export async function createCarAction(input: VehicleFormInput): Promise<VehicleA
 export async function updateCarAction(input: VehicleFormInput & { id: string }): Promise<VehicleActionResult<Car>> {
   if (!(await requireAdmin()).ok) return forbidden;
   const parsed = updateVehicleSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error.issues, "update");
+  if (!parsed.success) return invalid(parsed.error.issues, "update", FORM_FIELDS);
 
   const { id, ...values } = parsed.data;
   // Con RLS, una edición no permitida no da error: devuelve 0 filas.
@@ -129,7 +96,7 @@ export async function updateCarAction(input: VehicleFormInput & { id: string }):
 }
 
 /**
- * Tras cambiar imágenes o características desde sus diálogos (todavía en el navegador, T-15c2): recalcula el
+ * Tras cambiar las características desde su diálogo (todavía en el navegador hasta T-15c2b): recalcula el
  * documento del chatbot, que antes recalculaba updateCar, e invalida la caché de coches.
  */
 export async function refreshCarAction(id: string): Promise<VehicleActionResult<{ id: string }>> {
@@ -137,14 +104,8 @@ export async function refreshCarAction(id: string): Promise<VehicleActionResult<
   const parsed = vehicleIdSchema.safeParse(id);
   if (!parsed.success) return fail("update");
 
-  const { data, error } = await (await createClient())
-    .from("cars")
-    .select(DASHBOARD_CAR_SELECT)
-    .eq("id", parsed.data)
-    .maybeSingle()
-    .overrideTypes<DashboardCarRow | null, { merge: false }>();
-  if (error || !data) return fail("update", error ?? undefined);
-  await saved(data);
+  const result = await reloadSaved(await createClient(), parsed.data, "update");
+  if (!result.ok) return result;
   return { ok: true, data: { id: parsed.data } };
 }
 

@@ -79,3 +79,23 @@ describe("replacedChargerImagePath (T-15b AC-25, antes isStoredImage)", () => {
     expect(replacedChargerImagePath("/cargadores/cargador1.png", stored, BASE)).toBeNull();
   });
 });
+
+describe("solo la forma canónica de la URL (D-12, T-15c2a vuelta 2)", () => {
+  const PREFIX = "/storage/v1/object/public/car-images";
+  it.each([
+    ["`..` codificado desde otro cargador", `${BASE}${PREFIX}/chargers/${C2}/%2e%2e/${C1}/${F1}.png`],
+    ["`..` codificado dentro del cargador", `${BASE}${PREFIX}/chargers/${C1}/x/%2e%2e/${F1}.png`],
+    ["`./`", `${BASE}${PREFIX}/chargers/${C1}/./${F1}.png`],
+    ["host en mayúsculas", `HTTPS://ABC.SUPABASE.CO${PREFIX}/chargers/${C1}/${F1}.png`],
+    ["puerto explícito", `https://abc.supabase.co:443${PREFIX}/chargers/${C1}/${F1}.png`],
+    ["barras invertidas", `${BASE}${PREFIX.replaceAll("/", "\\")}\\chargers\\${C1}\\${F1}.png`],
+  ])("rechaza %s para guardar y para borrar", (_, url) => {
+    expect(parseChargerImageUrl(url, BASE)).toBeNull();
+    expect(isUploadForCharger(url, BASE, C1)).toBe(false);
+    expect(chargerImagePath(url, BASE)).toBeNull();
+  });
+
+  it("la URL canónica sigue valiendo", () => {
+    expect(isUploadForCharger(ours(`chargers/${C1}/${F1}.png`), BASE, C1)).toBe(true);
+  });
+});

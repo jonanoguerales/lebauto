@@ -13,3 +13,10 @@ export type ImageManagerVehicle = Pick<Car, "id" | "brand" | "model" | "images">
 
 /** Resultado de las Server Actions: el dato o un mensaje genérico en español (D-16). */
 export type VehicleActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+/** Lo que necesita el navegador para subir la imagen con la URL firmada y guardar después su URL pública. */
+export interface CarImageUpload {
+  path: string;
+  token: string;
+  publicUrl: string;
+}

@@ -17,7 +17,9 @@ import { Input } from "@/common/components/ui/input";
 import { Trash2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { uploadImage, deleteImage } from "../api/dashboard-vehicles.legacy";
+import { uploadCarImage } from "../api/dashboard-vehicles.upload";
+import { carImageFileSchema } from "../dashboard-vehicles.schema";
+import { CAR_IMAGE_TYPES } from "../dashboard-vehicles.storage";
 import { toggleInSet, uploadPercent, withoutSelected } from "../dashboard-vehicles.selection";
 import type { ImageManagerVehicle } from "../dashboard-vehicles.vm";
 
@@ -25,7 +27,8 @@ interface ImageManagerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   vehicle: ImageManagerVehicle;
-  onSave: (images: string[]) => void;
+  /** Guarda con la Server Action; el padre cierra el diálogo solo si se guardó. */
+  onSave: (images: string[]) => Promise<void>;
 }
 
 export function ImageManagerDialog({
@@ -38,6 +41,7 @@ export function ImageManagerDialog({
   const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Al abrir el diálogo (o cambiar de vehículo con él abierto) se cargan sus imágenes y se limpia la
   // selección; se ajusta durante el render comparando con los valores anteriores, sin efecto.
@@ -56,85 +60,53 @@ export function ImageManagerDialog({
     setSelectedImages(toggleInSet(selectedImages, imageUrl));
   };
 
-  const handleDeleteSelected = async () => {
-    if (selectedImages.size === 0) return;
-
-    const imagesToDelete = Array.from(selectedImages);
-    const remainingImages = withoutSelected(images, selectedImages);
-
-    setImages(remainingImages);
+  // Solo las quita de la lista: el servidor las borra de Storage al guardar (si se cancela, se conservan).
+  const handleDeleteSelected = () => {
+    setImages(withoutSelected(images, selectedImages));
     setSelectedImages(new Set());
-
-    for (const imageUrl of imagesToDelete) {
-      try {
-        await deleteImage(imageUrl);
-      } catch (error) {
-        console.error("Error deleting image:", error);
-        toast.error("Error al eliminar imagen", { description: "No se pudo eliminar la imagen correctamente. Verifica los permisos de almacenamiento." });
-      }
-    }
   };
 
+  // Sube cada fichero con una URL firmada (mismos tipos y tamaño que el bucket) y la añade al final de la lista.
+  // No hay vistas previas locales (`blob:`): se muestra la URL pública ya subida, así que no hay nada que revocar.
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const input = e.currentTarget;
+    const files = Array.from(input.files ?? []);
+    if (files.length === 0) return;
 
     setIsUploading(true);
     setUploadProgress(0);
-
-    const newImagesArray: string[] = [...images];
-    const totalFiles = files.length;
-    let processedFiles = 0;
-    let successCount = 0;
+    const uploaded: string[] = [];
     let errorCount = 0;
-
-    for (let i = 0; i < files.length; i++) {
+    for (const [i, file] of files.entries()) {
       try {
-        const file = files[i];
-        if (!vehicle.id) {
-          console.error("Vehicle ID is undefined in ImageManagerDialog");
-          errorCount++;
-          processedFiles++;
-          setUploadProgress(uploadPercent(processedFiles, totalFiles));
-          continue; 
-        }
-
-        const imageUrl = await uploadImage(file, 'cars', vehicle.id); 
-
-        if (imageUrl) {
-          newImagesArray.push(imageUrl);
-          successCount++;
-        } else {
-          errorCount++;
-        }
-      } catch (error) {
-        console.error("Error uploading file in ImageManagerDialog:", error);
+        const valid = carImageFileSchema.safeParse({ contentType: file.type, size: file.size }).success;
+        const result = valid ? await uploadCarImage(file, vehicle.id) : null;
+        if (result?.ok) uploaded.push(result.data);
+        else errorCount++;
+      } catch {
         errorCount++;
-      } finally {
-        if (totalFiles > 0) { 
-            processedFiles++;
-            setUploadProgress(uploadPercent(processedFiles, totalFiles));
-        }
       }
+      setUploadProgress(uploadPercent(i + 1, files.length));
     }
 
-    setImages(newImagesArray); 
+    setImages((prev) => [...prev, ...uploaded]);
     setIsUploading(false);
-    if (e.target) { 
-        e.target.value = ""; 
-    }
+    input.value = "";
 
-
-    if (successCount > 0) {
-      toast.success(`${successCount} imágenes subidas`, { description: errorCount > 0 ? `No se pudieron subir ${errorCount} imágenes.` : "Todas las imágenes se subieron correctamente." });
-    } else if (errorCount > 0) {
+    if (uploaded.length > 0) {
+      toast.success(`${uploaded.length} imágenes subidas`, { description: errorCount > 0 ? `No se pudieron subir ${errorCount} imágenes.` : "Todas las imágenes se subieron correctamente." });
+    } else {
       toast.error("Error al subir imágenes", { description: "No se ha podido subir ninguna imagen. Verifica los permisos en Supabase o contacta al administrador." });
     }
   };
 
-  const handleSave = () => {
-    onSave([...images]);
-    onOpenChange(false);
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await onSave([...images]);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -156,19 +128,20 @@ export function ImageManagerDialog({
                 <Input
                   id="image-upload"
                   type="file"
-                  accept="image/*"
+                  accept={CAR_IMAGE_TYPES.join(",")}
                   multiple
                   onChange={handleFileChange}
-                  disabled={isUploading}
+                  disabled={isUploading || isSaving}
                   className="max-w-sm"
                 />
                 {selectedImages.size > 0 && (
                   <Button
+                    type="button"
                     variant="destructive"
                     size="sm"
                     onClick={handleDeleteSelected}
                   >
-                    <Trash2 className="mr-2 h-4 w-4" />
+                    <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
                     Eliminar seleccionadas ({selectedImages.size})
                   </Button>
                 )}
@@ -198,36 +171,45 @@ export function ImageManagerDialog({
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {images.map((imageUrl, index) => (
-                <div
-                  key={index}
-                  className={`relative group border rounded-md overflow-hidden aspect-square ${
-                    selectedImages.has(imageUrl) ? "ring-2 ring-primary" : ""
-                  }`}
-                  onClick={() => handleImageSelect(imageUrl)}
-                >
-                  <Image
-                    src={imageUrl || "/placeholder.svg"}
-                    alt={`Imagen ${index + 1} de ${vehicle.brand || ""} ${
-                      vehicle.model || ""
+              {images.map((imageUrl, index) => {
+                const selected = selectedImages.has(imageUrl);
+                // Botón nativo con aria-pressed (antes un <div onClick>): se selecciona también con teclado y el
+                // lector de pantalla anuncia si está seleccionada. Su nombre es el `alt` de la imagen.
+                return (
+                  <button
+                    type="button"
+                    key={imageUrl}
+                    aria-pressed={selected}
+                    onClick={() => handleImageSelect(imageUrl)}
+                    className={`relative group border rounded-md overflow-hidden aspect-square focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                      selected ? "ring-2 ring-primary" : ""
                     }`}
-                    fill
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    {selectedImages.has(imageUrl) ? (
-                      <X className="h-8 w-8 text-white" />
-                    ) : (
-                      <div className="h-8 w-8 border-2 border-white rounded-md" />
+                  >
+                    <Image
+                      src={imageUrl || "/placeholder.svg"}
+                      alt={`Imagen ${index + 1} de ${vehicle.brand || ""} ${vehicle.model || ""}`}
+                      fill
+                      sizes="(min-width: 1024px) 220px, (min-width: 768px) 30vw, 45vw"
+                      className="object-cover"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex items-center justify-center"
+                    >
+                      {selected ? (
+                        <X className="h-8 w-8 text-white" />
+                      ) : (
+                        <span className="h-8 w-8 border-2 border-white rounded-md" />
+                      )}
+                    </span>
+                    {index === 0 && (
+                      <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded">
+                        Principal
+                      </span>
                     )}
-                  </div>
-                  {index === 0 && (
-                    <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded">
-                      Principal
-                    </div>
-                  )}
-                </div>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -237,10 +219,13 @@ export function ImageManagerDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
+            disabled={isSaving}
           >
             Cancelar
           </Button>
-          <Button onClick={handleSave}>Guardar cambios</Button>
+          <Button type="button" onClick={handleSave} disabled={isSaving || isUploading}>
+            {isSaving ? "Guardando..." : "Guardar cambios"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

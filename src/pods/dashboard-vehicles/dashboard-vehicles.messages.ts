@@ -21,8 +21,16 @@ export const VEHICLE_MESSAGES = {
     failed: "No se pudo eliminar el vehículo. Inténtalo de nuevo.",
     unexpected: "Ocurrió un error al eliminar el vehículo.",
   },
+  images: {
+    success: { title: "Imágenes actualizadas", description: "Las imágenes del vehículo han sido actualizadas correctamente." },
+    errorTitle: "Error",
+    failed: "No se pudieron actualizar las imágenes. Inténtalo de nuevo.",
+    unexpected: "Ocurrió un error al guardar las imágenes.",
+  },
+  upload: { failed: "No se pudo subir la imagen." },
   forbidden: "No tienes permiso para realizar esta acción.",
   loadFailed: "No se pudieron cargar los vehículos. Inténtalo de nuevo.",
 } as const;
 
-export type VehicleOperation = "create" | "update" | "delete";
+export type VehicleOperation = "create" | "update" | "delete" | "images" | "upload";
+export type VehicleMutation = Exclude<VehicleOperation, "upload">;

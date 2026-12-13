@@ -1,3 +1,3 @@
-// Lo que la isla aún hace desde el navegador con `src/app/supabase/supabase.ts`, sin duplicar consultas: imágenes y
-// características de un coche (T-15c2). Carga, alta, edición y borrado ya van por el servidor.
-export { createFeature, deleteImage, fetchFeatures, updateCar, uploadImage } from "@/app/supabase/supabase";
+// Lo que la isla aún hace desde el navegador con `src/app/supabase/supabase.ts`, sin duplicar consultas: las
+// características de un coche (T-15c2b). Carga, alta, edición, borrado e imágenes ya van por el servidor.
+export { createFeature, fetchFeatures, updateCar } from "@/app/supabase/supabase";

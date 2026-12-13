@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CAR_IMAGE_MAX_BYTES, CAR_IMAGE_TYPES } from "./dashboard-vehicles.storage";
 
 // Esquema del formulario de vehículos del dashboard: lo usan el diálogo (cliente) y las Server Actions (D-12).
 // Límites alineados con los CHECK de `cars` (0001_schema.sql); donde la base no limita el texto, uno razonable para
@@ -59,6 +60,22 @@ export const vehicleSchema = z.object({
 
 export const vehicleIdSchema = z.uuid();
 export const updateVehicleSchema = vehicleSchema.extend({ id: vehicleIdSchema });
+
+// Imagen que se va a subir: los mismos tipos y tamaño que el bucket. Lo comprueban el diálogo y la acción que firma.
+export const carImageFileSchema = z.object({
+  contentType: z.enum(CAR_IMAGE_TYPES, { error: "La imagen debe ser JPG, PNG, WebP o AVIF." }),
+  size: z.number().int().positive("La imagen está vacía.").max(CAR_IMAGE_MAX_BYTES, "La imagen no puede superar los 5 MB."),
+});
+export const carImageUploadSchema = carImageFileSchema.extend({ carId: vehicleIdSchema });
+
+// Imágenes que quedan al guardar, en orden. Sin repetidas: `car_images` tiene unique (car_id, image_url).
+export const carImagesSchema = z.object({
+  carId: vehicleIdSchema,
+  images: z
+    .array(z.string().max(1000))
+    .max(50)
+    .refine((images) => new Set(images).size === images.length),
+});
 
 export type VehicleFormValues = z.infer<typeof vehicleSchema>;
 export type VehicleFormInput = z.input<typeof vehicleSchema>;
