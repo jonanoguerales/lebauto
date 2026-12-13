@@ -74,6 +74,11 @@ contra estos criterios en las zonas que toque.
   error en español sin revelar si el email existe. Con sesión, `/sign-in` redirige a `/dashboard`.
 - AC-23 Sin sesión, cualquier ruta `/dashboard/**` redirige a `/sign-in`. **[mejora]** Además de la sesión se
   exige que el usuario sea administrador, comprobado en el servidor.
+  *Nota (T-17, decisión del humano 2026-12-13):* no hay registro público ni recuperación de contraseña: las
+  cuentas de admin se crean y se restablecen desde el panel de Supabase; las páginas y acciones de sign-up,
+  forgot-password y reset-password se eliminan. Un usuario con sesión que **no** es admin ve en `/dashboard/**`
+  una pantalla «Acceso denegado» (en español, sin datos del dashboard) con botón para cerrar sesión; nunca un bucle
+  de redirecciones con `/sign-in`. Cualquier `redirect_to` solo admite rutas internas.
 - AC-24 `/dashboard/vehiculos`: listar, crear, editar y borrar vehículos; gestionar sus imágenes (subir, borrar,
   ordenar/principal) y sus características. Al crear/editar se genera el slug y se actualiza el documento de
   embeddings del chatbot; al borrar se borra también su documento **[mejora: hoy queda huérfano]**.

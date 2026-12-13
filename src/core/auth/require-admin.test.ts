@@ -43,4 +43,12 @@ describe("requireAdmin (AC-23, D-13)", () => {
     rpc.mockResolvedValue({ data: true, error: null });
     expect(await requireAdmin()).toEqual({ ok: true, user });
   });
+
+  it("fuera de un render (Server Action) cache() no guarda resultados: cada llamada vuelve a comprobar", async () => {
+    getUser.mockResolvedValueOnce(user).mockResolvedValueOnce(null);
+    rpc.mockResolvedValue({ data: true, error: null });
+    expect(await requireAdmin()).toEqual({ ok: true, user });
+    expect(await requireAdmin()).toEqual({ ok: false, reason: "unauthenticated" });
+    expect(getUser).toHaveBeenCalledTimes(2);
+  });
 });
