@@ -319,4 +319,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (comportamiento del chat sin cambios; D-11)
 - Vuelta 1 · Develop: `chatbot.ts` pasa del cliente de navegador a `createPublicClient()` (anónimo de servidor, sin cookies) con `server-only`; se borra `src/app/supabase/`. Comparación con solo lecturas: `count` de eléctricos 8 → 8, RPC `match_documentos` sin error (0 filas: `documentos` vacía) · Testing: PASS
 - Con esto T-15 queda completa (T-15a, b, c1a, c1b, c2a, c2b, d).
-- Commit: (ver siguiente)
+- Commit: 3b42f4a
