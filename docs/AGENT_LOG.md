@@ -313,4 +313,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `saveCarFeaturesAction` (admin + Zod, inserta nuevas y borra desmarcadas, documento + `updateTag("cars")`, `failAfterWrite` compartido) y `createCarFeatureAction` (`updateTag("features")`, duplicado → genérico); lista de características cargada en el container con `Promise.all`; diálogo con `fieldset`/`legend`, alta de característica como `<form noValidate>`, «Guardando...»; fuera `refreshCarAction`, `updateCar`, `fetchFeatures`, `createFeature`, `legacy.ts` y `src/utils/mappers.ts`; `supabase.ts` queda solo con `supabaseClient`. Unas 290 líneas · Testing: FAIL (D-03: regla del nombre de dominio en `common/helpers`; D-32: `patchVehicle` sin uso)
 - Vuelta 2 · Develop: regla del nombre a `src/core/features/`; fuera `patchVehicle`; el error del nombre se pinta con `flushSync` antes de mover el foco · Testing: PASS
 - Observaciones: en PENDIENTES.md (`supabase.ts` → T-15d, lista cargada una vez por visita, `slug.ts` en `common/`). Falso positivo descartado: las características nuevas sí reciben `position` (trigger de la 0005).
-- Commit: (ver siguiente)
+- Commit: b0dfa60
