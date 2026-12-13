@@ -326,4 +326,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Decisión del humano: sin datos de ventas, las tarjetas pasan a total, altas del mes, valor del inventario y precio medio; barras de altas por mes; reparto por carrocería y combustible.
 - Vuelta 1 · Develop: api `server-only` (dos consultas en paralelo, agregados paginados con `range`, recientes con `limit(5)`), mapper puro con `Europe/Madrid`, VM con icono serializable, container async en `<Suspense>` con skeleton, islas de cliente solo en los gráficos (recharts 3.11) con tabla accesible como alternativa; sin migración ni `'use cache'` (datos con sesión). Unas 540 líneas en un único pod: aceptado · Testing: FAIL (D-20/D-26: `<g>` del Pie enfocable dentro de `aria-hidden`; D-22: skeleton de recientes ~84 px más bajo; D-23: enlace del estado vacío < 44 px y pegado al texto)
 - Vuelta 2 · Develop: `rootTabIndex={-1}`, skeleton con la misma estructura, estado vacío en columna, paginación robusta con `count` null, alturas compartidas y dos tests más · Testing: PASS (alturas medidas en Chromium: iguales en escritorio)
-- Commit: (ver siguiente)
+- Commit: 0c3b59b
