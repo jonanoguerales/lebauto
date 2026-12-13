@@ -27,10 +27,26 @@ export const VEHICLE_MESSAGES = {
     failed: "No se pudieron actualizar las imágenes. Inténtalo de nuevo.",
     unexpected: "Ocurrió un error al guardar las imágenes.",
   },
+  features: {
+    success: {
+      title: "Características actualizadas",
+      description: "Las características del vehículo han sido actualizadas correctamente.",
+    },
+    errorTitle: "Error",
+    failed: "No se pudieron actualizar las características. Inténtalo de nuevo.",
+    unexpected: "Ocurrió un error al guardar las características.",
+  },
+  featureCreate: {
+    success: { title: "Característica añadida", description: "La característica ha sido añadida correctamente." },
+    errorTitle: "Error",
+    failed: "No se pudo añadir la característica. Inténtalo de nuevo.",
+    unexpected: "Ocurrió un error al añadir la característica.",
+  },
+  featuresLoadFailed: "No se pudieron cargar las características. Inténtalo de nuevo.",
   upload: { failed: "No se pudo subir la imagen." },
   forbidden: "No tienes permiso para realizar esta acción.",
   loadFailed: "No se pudieron cargar los vehículos. Inténtalo de nuevo.",
 } as const;
 
-export type VehicleOperation = "create" | "update" | "delete" | "images" | "upload";
-export type VehicleMutation = Exclude<VehicleOperation, "upload">;
+export type VehicleOperation = "create" | "update" | "delete" | "images" | "features" | "featureCreate" | "upload";
+export type VehicleMutation = Exclude<VehicleOperation, "featureCreate" | "upload">;

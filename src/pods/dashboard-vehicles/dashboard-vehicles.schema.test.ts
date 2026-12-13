@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getVehicleFormDefaults } from "./dashboard-vehicles.form";
-import { carImagesSchema, carImageUploadSchema, updateVehicleSchema, vehicleSchema } from "./dashboard-vehicles.schema";
+import { carFeaturesSchema, carImagesSchema, carImageUploadSchema, updateVehicleSchema, vehicleSchema } from "./dashboard-vehicles.schema";
 
 // T-12e/T-15c1b · AC-24 (specs/001-lebauto.md): el mismo esquema valida en el diálogo y en las Server Actions
 // (D-12), con los límites de los CHECK de `cars` (0001_schema.sql).
@@ -116,5 +116,20 @@ describe("esquemas de imágenes (AC-24, T-15c2a)", () => {
     expect(carImagesSchema.safeParse({ carId, images: ["a", "b"] }).success).toBe(true);
     expect(carImagesSchema.safeParse({ carId, images: ["a", "a"] }).success).toBe(false);
     expect(carImagesSchema.safeParse({ carId, images: Array.from({ length: 51 }, (_, i) => `${i}`) }).success).toBe(false);
+  });
+});
+
+describe("carFeaturesSchema (AC-24, T-15c2b)", () => {
+  const carId = "3f1c7a52-8a43-4b8e-9d2f-0c6b1e2a4d5f";
+  const F1 = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+
+  it("acepta ids uuid sin repetir, también la lista vacía", () => {
+    expect(carFeaturesSchema.safeParse({ carId, featureIds: [] }).success).toBe(true);
+    expect(carFeaturesSchema.safeParse({ carId, featureIds: [F1] }).success).toBe(true);
+  });
+
+  it("rechaza ids que no son uuid y repetidos", () => {
+    expect(carFeaturesSchema.safeParse({ carId, featureIds: ["x"] }).success).toBe(false);
+    expect(carFeaturesSchema.safeParse({ carId, featureIds: [F1, F1] }).success).toBe(false);
   });
 });

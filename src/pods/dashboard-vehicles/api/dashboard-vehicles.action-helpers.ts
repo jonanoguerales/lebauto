@@ -40,6 +40,15 @@ async function refreshDocument(car: Car) {
   }
 }
 
+/**
+ * Fallo genérico cuando ya se escribió algo (las escrituras no son atómicas): la caché se invalida igualmente para que
+ * la ficha y el catálogo no se queden con lo de antes (D-36). Al reintentar, el resultado converge.
+ */
+export function failAfterWrite<T>(operation: VehicleOperation, wrote: boolean, error?: { code?: string; message?: string }) {
+  if (wrote) updateTag(CACHE_TAGS.cars);
+  return fail<T>(operation, error);
+}
+
 /** Tras guardar: el coche con sus relaciones, su documento recalculado y la caché de coches invalidada (D-36). */
 export async function saved(row: DashboardCarRow): Promise<VehicleActionResult<Car>> {
   const car = mapDashboardCarRow(row);

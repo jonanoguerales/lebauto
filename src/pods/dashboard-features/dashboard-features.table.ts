@@ -12,11 +12,7 @@ export function filterAndSortFeatures(
   return sortByField(filtered, sort);
 }
 
-// Nombre listo para guardar: recortado, o `null` si queda vacío (no se crea la característica).
-export function normalizeFeatureName(name: string): string | null {
-  const trimmed = name.trim();
-  return trimmed === "" ? null : trimmed;
-}
+export { normalizeFeatureName } from "@/core/features/feature-name";
 
 export type FeatureChange =
   | { type: "create"; feature: Feature }

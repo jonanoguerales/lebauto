@@ -16,7 +16,7 @@ vi.mock("@/utils/carDocuments", () => ({ updateCarDocument: (car: unknown) => up
 vi.mock("@/core/supabase/server", () => ({ createClient: async () => ({ from, storage: { from: storageFrom } }) }));
 
 const BASE = "https://abc.supabase.co";
-const { createCarAction, updateCarAction, refreshCarAction, deleteCarAction } = await import(
+const { createCarAction, updateCarAction, deleteCarAction } = await import(
   "./dashboard-vehicles.actions"
 );
 
@@ -60,7 +60,7 @@ const SAVE_FAILED = { create: "No se pudo añadir el vehículo. Inténtalo de nu
 describe("alta y edición · autorización y validación (AC-23, D-12, D-13)", () => {
   it("sin admin no escribe, no calcula el documento ni invalida", async () => {
     requireAdmin.mockResolvedValue({ ok: false, reason: "forbidden" });
-    for (const result of [await createCarAction(values), await updateCarAction({ ...values, id: ID }), await refreshCarAction(ID)]) {
+    for (const result of [await createCarAction(values), await updateCarAction({ ...values, id: ID })]) {
       expect(result).toEqual({ ok: false, error: "No tienes permiso para realizar esta acción." });
     }
     expect(from).not.toHaveBeenCalled();
@@ -72,7 +72,6 @@ describe("alta y edición · autorización y validación (AC-23, D-12, D-13)", (
     expect(await createCarAction({ ...values, doors: 0 })).toEqual({ ok: false, error: "El número de puertas debe ser al menos 1" });
     expect(await createCarAction(null as never)).toEqual({ ok: false, error: SAVE_FAILED.create });
     expect(await updateCarAction({ ...values, id: "1" })).toEqual({ ok: false, error: SAVE_FAILED.update });
-    expect(await refreshCarAction("1")).toEqual({ ok: false, error: SAVE_FAILED.update });
     expect(from).not.toHaveBeenCalled();
   });
 });
@@ -115,19 +114,11 @@ describe("alta y edición · guardado (AC-24, D-16, D-36)", () => {
     ["alta con error de BD", () => createCarAction(values), { data: null, error: { code: "23514", message: "secreto" } }, "create"],
     ["edición con error de BD", () => updateCarAction({ ...values, id: ID }), { data: null, error: { code: "X", message: "secreto" } }, "update"],
     ["edición que RLS no aplica (0 filas)", () => updateCarAction({ ...values, id: ID }), { data: [], error: null }, "update"],
-    ["refresco de un coche que no existe", () => refreshCarAction(ID), { data: null, error: null }, "update"],
   ] as const)("%s: mensaje genérico, sin documento ni invalidación", async (_, run, response, operation) => {
     mockQueries(response);
     expect(await run()).toEqual({ ok: false, error: SAVE_FAILED[operation] });
     expect(updateCarDocument).not.toHaveBeenCalled();
     expect(updateTag).not.toHaveBeenCalled();
-  });
-
-  it("el refresco tras cambiar imágenes o características recalcula el documento e invalida `cars`", async () => {
-    mockQueries({ data: row(ID), error: null });
-    expect(await refreshCarAction(ID)).toEqual({ ok: true, data: { id: ID } });
-    expect(updateCarDocument).toHaveBeenCalledWith(expect.objectContaining({ id: ID, images: ["a.webp"] }));
-    expect(updateTag).toHaveBeenCalledWith("cars");
   });
 });
 

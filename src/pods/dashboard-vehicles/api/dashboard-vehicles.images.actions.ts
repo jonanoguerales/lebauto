@@ -1,14 +1,12 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { requireAdmin } from "@/core/auth/require-admin";
-import { CACHE_TAGS } from "@/core/cache/tags";
 import { getPublicEnv } from "@/core/env.public";
 import { createClient } from "@/core/supabase/server";
 import { carImagesSchema, carImageUploadSchema } from "../dashboard-vehicles.schema";
 import { CAR_IMAGE_BUCKET, buildCarImagePath, carImagePath, isUploadForCar } from "../dashboard-vehicles.storage";
 import type { Car, CarImageUpload, VehicleActionResult } from "../dashboard-vehicles.vm";
-import { fail, forbidden, invalid, reloadSaved } from "./dashboard-vehicles.action-helpers";
+import { fail, failAfterWrite, forbidden, invalid, reloadSaved } from "./dashboard-vehicles.action-helpers";
 
 // Imágenes de un coche (AC-24) con el patrón de T-15b: admin (D-13) → Zod (D-12) → cliente de servidor (RLS y las
 // políticas de Storage de 0003 vuelven a exigir is_admin()) → mensaje genérico (D-16) → updateTag(cars) (D-36).
@@ -73,7 +71,7 @@ export async function saveCarImagesAction(input: { carId: string; images: string
   }
   if (removed.length > 0) {
     const { error } = await supabase.from("car_images").delete().eq("car_id", carId).in("image_url", removed);
-    if (error) return failAfterWrite(added.length > 0, error);
+    if (error) return failAfterWrite<Car>("images", added.length > 0, error);
     const paths = removed.flatMap((url) => carImagePath(url, supabaseUrl, carId) ?? []);
     const { error: storageError } = paths.length > 0
       ? await supabase.storage.from(CAR_IMAGE_BUCKET).remove(paths)
@@ -84,12 +82,6 @@ export async function saveCarImagesAction(input: { carId: string; images: string
 
   const result = await reloadSaved(supabase, carId, "images");
   // Las escrituras ya están confirmadas: aunque falle la relectura, se invalida la caché (D-36).
-  return result.ok ? result : failAfterWrite(added.length > 0 || removed.length > 0);
+  return result.ok ? result : failAfterWrite<Car>("images", added.length > 0 || removed.length > 0);
 }
 
-// Fallo genérico cuando ya se escribió algo (no es atómico): la caché se invalida igualmente para que la ficha y
-// el catálogo no se queden con las imágenes de antes (D-36). Al reintentar, el resultado converge.
-function failAfterWrite(wrote: boolean, error?: { code?: string; message?: string }) {
-  if (wrote) updateTag(CACHE_TAGS.cars);
-  return fail<Car>("images", error);
-}

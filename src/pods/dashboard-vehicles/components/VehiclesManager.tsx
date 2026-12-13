@@ -5,14 +5,14 @@ import { DashboardHeader } from "@/layouts/dashboard";
 import { Button } from "@/common/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { toast } from "sonner";
-import { updateCar } from "../api/dashboard-vehicles.legacy";
-import { createCarAction, deleteCarAction, refreshCarAction, updateCarAction } from "../api/dashboard-vehicles.actions";
+import { createCarAction, deleteCarAction, updateCarAction } from "../api/dashboard-vehicles.actions";
+import { saveCarFeaturesAction } from "../api/dashboard-vehicles.features.actions";
 import { saveCarImagesAction } from "../api/dashboard-vehicles.images.actions";
 import { toOptimisticVehicle } from "../dashboard-vehicles.form";
 import { VEHICLE_MESSAGES, type VehicleMutation } from "../dashboard-vehicles.messages";
-import { applyVehicleChange, patchVehicle, type VehicleChange } from "../dashboard-vehicles.list";
+import { applyVehicleChange, type VehicleChange } from "../dashboard-vehicles.list";
 import type { VehicleFormValues } from "../dashboard-vehicles.schema";
-import type { Car, VehicleActionResult } from "../dashboard-vehicles.vm";
+import type { Car, Feature, VehicleActionResult } from "../dashboard-vehicles.vm";
 import { VehiclesTable } from "./VehiclesTable";
 import { VehicleFormDialog } from "./vehicle-form/VehicleFormDialog";
 import { ImageManagerDialog } from "./ImageManagerDialog";
@@ -21,12 +21,14 @@ import { FeaturesManagerDialog } from "./FeaturesManagerDialog";
 interface VehiclesManagerProps {
   initialVehicles: Car[];
   loadFailed: boolean;
+  initialFeatures: Feature[];
+  featuresLoadFailed: boolean;
 }
 
 // Isla de cliente del CRUD de vehículos (estado de la tabla, diálogos y avisos). Los datos llegan del container de
 // servidor. El encabezado va dentro porque su botón abre el diálogo. Alta, edición, borrado e imágenes van por Server
-// Actions y se ven al instante (useOptimistic); las características siguen en el navegador hasta T-15c2b.
-export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManagerProps) {
+// Actions y se ven al instante (useOptimistic), también las imágenes y las características de cada coche.
+export function VehiclesManager({ initialVehicles, loadFailed, initialFeatures, featuresLoadFailed }: VehiclesManagerProps) {
   const [vehicles, setVehicles] = useState(initialVehicles);
   const [optimisticVehicles, addOptimistic] = useOptimistic(vehicles, applyVehicleChange);
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
@@ -34,6 +36,9 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
   const [isFeaturesDialogOpen, setIsFeaturesDialogOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Car | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Car | null>(null);
+  // Todas las características (llegan del container); las que se crean desde el diálogo se añaden aquí.
+  const [features, setFeatures] = useState(initialFeatures);
+  const [featuresDialogKey, setFeaturesDialogKey] = useState(0);
   // Cada apertura monta el diálogo de nuevo (otra `key`) para que el formulario empiece con los datos correctos.
   const [formDialogKey, setFormDialogKey] = useState(0);
   // Altas aún sin confirmar (solo existen en el estado optimista): no se pueden editar ni eliminar todavía.
@@ -82,6 +87,7 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
 
   const handleManageFeatures = (vehicle: Car) => {
     setSelectedVehicle(vehicle);
+    setFeaturesDialogKey((key) => key + 1); // Montado de nuevo: empieza con las características de este coche.
     setIsFeaturesDialogOpen(true);
   };
 
@@ -117,21 +123,16 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
     if (saved) setIsImageDialogOpen(false);
   };
 
-  const handleSaveFeatures = async (features: string[]) => {
+  const handleSaveFeatures = async (featureIds: string[]) => {
     if (!selectedVehicle) return;
-    try {
-      const updatedVehicle = await updateCar(selectedVehicle.id, { features });
-      if (updatedVehicle) {
-        setVehicles((prev) => patchVehicle(prev, selectedVehicle.id, { features: updatedVehicle.features || [] }));
-        void refreshCarAction(selectedVehicle.id).catch(() => {});
-        toast.success("Características actualizadas", { description: "Las características del vehículo han sido actualizadas correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudieron actualizar las características. Inténtalo de nuevo." });
-      }
-    } catch (error) {
-      console.error("Error saving features:", error);
-      toast.error("Error", { description: "Ocurrió un error al guardar las características." });
-    }
+    const vehicle = selectedVehicle;
+    const saved = await mutate(
+      "features",
+      { type: "update", vehicle: { ...vehicle, features: featureIds } },
+      () => saveCarFeaturesAction({ carId: vehicle.id, featureIds }),
+      (updated) => ({ type: "update", vehicle: updated }),
+    );
+    if (saved) setIsFeaturesDialogOpen(false);
   };
 
   const handleDelete = (id: string) =>
@@ -187,9 +188,13 @@ export function VehiclesManager({ initialVehicles, loadFailed }: VehiclesManager
           />
 
           <FeaturesManagerDialog
+            key={featuresDialogKey}
             open={isFeaturesDialogOpen}
             onOpenChange={setIsFeaturesDialogOpen}
             vehicle={selectedVehicle}
+            features={features}
+            loadFailed={featuresLoadFailed}
+            onFeatureCreated={(feature) => setFeatures((prev) => [...prev, feature])}
             onSave={handleSaveFeatures}
           />
         </>

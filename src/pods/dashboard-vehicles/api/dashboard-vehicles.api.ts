@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/core/supabase/server";
 import { mapDashboardCarRow } from "../dashboard-vehicles.mappers";
-import type { Car } from "../dashboard-vehicles.vm";
+import type { Car, Feature } from "../dashboard-vehicles.vm";
 import { DASHBOARD_CAR_SELECT, type DashboardCarRow } from "./dashboard-vehicles.api-model";
 
 /**
@@ -23,4 +23,15 @@ export async function getDashboardCars(): Promise<Car[] | null> {
     return null;
   }
   return data.map(mapDashboardCarRow);
+}
+
+/** Características para el diálogo de un coche (id y nombre), en orden de alta. Null si falla la consulta. */
+export async function getDashboardFeatures(): Promise<Feature[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("features").select("id, name").order("created_at");
+  if (error) {
+    console.error("Error cargando características:", error.code, error.message);
+    return null;
+  }
+  return data;
 }

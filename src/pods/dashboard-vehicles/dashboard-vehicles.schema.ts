@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { featureNameSchema } from "@/core/features/feature-name";
 import { CAR_IMAGE_MAX_BYTES, CAR_IMAGE_TYPES } from "./dashboard-vehicles.storage";
 
 // Esquema del formulario de vehículos del dashboard: lo usan el diálogo (cliente) y las Server Actions (D-12).
@@ -76,6 +77,16 @@ export const carImagesSchema = z.object({
     .max(50)
     .refine((images) => new Set(images).size === images.length),
 });
+
+// Características que quedan marcadas al guardar (ids de `features`), sin repetidas.
+export const carFeaturesSchema = z.object({
+  carId: vehicleIdSchema,
+  featureIds: z
+    .array(z.uuid())
+    .max(500)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
+export const createCarFeatureSchema = z.object({ name: featureNameSchema });
 
 export type VehicleFormValues = z.infer<typeof vehicleSchema>;
 export type VehicleFormInput = z.input<typeof vehicleSchema>;

@@ -15,7 +15,7 @@ import {
 } from "../dashboard-vehicles.schema";
 import { CAR_IMAGE_BUCKET, carImagePath } from "../dashboard-vehicles.storage";
 import type { Car, VehicleActionResult } from "../dashboard-vehicles.vm";
-import { fail, forbidden, invalid, reloadSaved, saved } from "./dashboard-vehicles.action-helpers";
+import { fail, forbidden, invalid, saved } from "./dashboard-vehicles.action-helpers";
 import { DASHBOARD_CAR_SELECT, type DashboardCarRow } from "./dashboard-vehicles.api-model";
 
 // CRUD de vehículos (AC-24) con el patrón de T-15a/b: admin en el servidor (D-13) → Zod (D-12) → cliente de
@@ -93,20 +93,6 @@ export async function updateCarAction(input: VehicleFormInput & { id: string }):
   if (error) return fail("update", error);
   if (data.length === 0) return fail("update");
   return saved(data[0]);
-}
-
-/**
- * Tras cambiar las características desde su diálogo (todavía en el navegador hasta T-15c2b): recalcula el
- * documento del chatbot, que antes recalculaba updateCar, e invalida la caché de coches.
- */
-export async function refreshCarAction(id: string): Promise<VehicleActionResult<{ id: string }>> {
-  if (!(await requireAdmin()).ok) return forbidden;
-  const parsed = vehicleIdSchema.safeParse(id);
-  if (!parsed.success) return fail("update");
-
-  const result = await reloadSaved(await createClient(), parsed.data, "update");
-  if (!result.ok) return result;
-  return { ok: true, data: { id: parsed.data } };
 }
 
 /**

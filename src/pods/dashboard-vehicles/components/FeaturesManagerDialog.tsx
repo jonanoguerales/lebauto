@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,9 @@ import { Label } from "@/common/components/ui/label";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { PlusCircle, Search } from "lucide-react";
 import { toast } from "sonner";
-import { fetchFeatures, createFeature } from "../api/dashboard-vehicles.legacy";
+import { FEATURE_NAME_MAX_LENGTH, parseFeatureName } from "@/core/features/feature-name";
+import { createCarFeatureAction } from "../api/dashboard-vehicles.features.actions";
+import { VEHICLE_MESSAGES } from "../dashboard-vehicles.messages";
 import { filterFeaturesByName, toggleInList } from "../dashboard-vehicles.selection";
 import type { Car, Feature } from "../dashboard-vehicles.vm";
 
@@ -23,74 +26,81 @@ interface FeaturesManagerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   vehicle: Car;
-  onSave: (features: string[]) => void;
+  /** Todas las características, cargadas en el servidor por el container (sin pedirlas al abrir). */
+  features: Feature[];
+  loadFailed: boolean;
+  onFeatureCreated: (feature: Feature) => void;
+  /** Guarda con la Server Action; el padre cierra el diálogo solo si se guardó. */
+  onSave: (featureIds: string[]) => Promise<void>;
 }
 
+const NAME_ERROR_ID = "new-feature-name-error";
+
+// El padre lo monta con otra `key` cada vez que lo abre: la selección empieza con las características del coche.
 export function FeaturesManagerDialog({
   open,
   onOpenChange,
   vehicle,
+  features,
+  loadFailed,
+  onFeatureCreated,
   onSave,
 }: FeaturesManagerDialogProps) {
-  const [allFeatures, setAllFeatures] = useState<Feature[]>([]);
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>(vehicle.features ?? []);
   const [searchTerm, setSearchTerm] = useState("");
-  const [newFeatureName, setNewFeatureName] = useState("");
   const [isAddingFeature, setIsAddingFeature] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      const loadFeatures = async () => {
-        setIsLoading(true);
-        try {
-          const features = await fetchFeatures();
-          setAllFeatures(features);
-          setSelectedFeatures(vehicle.features || []);
-        } catch (error) {
-          console.error("Error loading features:", error);
-          toast.error("Error", { description: "No se pudieron cargar las características. Inténtalo de nuevo." });
-        } finally {
-          setIsLoading(false);
-        }
-      };
-
-      loadFeatures();
-    }
-  }, [open, vehicle]);
-
-  const filteredFeatures = filterFeaturesByName(allFeatures, searchTerm);
+  const filteredFeatures = filterFeaturesByName(features, searchTerm);
 
   const handleFeatureToggle = (featureId: string) => {
     setSelectedFeatures((prev) => toggleInList(prev, featureId));
   };
 
-  const handleAddNewFeature = async () => {
-    if (!newFeatureName.trim()) return;
-
+  // Formulario propio (funciona con Enter): el error del nombre sale junto al campo y el foco vuelve a él.
+  const handleAddNewFeature = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const input = form.elements.namedItem("name") as HTMLInputElement;
+    const parsed = parseFeatureName(input.value);
+    if (!parsed.ok) {
+      // El error se pinta antes de mover el foco (flushSync): al llegar al campo, aria-describedby ya apunta al
+      // mensaje y el lector lo lee. Guía accessible-error-announcement: tras un envío fallido se mueve el foco al
+      // campo en lugar de hacer del mensaje una región viva.
+      flushSync(() => setNameError(parsed.error));
+      input.focus();
+      return;
+    }
+    const messages = VEHICLE_MESSAGES.featureCreate;
+    setNameError(null);
+    setIsCreating(true);
     try {
-      const newFeature = await createFeature({
-        name: newFeatureName.trim(),
-      });
-
-      if (newFeature) {
-        setAllFeatures((prev) => [...prev, newFeature]);
-        setSelectedFeatures((prev) => [...prev, newFeature.id]);
-        setNewFeatureName("");
-        setIsAddingFeature(false);
-        toast.success("Característica añadida", { description: "La característica ha sido añadida correctamente." });
-      } else {
-        toast.error("Error", { description: "No se pudo añadir la característica. Inténtalo de nuevo." });
+      const result = await createCarFeatureAction({ name: parsed.name });
+      if (!result.ok) {
+        toast.error(messages.errorTitle, { description: result.error });
+        return;
       }
-    } catch (error) {
-      console.error("Error adding feature:", error);
-      toast.error("Error", { description: "Ocurrió un error al añadir la característica. Verifica los permisos en Supabase." });
+      onFeatureCreated(result.data);
+      setSelectedFeatures((prev) => [...prev, result.data.id]);
+      form.reset();
+      setIsAddingFeature(false);
+      toast.success(messages.success.title, { description: messages.success.description });
+    } catch {
+      toast.error(messages.errorTitle, { description: messages.unexpected });
+    } finally {
+      setIsCreating(false);
     }
   };
 
-  const handleSave = () => {
-    onSave(selectedFeatures);
-    onOpenChange(false);
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await onSave(selectedFeatures);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -117,41 +127,52 @@ export function FeaturesManagerDialog({
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Button onClick={() => setIsAddingFeature(true)} variant="outline">
-              <PlusCircle className="mr-2 h-4 w-4" />
+            <Button type="button" onClick={() => setIsAddingFeature(true)} variant="outline">
+              <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
               Nueva característica
             </Button>
           </div>
 
           {isAddingFeature && (
-            <div className="border p-4 rounded-md space-y-4">
+            <form noValidate onSubmit={handleAddNewFeature} className="border p-4 rounded-md space-y-4">
               <h3 className="font-medium">Añadir nueva característica</h3>
               <div className="space-y-2">
                 <Label htmlFor="new-feature-name">Nombre</Label>
                 <Input
                   id="new-feature-name"
-                  value={newFeatureName}
-                  onChange={(e) => setNewFeatureName(e.target.value)}
+                  name="name"
+                  required
+                  maxLength={FEATURE_NAME_MAX_LENGTH}
+                  autoComplete="off"
                   placeholder="Ej: Climatizador bizona"
+                  aria-invalid={nameError !== null}
+                  aria-describedby={nameError ? NAME_ERROR_ID : undefined}
+                  onInput={() => setNameError(null)}
                 />
+                {nameError && (
+                  <p id={NAME_ERROR_ID} className="text-sm text-destructive">
+                    {nameError}
+                  </p>
+                )}
               </div>
               <div className="flex justify-end gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setIsAddingFeature(false)}
-                >
+                <Button type="button" variant="outline" onClick={() => setIsAddingFeature(false)} disabled={isCreating}>
                   Cancelar
                 </Button>
-                <Button onClick={handleAddNewFeature}>Añadir</Button>
+                <Button type="submit" disabled={isCreating}>
+                  {isCreating ? "Añadiendo..." : "Añadir"}
+                </Button>
               </div>
-            </div>
+            </form>
           )}
 
-          {isLoading ? (
-            <div className="text-center py-8">
-              <p>Cargando características...</p>
-            </div>
-          ) : filteredFeatures.length === 0 ? (
+          {loadFailed && (
+            <p role="alert" className="text-sm text-destructive">
+              {VEHICLE_MESSAGES.featuresLoadFailed}
+            </p>
+          )}
+
+          {filteredFeatures.length === 0 ? (
             <div className="text-center py-8 border-2 border-dashed rounded-lg">
               <h3 className="mt-2 text-sm font-semibold">
                 No se encontraron características
@@ -162,8 +183,8 @@ export function FeaturesManagerDialog({
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="space-y-2">
-                <h3 className="font-medium text-lg">Características</h3>
+              <fieldset className="space-y-2">
+                <legend className="font-medium text-lg">Características</legend>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                   {filteredFeatures.map((feature) => (
                     <div
@@ -184,7 +205,7 @@ export function FeaturesManagerDialog({
                     </div>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             </div>
           )}
 
@@ -194,7 +215,7 @@ export function FeaturesManagerDialog({
             </h3>
             <div className="flex flex-wrap gap-2">
               {selectedFeatures.map((featureId) => {
-                const feature = allFeatures.find((f) => f.id === featureId);
+                const feature = features.find((f) => f.id === featureId);
                 return feature ? (
                   <div
                     key={featureId}
@@ -218,10 +239,13 @@ export function FeaturesManagerDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
+            disabled={isSaving}
           >
             Cancelar
           </Button>
-          <Button onClick={handleSave}>Guardar cambios</Button>
+          <Button type="button" onClick={handleSave} disabled={isSaving}>
+            {isSaving ? "Guardando..." : "Guardar cambios"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
