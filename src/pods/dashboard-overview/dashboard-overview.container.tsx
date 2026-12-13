@@ -1,8 +1,17 @@
+import { getDashboardOverview } from "./api/dashboard-overview.api";
 import { DashboardOverview } from "./dashboard-overview.component";
-import { sampleOverview } from "./dashboard-overview.data";
 
-// Enlace con la fuente de datos. Hoy son datos de ejemplo; en T-16 (AC-28) pasará a ser un Server Component
-// async que lea las estadísticas desde api/ y las mapee a DashboardOverviewVm.
-export function DashboardOverviewContainer() {
-  return <DashboardOverview overview={sampleOverview} />;
+// Server Component: lee las estadísticas con la sesión del usuario (cookies → ruta dinámica) y las pasa al
+// componente. La página lo envuelve en <Suspense> con DashboardOverviewSkeleton. Si la consulta falla, aviso
+// genérico sin detalle técnico (D-16).
+export async function DashboardOverviewContainer() {
+  const overview = await getDashboardOverview();
+  if (!overview) {
+    return (
+      <p role="alert" className="rounded-md border border-destructive/50 p-4 text-sm text-destructive">
+        No se han podido cargar las estadísticas. Vuelve a intentarlo en unos minutos.
+      </p>
+    );
+  }
+  return <DashboardOverview overview={overview} />;
 }

@@ -320,3 +320,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `chatbot.ts` pasa del cliente de navegador a `createPublicClient()` (anónimo de servidor, sin cookies) con `server-only`; se borra `src/app/supabase/`. Comparación con solo lecturas: `count` de eléctricos 8 → 8, RPC `match_documentos` sin error (0 filas: `documentos` vacía) · Testing: PASS
 - Con esto T-15 queda completa (T-15a, b, c1a, c1b, c2a, c2b, d).
 - Commit: 3b42f4a
+
+## T-16 · Dashboard con estadísticas reales
+- Spec: specs/001-lebauto.md (AC-28 con la nota de la decisión del humano del 2026-12-13, AC-23, AC-33)
+- Decisión del humano: sin datos de ventas, las tarjetas pasan a total, altas del mes, valor del inventario y precio medio; barras de altas por mes; reparto por carrocería y combustible.
+- Vuelta 1 · Develop: api `server-only` (dos consultas en paralelo, agregados paginados con `range`, recientes con `limit(5)`), mapper puro con `Europe/Madrid`, VM con icono serializable, container async en `<Suspense>` con skeleton, islas de cliente solo en los gráficos (recharts 3.11) con tabla accesible como alternativa; sin migración ni `'use cache'` (datos con sesión). Unas 540 líneas en un único pod: aceptado · Testing: FAIL (D-20/D-26: `<g>` del Pie enfocable dentro de `aria-hidden`; D-22: skeleton de recientes ~84 px más bajo; D-23: enlace del estado vacío < 44 px y pegado al texto)
+- Vuelta 2 · Develop: `rootTabIndex={-1}`, skeleton con la misma estructura, estado vacío en columna, paginación robusta con `count` null, alturas compartidas y dos tests más · Testing: PASS (alturas medidas en Chromium: iguales en escritorio)
+- Commit: (ver siguiente)

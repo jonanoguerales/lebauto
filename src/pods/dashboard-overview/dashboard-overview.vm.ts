@@ -1,46 +1,53 @@
-import type { LucideIcon } from "lucide-react";
+// ViewModel de la portada del dashboard (AC-28): todo llega ya calculado y formateado desde el mapper, y es
+// serializable para poder pasarlo a las islas de cliente de los gráficos.
 
-// ViewModel de la portada del dashboard. Hoy se rellena con datos de ejemplo (dashboard-overview.data.ts);
-// en T-16 (AC-28) una consulta real devolverá este mismo VM y los componentes no cambiarán.
+/** Clave de cada tarjeta; el componente la traduce a su icono (el VM no lleva componentes de React). */
+export type OverviewStatId = "vehicles" | "additions" | "inventory" | "average";
 
 export interface OverviewStat {
-  id: string;
+  id: OverviewStatId;
   title: string;
   /** Valor ya formateado para mostrar. */
   value: string;
-  /** Variación respecto al periodo anterior, ya redactada. */
+  /** Explicación breve y veraz del valor (sin porcentajes inventados). */
   change: string;
-  icon: LucideIcon;
 }
 
-export interface MonthlySales {
+export interface MonthlyAdditions {
+  /** Etiqueta corta del eje: «Dic». */
   month: string;
-  ventas: number;
+  /** Mes completo para el tooltip y la tabla accesible: «diciembre de 2026». */
+  label: string;
+  count: number;
 }
 
-export interface VehicleTypeShare {
+export interface DistributionSlice {
   name: string;
-  value: number;
-  /** Color del sector: token CSS de los gráficos (`var(--chart-n)`). */
-  color: string;
+  count: number;
+  /** Porcentaje entero sobre el total (0-100). */
+  percent: number;
+  /** Color del sector (`var(--chart-n)`); recharts lo lee de cada entrada. */
+  fill: string;
 }
-
-export type RecentVehicleStatus = "Disponible" | "Vendido" | "Reservado";
 
 export interface RecentVehicle {
   id: string;
   brand: string;
   model: string;
   year: number;
-  price: number;
-  status: RecentVehicleStatus;
-  /** Fecha de alta en formato ISO `YYYY-MM-DD`. */
+  /** Precio ya formateado en euros. */
+  price: string;
+  condition: string;
+  /** Instante de alta (ISO) para `<time dateTime>`. */
   addedAt: string;
+  /** Fecha de alta en es-ES, zona Europe/Madrid: «13 dic 2026». */
+  addedAtLabel: string;
 }
 
 export interface DashboardOverviewVm {
   stats: OverviewStat[];
-  monthlySales: MonthlySales[];
-  vehicleTypes: VehicleTypeShare[];
+  monthlyAdditions: MonthlyAdditions[];
+  bodyTypes: DistributionSlice[];
+  fuels: DistributionSlice[];
   recentVehicles: RecentVehicle[];
 }

@@ -83,6 +83,12 @@ contra estos criterios en las zonas que toque.
   el dato nuevo (invalidación de caché por etiqueta).
 - AC-28 **[mejora]** `/dashboard` muestra estadísticas reales (nº de vehículos, distribución por tipo/combustible,
   últimos vehículos) en lugar de datos de ejemplo.
+  *Nota (decisión del humano, 2026-12-13):* no hay datos de ventas (ni tabla ni estado vendido/reservado), así que
+  las tarjetas son **total de vehículos, altas este mes, valor del inventario (suma de precios) y precio medio**;
+  el gráfico de barras es **altas por mes de los últimos 12 meses** (`created_at`, meses en `Europe/Madrid`); la
+  distribución se muestra **por carrocería (`body_type`) y por combustible (`fuel`)**; los últimos vehículos
+  muestran su `condition` (no un estado de venta inexistente) y enlazan a `/dashboard/vehiculos` (AC-33).
+  Importes con el formato de euros del proyecto y fechas en es-ES. Sin coches: ceros y estados vacíos, sin errores.
 - AC-29 Cerrar sesión desde el dashboard vuelve a `/sign-in`.
 
 ### Transversales

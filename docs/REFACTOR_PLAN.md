@@ -190,7 +190,7 @@ Al terminar cada fase:
 - [x] T-13 Migración baseline + RLS + índices + db:check-rls
 - [x] T-14 Consultas sin N+1 y filtrado solo en servidor
 - [x] T-15 Mutaciones del dashboard con Server Actions + updateTag (+ bug deleteCar)
-- [ ] T-16 Dashboard con estadísticas reales
+- [x] T-16 Dashboard con estadísticas reales
 - [ ] T-17 Auth solo Supabase, redirects validados
 - [ ] T-18 Cache Components en rutas públicas
 - [ ] T-19 Catálogo PPR + fichas cacheadas
