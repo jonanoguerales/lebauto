@@ -8,6 +8,11 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
 const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents: true,
+  // Opción estable (no experimental) desde 16.3 y la predeterminada en la próxima versión mayor
+  // (docs/…/next-config-js/partialPrefetching.md). Cada ruta se precarga una vez (su App Shell) y no una vez por
+  // enlace: menos peticiones desde la portada y el catálogo, que enlazan muchas fichas. No hay `<Link prefetch>`
+  // que migrar, y las páginas estáticas se precargan enteras igual que antes.
+  partialPrefetching: true,
   typedRoutes: true,
   images: {
     remotePatterns: supabaseHostname

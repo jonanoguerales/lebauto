@@ -8,12 +8,12 @@ import type { ChargerDetailRow } from "./charger-detail.api-model";
 // anónimo de servidor. generateStaticParams llega en la Fase 4; la etiqueta `chargers` la invalida el dashboard (T-15b).
 
 /**
- * Cargador por slug. Datos públicos (sin cookies) cacheados 1 minuto, como el antiguo `revalidate = 60`. La
- * página y su metadata comparten esta función, así que solo se consulta una vez.
+ * Cargador por slug. Datos públicos (sin cookies) cacheados `hours` (plan, Fase 4): la frescura la da
+ * `updateTag(chargers)` y la hora solo acota los cambios hechos fuera del dashboard. Un slug que no existe o un
+ * fallo de Supabase se cachean solo `minutes`. La página y su metadata comparten esta función.
  */
 export async function getChargerBySlug(slug: string): Promise<ChargerDetailRow | null> {
   "use cache";
-  cacheLife("minutes");
   cacheTag(CACHE_TAGS.chargers); // La invalida el CRUD de cargadores del dashboard (T-15b).
 
   try {
@@ -26,11 +26,14 @@ export async function getChargerBySlug(slug: string): Promise<ChargerDetailRow |
 
     if (error) {
       console.error("Error fetching charger details by slug:", error);
+      cacheLife("minutes");
       return null;
     }
+    cacheLife("hours");
     return data;
   } catch (error) {
     console.error("Error in getChargerBySlug:", error);
+    cacheLife("minutes");
     return null;
   }
 }

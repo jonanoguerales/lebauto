@@ -58,12 +58,12 @@ export async function getCatalogPage(filters: FiltersData, sort: CatalogSort, pa
 
 /**
  * Valores de marca y modelo, color, estado y ubicación de todo el stock, para las opciones de los filtros. No
- * dependen de los filtros activos: datos públicos cacheados 1 minuto (cliente anónimo, sin cookies) e invalidados
- * por el CRUD de vehículos del dashboard (etiqueta `cars`, T-15c).
+ * dependen de los filtros activos: datos públicos (cliente anónimo, sin cookies) invalidados por el CRUD de vehículos
+ * del dashboard (etiqueta `cars`, T-15c). `hours` solo acota los cambios hechos fuera del dashboard; un fallo se
+ * cachea solo `minutes` para no dejar los filtros sin opciones una hora.
  */
 export async function getCatalogFacets(): Promise<CatalogFacetRow[]> {
   "use cache";
-  cacheLife("minutes");
   cacheTag(CACHE_TAGS.cars);
 
   try {
@@ -75,11 +75,14 @@ export async function getCatalogFacets(): Promise<CatalogFacetRow[]> {
       .overrideTypes<CatalogFacetRow[], { merge: false }>();
     if (error) {
       console.error("Error fetching catalog facets:", error);
+      cacheLife("minutes");
       return [];
     }
+    cacheLife("hours");
     return data;
   } catch (error) {
     console.error("Error in getCatalogFacets:", error);
+    cacheLife("minutes");
     return [];
   }
 }

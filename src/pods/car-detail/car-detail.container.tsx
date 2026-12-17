@@ -5,7 +5,7 @@ import { mapCarDetailRowToVm } from "./car-detail.mappers";
 import { buildCarDetailMetadata } from "./car-detail.metadata";
 import { CarDetailView } from "./car-detail.component";
 
-// Corre dentro del <Suspense> de la página. getCarBySlug está cacheada ('use cache' + cacheLife("minutes")), así
+// Corre dentro del <Suspense> de la página. getCarBySlug está cacheada ('use cache' + cacheLife("hours")), así
 // que la página y generateMetadata comparten una sola consulta por slug.
 export async function CarDetailContainer({ slug }: { slug: string }) {
   const row = await getCarBySlug(slug);

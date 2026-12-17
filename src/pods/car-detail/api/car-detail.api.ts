@@ -9,12 +9,13 @@ import { CAR_DETAIL_COLUMNS, CAR_DETAIL_FEATURES_ORDER, type CarDetailRow } from
 // con el nombre como desempate. generateStaticParams, en la Fase 4.
 
 /**
- * Coche por slug con sus imágenes y características. Datos públicos (sin cookies) cacheados 1 minuto, como el
- * antiguo `revalidate = 60`. La página y su metadata comparten esta función, así que solo se consulta una vez.
+ * Coche por slug con sus imágenes y características. Datos públicos (sin cookies) cacheados `hours` (plan, Fase 4):
+ * la frescura la dan `updateTag(cars)` y `updateTag(features)`, y la hora solo acota los cambios hechos fuera del
+ * dashboard. Un slug que no existe o un fallo de Supabase se cachean solo `minutes`. La página y su metadata
+ * comparten esta función, así que solo se consulta una vez.
  */
 export async function getCarBySlug(slug: string): Promise<CarDetailRow | null> {
   "use cache";
-  cacheLife("minutes");
   // Muestra los nombres del equipamiento: el CRUD de características del dashboard la invalida (T-15a).
   cacheTag(CACHE_TAGS.features);
   cacheTag(CACHE_TAGS.cars); // La invalida el CRUD de vehículos del dashboard (T-15c).
@@ -34,11 +35,14 @@ export async function getCarBySlug(slug: string): Promise<CarDetailRow | null> {
 
     if (error) {
       console.error("Error fetching car details by slug:", error);
+      cacheLife("minutes");
       return null;
     }
+    cacheLife("hours");
     return data;
   } catch (error) {
     console.error("Error in getCarBySlug:", error);
+    cacheLife("minutes");
     return null;
   }
 }

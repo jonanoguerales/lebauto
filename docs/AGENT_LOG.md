@@ -341,3 +341,8 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 2 · Develop: `h-11`/`min-h-11` en los cinco controles, `motion-safe:` y token en el enlace, `pendingText` por defecto en español · Testing: PASS
 - Con esto T-17 queda completa (T-17a y T-17b).
 - Commit: e28896b
+
+## T-18 · Cache Components en las rutas públicas estáticas
+- Spec: specs/001-lebauto.md (AC-27; sin romper AC-1, AC-11, AC-12)
+- Vuelta 1 · Develop: auditoría de `/`, `/renting`, `/contacto`, `/gestion-de-venta`, `/cargadores` y `not-found` (todas ○, sin sesión ni carga de datos en cliente, 0 peticiones a Supabase por visita); invalidaciones completas; `cacheLife('hours')` en las 6 lecturas públicas cacheadas y `'minutes'` si fallan o el slug no existe (una llamada por ejecución, tests); `partialPrefetching: true` (estable, portada de 19 a 17 peticiones RSC) · Testing: PASS
+- Commit: (ver siguiente)

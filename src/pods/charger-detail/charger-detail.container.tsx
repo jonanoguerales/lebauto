@@ -5,7 +5,7 @@ import { mapChargerDetailRowToVm } from "./charger-detail.mappers";
 import { buildChargerDetailMetadata } from "./charger-detail.metadata";
 import { ChargerDetailView } from "./charger-detail.component";
 
-// Corre dentro del <Suspense> de la página. getChargerBySlug está cacheada ('use cache' + cacheLife("minutes")),
+// Corre dentro del <Suspense> de la página. getChargerBySlug está cacheada ('use cache' + cacheLife("hours")),
 // así que la página y generateMetadata comparten una sola consulta por slug.
 export async function ChargerDetailContainer({ slug }: { slug: string }) {
   const row = await getChargerBySlug(slug);

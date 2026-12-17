@@ -192,7 +192,7 @@ Al terminar cada fase:
 - [x] T-15 Mutaciones del dashboard con Server Actions + updateTag (+ bug deleteCar)
 - [x] T-16 Dashboard con estadísticas reales
 - [x] T-17 Auth solo Supabase, redirects validados
-- [ ] T-18 Cache Components en rutas públicas
+- [x] T-18 Cache Components en rutas públicas
 - [ ] T-19 Catálogo PPR + fichas cacheadas
 - [ ] T-20 Reducir islas de cliente + bundle optimizer
 - [ ] T-21 Formularios React 19 (useActionState, sin JS)
