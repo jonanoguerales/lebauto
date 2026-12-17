@@ -62,6 +62,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-text: var(--destructive-text);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -112,6 +113,9 @@
   --accent-foreground: oklch(0.208 0.04 265.727);
   --destructive: oklch(0.637 0.208 25.326);
   --destructive-foreground: oklch(0.984 0.003 247.858);
+  /* Texto de error sobre --background: 6.4:1 (claro) y 6.9:1 (oscuro), WCAG AA (D-24). --destructive no
+     llega a 4.5:1 como texto (3.8:1 en claro, 2.0:1 en oscuro) y --destructive-foreground es para usar sobre él. */
+  --destructive-text: oklch(0.505 0.213 27.518);
   --ring: oklch(0.711 0.035 256.788);
   --radius: 0.5rem;
   --sidebar-background: oklch(0.985 0 0);
@@ -148,6 +152,7 @@
   --accent-foreground: oklch(0.984 0.003 247.858);
   --destructive: oklch(0.396 0.133 25.721);
   --destructive-foreground: oklch(0.971 0.013 17.376);
+  --destructive-text: oklch(0.704 0.191 22.216);
   --ring: oklch(0.87 0 0);
   --sidebar-background: oklch(0.21 0.006 285.884);
   --sidebar-foreground: oklch(0.968 0.001 286.375);

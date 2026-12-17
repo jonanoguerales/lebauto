@@ -1,20 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { toFormMessage } from "./sign-in.mappers";
+import { SIGN_IN_MESSAGES, toSignInErrorMessage } from "./sign-in.mappers";
 
-// T-02a AC-2 · AC-22 (specs/001-lebauto.md): la página /sign-in lee sus searchParams tipados con PageProps y los convierte en un Message.
-describe("toFormMessage (AC-22)", () => {
-  it("devuelve el error que deja encodedRedirect", () => {
-    expect(toFormMessage({ error: "Credenciales incorrectas" })).toEqual({ error: "Credenciales incorrectas" });
+// T-17b · AC-22 (specs/001-lebauto.md): cualquier fallo de signInWithPassword se traduce a un mensaje en español que
+// no revela si el email existe.
+describe("toSignInErrorMessage (AC-22)", () => {
+  it("credenciales inválidas, email sin confirmar o usuario bloqueado dan el mismo mensaje", () => {
+    for (const code of ["invalid_credentials", "email_not_confirmed", "user_banned", "user_not_found"]) {
+      expect(toSignInErrorMessage({ status: 400, code })).toBe(SIGN_IN_MESSAGES.credentials);
+    }
+    expect(toSignInErrorMessage({ status: 422 })).toBe(SIGN_IN_MESSAGES.credentials);
   });
 
-  it("devuelve success y message", () => {
-    expect(toFormMessage({ success: "Hecho" })).toEqual({ success: "Hecho" });
-    expect(toFormMessage({ message: "Revisa tu correo" })).toEqual({ message: "Revisa tu correo" });
+  it("sin error pero sin sesión da el mensaje de credenciales", () => {
+    expect(toSignInErrorMessage(null)).toBe(SIGN_IN_MESSAGES.credentials);
   });
 
-  it("devuelve null sin mensaje o con valores repetidos", () => {
-    expect(toFormMessage({})).toBeNull();
-    expect(toFormMessage({ error: ["a", "b"] })).toBeNull();
-    expect(toFormMessage({ otro: "x" })).toBeNull();
+  it("el límite de peticiones tiene su propio mensaje", () => {
+    expect(toSignInErrorMessage({ status: 429, code: "over_request_rate_limit" })).toBe(SIGN_IN_MESSAGES.rateLimited);
+    expect(toSignInErrorMessage({ code: "over_request_rate_limit" })).toBe(SIGN_IN_MESSAGES.rateLimited);
+  });
+
+  it("servicio caído o sin red no culpa a la contraseña", () => {
+    expect(toSignInErrorMessage({ status: 500, code: "unexpected_failure" })).toBe(SIGN_IN_MESSAGES.unavailable);
+    expect(toSignInErrorMessage({ status: 503 })).toBe(SIGN_IN_MESSAGES.unavailable);
+    expect(toSignInErrorMessage({ status: 0 })).toBe(SIGN_IN_MESSAGES.unavailable);
+    expect(toSignInErrorMessage({})).toBe(SIGN_IN_MESSAGES.unavailable);
   });
 });

@@ -334,3 +334,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: borradas las 3 páginas, `actions.ts`, `/auth/callback` (sin uso) y `safe-internal-path`; `DashboardGate` (`requireAdmin`: sin sesión → `/sign-in`, no admin → «Acceso denegado» con `signOut`) dentro de `<Suspense>` con skeleton del marco (rutas siguen ◐); `core/auth/sign-out.ts`; el proxy copia cookies y cabeceras anti-caché a sus redirecciones · Testing: FAIL (D-13: cambiar `children` en el layout no impide que las páginas se ejecuten; un no-admin recibía los datos del dashboard en el payload RSC, reproducido con Next 16.4.6)
 - Vuelta 2 · Develop: `requireAdmin` con `cache()` de React y comprobación en los 4 containers del dashboard antes de cargar datos (excepción autorizada a un pod por tarea: una línea por pod + test); forzado temporal confirma 0 consultas para un no-admin · Testing: PASS (reproducción con el patrón nuevo: sin datos y una sola RPC por petición)
 - Commit: 508a15c
+
+## T-17b · Login y cierre de sesión
+- Spec: specs/001-lebauto.md (AC-22, AC-23, AC-29)
+- Vuelta 1 · Develop: `signInAction` con el cliente de servidor común y `useActionState` (Zod 4 con `z.flattenError`, 3 mensajes genéricos que no revelan si la cuenta existe, log sin email); `core/supabase/server.ts` respeta `maxAge` (persistente al guardar, `Max-Age=0` al borrar); formulario en español con `autocomplete`, `aria-*`, foco al error y funcionamiento sin JS; token `--destructive-text` (≥ 6,4:1); `AuthButton` Server Component con `<form action={signOut}>` y email desde `DashboardGate`; fuera `encoded-redirect.ts`; `/sign-in` pasa de ƒ a ○ (aceptado por el Orquestador) · Testing: FAIL (D-23: botones, campos y enlace de 40 px o menos; D-24: animación sin `motion-safe` y color fijo en «Volver a inicio»)
+- Vuelta 2 · Develop: `h-11`/`min-h-11` en los cinco controles, `motion-safe:` y token en el enlace, `pendingText` por defecto en español · Testing: PASS
+- Con esto T-17 queda completa (T-17a y T-17b).
+- Commit: (ver siguiente)

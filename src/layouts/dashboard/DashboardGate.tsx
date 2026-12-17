@@ -18,5 +18,5 @@ export async function DashboardGate({ children }: { children: React.ReactNode })
     if (access.reason === "unauthenticated") redirect("/sign-in");
     return <AccessDenied />;
   }
-  return <DashboardLayout>{children}</DashboardLayout>;
+  return <DashboardLayout email={access.user.email}>{children}</DashboardLayout>;
 }

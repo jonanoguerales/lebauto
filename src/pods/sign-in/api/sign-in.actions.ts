@@ -1,49 +1,34 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createServerClient } from "@supabase/ssr";
-import { getPublicEnv } from "@/core/env.public";
-import { encodedRedirect } from "@/core/auth/encoded-redirect";
+import { z } from "zod";
+import { createClient } from "@/core/supabase/server";
+import { toSignInErrorMessage } from "../sign-in.mappers";
+import { signInSchema, type SignInState } from "../sign-in.schema";
 
-// Inicio de sesión (AC-22): con éxito va a /dashboard; si falla vuelve a /sign-in con ?error=… en la URL, que la
-// página pinta en el HTML para que se vea sin JavaScript.
-export const signInAction = async (formData: FormData) => {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+/**
+ * Inicio de sesión (AC-22) para `useActionState`. Con éxito va a /dashboard; si falla devuelve el estado con el
+ * error, que React pinta también sin JavaScript (el formulario se envía como POST y el servidor responde con la
+ * página ya renderizada con ese estado).
+ * Usa el cliente de servidor común: guarda las cookies de sesión con sus opciones (core/supabase/server.ts).
+ */
+export async function signInAction(_prev: SignInState, formData: FormData): Promise<SignInState> {
+  const rawEmail = formData.get("email");
+  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
 
-  const cookieStore = await cookies();
-
-  const env = getPublicEnv();
-  // Cliente propio del login: guarda las cookies con sus opciones completas (el de core/supabase/server
-  // las convierte en cookies de sesión). Unificarlo con el de core/supabase/server es T-17.
-  const supabase = createServerClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        },
-      },
-    }
-  );
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (error || !data.session) {
-    return encodedRedirect(
-      "error",
-      "/sign-in",
-      error?.message || "Error en la autenticación"
-    );
+  const parsed = signInSchema.safeParse({ email: rawEmail, password: formData.get("password") });
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors, email };
   }
 
-  return redirect("/dashboard");
-};
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+
+  if (error || !data.session) {
+    // Solo el código técnico, sin el email ni el mensaje de Supabase (que puede incluirlo).
+    console.error("Error al iniciar sesión:", error?.code ?? error?.name ?? "sin sesión", error?.status ?? "");
+    return { status: "error", message: toSignInErrorMessage(error), email: parsed.data.email };
+  }
+
+  redirect("/dashboard");
+}

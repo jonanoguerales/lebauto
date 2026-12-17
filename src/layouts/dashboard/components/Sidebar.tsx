@@ -7,7 +7,6 @@ import { cn } from "@/common/helpers/cn"
 import { LayoutDashboard, Car, Menu, X, ListTodo, Zap } from "lucide-react" 
 import { Button } from "@/common/components/ui/button"
 import { useState } from "react"
-import AuthButton from "./AuthButton"
 
 const navItems: { title: string; href: Route; icon: typeof LayoutDashboard }[] = [
   {
@@ -32,7 +31,9 @@ const navItems: { title: string; href: Route; icon: typeof LayoutDashboard }[] =
   },
 ]
 
-export function Sidebar() {
+// `account` llega del servidor (AuthButton, Server Component con el email del usuario): al pasarlo como slot
+// no se convierte en código de cliente aunque Sidebar sea una isla.
+export function Sidebar({ account }: { account: React.ReactNode }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
 
@@ -72,7 +73,7 @@ export function Sidebar() {
               </Link>
             ))}
           </nav>
-            <AuthButton />
+          {account}
         </div>
       </div>
     </>

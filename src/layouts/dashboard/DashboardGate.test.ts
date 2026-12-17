@@ -55,4 +55,11 @@ describe("DashboardGate (AC-23, D-13)", () => {
     expect(element.props.children).toBe(page);
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
+
+  // T-17b · AC-29: el email del botón de cerrar sesión sale del usuario validado en el servidor, no del navegador.
+  it("pasa al marco el email del admin validado en el servidor", async () => {
+    mocks.requireAdmin.mockResolvedValue({ ok: true, user: { id: "u1", email: "admin@example.invalid" } });
+    const element = (await renderGate()) as ReactElement<{ email?: string }>;
+    expect(element.props.email).toBe("admin@example.invalid");
+  });
 });
