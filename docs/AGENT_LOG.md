@@ -340,4 +340,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `signInAction` con el cliente de servidor común y `useActionState` (Zod 4 con `z.flattenError`, 3 mensajes genéricos que no revelan si la cuenta existe, log sin email); `core/supabase/server.ts` respeta `maxAge` (persistente al guardar, `Max-Age=0` al borrar); formulario en español con `autocomplete`, `aria-*`, foco al error y funcionamiento sin JS; token `--destructive-text` (≥ 6,4:1); `AuthButton` Server Component con `<form action={signOut}>` y email desde `DashboardGate`; fuera `encoded-redirect.ts`; `/sign-in` pasa de ƒ a ○ (aceptado por el Orquestador) · Testing: FAIL (D-23: botones, campos y enlace de 40 px o menos; D-24: animación sin `motion-safe` y color fijo en «Volver a inicio»)
 - Vuelta 2 · Develop: `h-11`/`min-h-11` en los cinco controles, `motion-safe:` y token en el enlace, `pendingText` por defecto en español · Testing: PASS
 - Con esto T-17 queda completa (T-17a y T-17b).
-- Commit: (ver siguiente)
+- Commit: e28896b
