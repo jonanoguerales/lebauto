@@ -351,4 +351,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-9, AC-10, AC-12, AC-27)
 - Decisión del humano (T-19): el catálogo espera a los datos para verse sin JS (se hace en T-19b); spec, plan y skill `nextjs-rendering-strategy` actualizados y alineados con la etiqueta global por tabla.
 - Vuelta 1 · Develop: `generateStaticParams` (cliente anónimo, marcador si la tabla está vacía o falla) y `ensureStatic = "navigation"` en las dos fichas: 12 coches y 6 cargadores ○ 1h/1d, slug nuevo renderizado en bloque, inexistente → HTTP 404; fuera `instant = false`, el `<Suspense>` y los skeletons; `maybeSingle()` sin `console.error` en el no-encontrado; perfil 1d/1w explicado (Footer `cacheLife("days")`) · Testing: PASS (observaciones a PENDIENTES: 404 en blanco sin JS por Next, sin indicador al navegar a slugs nuevos, e2e del 404)
-- Commit: pendiente
+- Commit: d943a2b
