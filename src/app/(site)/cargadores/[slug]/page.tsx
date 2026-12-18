@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import {
   ChargerDetailContainer,
-  ChargerDetailSkeleton,
   getChargerDetailMetadata,
+  getChargerStaticParams,
 } from "@/pods/charger-detail";
 
-// Exclusión deliberada de Cache Components (Fase 4: generateStaticParams + 'use cache' + cacheTag): sin
-// generateStaticParams la ruta no se conoce al prerenderizar y `usePathname()` del Navbar (layout compartido)
-// bloquearía. Envolver el Navbar en <Suspense> lo sacaría del HTML de todas las páginas públicas (sin JS no se ve).
-export const instant = false;
+// Ficha entera estática: los slugs del build se prerenderizan y uno nuevo se renderiza completo en su primera
+// visita (sin enviar antes un shell con fallback) y queda cacheado. Así notFound() llega con estado HTTP 404.
+export const ensureStatic = "navigation";
+
+export function generateStaticParams() {
+  return getChargerStaticParams();
+}
 
 export async function generateMetadata({
   params,
@@ -26,9 +28,7 @@ export default async function ChargerDetailPage({
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8 mt-16 md:mt-24">
-        <Suspense fallback={<ChargerDetailSkeleton />}>
-          <ChargerDetailContainer slug={slug} />
-        </Suspense>
+        <ChargerDetailContainer slug={slug} />
       </div>
     </div>
   );

@@ -39,9 +39,9 @@ invalidan por etiqueta (`cacheTag`) cuando el dashboard los modifica (`updateTag
 |---|---|---|
 | `/` | Estática | Secciones «eléctricos» y «cargadores» con datos `'use cache'` + `cacheTag('cars')` / `cacheTag('chargers')`. Sin `useEffect`. |
 | `/renting`, `/contacto`, `/gestion-de-venta`, `not-found` | Estáticas | Los formularios son islas; envían por Server Action. |
-| `/coches-segunda-mano?…` | PPR | Cabecera, filtros (opciones cacheadas) y layout en el shell; **resultados** en `<Suspense>` leyendo `searchParams` y filtrando **en el servidor**. |
-| `/coches-segunda-mano/[slug]` | Estática por slug | `generateStaticParams` + datos `'use cache'` con `cacheTag('car:<id>')`, `cacheLife('hours')`. `generateMetadata` reutiliza la misma función. `notFound()` si no existe. |
-| `/cargadores`, `/cargadores/[slug]` | Estáticas | Igual que arriba con `cacheTag('chargers')` / `cacheTag('charger:<id>')`. |
+| `/coches-segunda-mano?…` | Dinámica que espera a los datos | El listado va renderizado en el HTML (visible sin JS, decisión del humano en T-19): sin `<Suspense>` alrededor de los resultados; filtra **en el servidor** leyendo `searchParams` con la consulta `'use cache'` por filtros/orden/página (cliente anónimo, `cacheTag('cars')`). Skeleton solo en las recargas en cliente. |
+| `/coches-segunda-mano/[slug]` | Estática por slug | `generateStaticParams` + datos `'use cache'` con `cacheTag('cars')` (+ `features`), `cacheLife('hours')`. Una etiqueta global por tabla porque el slug cambia al editar (`core/cache/tags.ts`). `generateMetadata` reutiliza la misma función. `export const ensureStatic = "navigation"` (16.4+): la ruta sale entera en el prerender y un slug nuevo espera al render, así `notFound()` responde HTTP 404. Si la tabla está vacía, `generateStaticParams` devuelve un marcador (no puede ser `[]`). |
+| `/cargadores`, `/cargadores/[slug]` | Estáticas | Igual que arriba con `cacheTag('chargers')` (también `ensureStatic`). |
 | `/sign-in` | Estática | La redirección «con sesión → /dashboard» la hace `proxy.ts`. |
 | `/dashboard/**` | Dinámica | Layout del dashboard comprueba usuario + admin en el servidor y hace streaming; tablas en `<Suspense>`. Mutaciones con Server Actions + `updateTag`. |
 | `/api/chat` | Route handler dinámico | Zod + límite de peticiones. |

@@ -113,8 +113,8 @@ Siguiendo las skills `nextjs-rendering-strategy` y `next-cache-components-*`:
 | Ruta | Estrategia |
 |---|---|
 | `/`, `/renting`, `/contacto`, `/gestion-de-venta`, `not-found` | Estáticas (○). Las secciones "eléctricos" y "cargadores" de la home pasan a `'use cache'` con `cacheTag('cars')`, sin `useEffect`. |
-| `/coches-segunda-mano` | Shell estático + `<Suspense>` con skeleton; los resultados son dinámicos según `searchParams` (PPR). |
-| `/coches-segunda-mano/[slug]`, `/cargadores/[slug]` | `generateStaticParams` + `'use cache'` + `cacheTag('car:'+id)` y `cacheLife('hours')`. Metadata y página comparten la consulta. |
+| `/coches-segunda-mano` | ~~Shell estático + `<Suspense>` con skeleton (PPR)~~ → **render que espera a los datos** (el listado en el HTML, visible sin JS; decisión del humano, T-19) con la consulta cacheada por filtros/orden/página (`'use cache'`, cliente anónimo, `cacheTag('cars')`). El skeleton queda para las recargas en cliente (AC-8). |
+| `/coches-segunda-mano/[slug]`, `/cargadores/[slug]` | `generateStaticParams` + `'use cache'` + `cacheTag('cars')`/`cacheTag('chargers')` (una etiqueta global por tabla: el slug cambia al editar, ver `core/cache/tags.ts`) y `cacheLife('hours')`. Slug inexistente → HTTP 404. Metadata y página comparten la consulta. |
 | `/dashboard/**` | SSR dinámico con streaming. Se comprueba el usuario en el layout del dashboard (no en el layout raíz). |
 
 - Las islas `'use client'` quedan solo en filtros, galería, simulador de financiación, chatbot, diálogos y gráficos. El objetivo es bajar de 82 a unas 25.
@@ -193,7 +193,9 @@ Al terminar cada fase:
 - [x] T-16 Dashboard con estadísticas reales
 - [x] T-17 Auth solo Supabase, redirects validados
 - [x] T-18 Cache Components en rutas públicas
-- [ ] T-19 Catálogo PPR + fichas cacheadas
+- [ ] T-19 Catálogo + fichas cacheadas
+  - [x] T-19a Fichas de coche y cargador: `generateStaticParams`, sin `instant = false`, 404 real
+  - [ ] T-19b Catálogo visible sin JS con consulta cacheada por filtros
 - [ ] T-20 Reducir islas de cliente + bundle optimizer
 - [ ] T-21 Formularios React 19 (useActionState, sin JS)
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes

@@ -346,3 +346,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-27; sin romper AC-1, AC-11, AC-12)
 - Vuelta 1 · Develop: auditoría de `/`, `/renting`, `/contacto`, `/gestion-de-venta`, `/cargadores` y `not-found` (todas ○, sin sesión ni carga de datos en cliente, 0 peticiones a Supabase por visita); invalidaciones completas; `cacheLife('hours')` en las 6 lecturas públicas cacheadas y `'minutes'` si fallan o el slug no existe (una llamada por ejecución, tests); `partialPrefetching: true` (estable, portada de 19 a 17 peticiones RSC) · Testing: PASS
 - Commit: 5ed7b25
+
+## T-19a · Fichas de coche y cargador prerenderizadas con 404 real
+- Spec: specs/001-lebauto.md (AC-9, AC-10, AC-12, AC-27)
+- Decisión del humano (T-19): el catálogo espera a los datos para verse sin JS (se hace en T-19b); spec, plan y skill `nextjs-rendering-strategy` actualizados y alineados con la etiqueta global por tabla.
+- Vuelta 1 · Develop: `generateStaticParams` (cliente anónimo, marcador si la tabla está vacía o falla) y `ensureStatic = "navigation"` en las dos fichas: 12 coches y 6 cargadores ○ 1h/1d, slug nuevo renderizado en bloque, inexistente → HTTP 404; fuera `instant = false`, el `<Suspense>` y los skeletons; `maybeSingle()` sin `console.error` en el no-encontrado; perfil 1d/1w explicado (Footer `cacheLife("days")`) · Testing: PASS (observaciones a PENDIENTES: 404 en blanco sin JS por Next, sin indicador al navegar a slugs nuevos, e2e del 404)
+- Commit: pendiente

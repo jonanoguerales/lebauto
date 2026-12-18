@@ -33,6 +33,9 @@ contra estos criterios en las zonas que toque.
   es fecha de alta descendente con desempate por `id` para que las páginas sean estables (decisión del humano, T-14).
 - AC-7 Sin resultados → estado vacío con la opción de limpiar filtros.
 - AC-8 Mientras se recarga el listado al cambiar un filtro se ve un skeleton con la forma de las tarjetas.
+  **[mejora]** La primera carga envía el listado ya renderizado en el HTML: el catálogo se ve **sin JavaScript**
+  (filtros en la URL, paginación con enlaces). El servidor espera a los datos en vez de mandar un skeleton en
+  streaming; la consulta se cachea por filtros, orden y página para que la espera sea corta (decisión del humano, T-19).
 
 ### Ficha de coche (`/coches-segunda-mano/[slug]`)
 - AC-9 Muestra galería de imágenes, datos principales (marca, modelo, año, km, combustible, precio…),
@@ -40,12 +43,12 @@ contra estos criterios en las zonas que toque.
   formas de contacto.
   **[mejora]** El equipamiento se muestra agrupado por tipo, en un orden fijo guardado en la base de datos
   (`features.position`), no por orden alfabético (decisión del humano, T-14).
-- AC-10 Metadatos SEO propios (título y descripción del coche). Un slug inexistente devuelve la página 404.
+- AC-10 Metadatos SEO propios (título y descripción del coche). Un slug inexistente devuelve la página 404 **con estado HTTP 404** **[mejora, T-19]**.
 
 ### Cargadores (`/cargadores`, `/cargadores/[slug]`)
 - AC-11 Listado de cargadores con tarjeta (nombre, potencia kW, conector, precio, categoría home/community/business).
 - AC-12 Ficha de cargador con descripción, características, eficiencia, dimensiones, peso, garantía y notas de
-  compatibilidad; metadatos SEO; 404 si no existe.
+  compatibilidad; metadatos SEO; 404 si no existe (estado HTTP 404, **[mejora, T-19]**).
 
 ### Páginas de contenido
 - AC-13 `/renting` muestra hero, ofertas destacadas, servicios incluidos, proceso, FAQ y llamada a la acción.

@@ -5,8 +5,9 @@ import { mapCarDetailRowToVm } from "./car-detail.mappers";
 import { buildCarDetailMetadata } from "./car-detail.metadata";
 import { CarDetailView } from "./car-detail.component";
 
-// Corre dentro del <Suspense> de la página. getCarBySlug está cacheada ('use cache' + cacheLife("hours")), así
-// que la página y generateMetadata comparten una sola consulta por slug.
+// Sin <Suspense> por encima: la ficha se prerenderiza entera (ensureStatic = "navigation" en la página), así que
+// notFound() se decide antes de enviar la respuesta y llega con estado HTTP 404 (AC-10). getCarBySlug está
+// cacheada ('use cache'), así que la página y generateMetadata comparten una sola consulta por slug.
 export async function CarDetailContainer({ slug }: { slug: string }) {
   const row = await getCarBySlug(slug);
 

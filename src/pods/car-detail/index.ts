@@ -1,2 +1,2 @@
 export { CarDetailContainer, getCarDetailMetadata } from "./car-detail.container";
-export { CarDetailSkeleton } from "./components/CarDetailSkeleton";
+export { getCarStaticParams } from "./api/car-detail.api";
