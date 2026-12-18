@@ -357,4 +357,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-3 a AC-8, AC-27, AC-34)
 - Vuelta 1 · Develop: página sin `<Suspense>` con `instant = false` (patrón «blocking page» de Next 16.4): el listado, el contador y el estado vacío van en el HTML (sin `<template>` ni `$RC`), catálogo de ◐ a ƒ; `getCatalogPage` con cliente anónimo y `'use cache'` (`cacheTag('cars')`, `hours`/`minutes`) sobre filtros normalizados (`canonicalCatalogFilters`); fuera `CatalogPageSkeleton` y `CarFiltersSkeleton`, se mantiene el skeleton de recarga; segunda visita en 12–19 ms · Testing: PASS (contadores contrastados con SELECT, URLs raras sin romper; observaciones a PENDIENTES)
 - Con esto T-19 queda completa (T-19a y T-19b).
-- Commit: pendiente
+- Commit: 2a38805
