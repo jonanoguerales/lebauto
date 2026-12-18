@@ -3,9 +3,9 @@ import { mapCarRowsToCatalogCars, mapFacetRowsToCatalogFacets } from "./car-cata
 import { parseCatalogUrl, toUrlSearchParams } from "./car-catalog.url";
 import { CarCatalog } from "./car-catalog.component";
 
-// Corre dentro del <Suspense> de la página, así que el shell sigue siendo estático (◐). Filtra, ordena y pagina en
-// Supabase con la query de la URL (AC-4 a AC-6): el HTML del servidor ya sale con la página pedida. Las opciones
-// de los filtros salen de una consulta de facetas cacheada que no depende de los filtros activos.
+// Lee la query de la URL fuera de `<Suspense>`: la página espera a los datos y el HTML ya sale con el listado pedido
+// (AC-8). Filtra, ordena y pagina en Supabase (AC-4 a AC-6) con una consulta cacheada por filtros, orden y página;
+// las opciones de los filtros salen de otra consulta cacheada que no depende de los filtros activos.
 export async function CarCatalogContainer({
   searchParams,
 }: Pick<PageProps<"/coches-segunda-mano">, "searchParams">) {

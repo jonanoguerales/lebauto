@@ -193,9 +193,9 @@ Al terminar cada fase:
 - [x] T-16 Dashboard con estadísticas reales
 - [x] T-17 Auth solo Supabase, redirects validados
 - [x] T-18 Cache Components en rutas públicas
-- [ ] T-19 Catálogo + fichas cacheadas
+- [x] T-19 Catálogo + fichas cacheadas
   - [x] T-19a Fichas de coche y cargador: `generateStaticParams`, sin `instant = false`, 404 real
-  - [ ] T-19b Catálogo visible sin JS con consulta cacheada por filtros
+  - [x] T-19b Catálogo visible sin JS con consulta cacheada por filtros
 - [ ] T-20 Reducir islas de cliente + bundle optimizer
 - [ ] T-21 Formularios React 19 (useActionState, sin JS)
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes

@@ -52,7 +52,7 @@ invalidan por etiqueta (`cacheTag`) cuando el dashboard los modifica (`updateTag
 - `src/proxy.ts`: `matcher` limitado a `/dashboard/:path*` y `/sign-in` (las páginas públicas no pagan `getUser()`).
 
 ## Cómo se comprueba (Testing, D-28)
-- `pnpm build` y revisar la tabla de rutas: contenido estático (○), PPR (◐) para el catálogo, dashboard dinámico.
+- `pnpm build` y revisar la tabla de rutas: contenido estático (○), fichas `[slug]` ○ por slug, catálogo ƒ (espera a los datos para verse sin JS, decisión de T-19, con lecturas `'use cache'`), dashboard ◐.
   Si una ruta que debería ser estática sale dinámica, es FAIL: encuentra qué lee la petición.
 - Buscar `'use client'` en el diff: cada uno debe ser una isla justificada.
 - Buscar `useEffect` con `fetch`/Supabase: no debe haber carga de datos desde el cliente.

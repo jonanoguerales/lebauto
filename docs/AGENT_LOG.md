@@ -352,3 +352,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Decisión del humano (T-19): el catálogo espera a los datos para verse sin JS (se hace en T-19b); spec, plan y skill `nextjs-rendering-strategy` actualizados y alineados con la etiqueta global por tabla.
 - Vuelta 1 · Develop: `generateStaticParams` (cliente anónimo, marcador si la tabla está vacía o falla) y `ensureStatic = "navigation"` en las dos fichas: 12 coches y 6 cargadores ○ 1h/1d, slug nuevo renderizado en bloque, inexistente → HTTP 404; fuera `instant = false`, el `<Suspense>` y los skeletons; `maybeSingle()` sin `console.error` en el no-encontrado; perfil 1d/1w explicado (Footer `cacheLife("days")`) · Testing: PASS (observaciones a PENDIENTES: 404 en blanco sin JS por Next, sin indicador al navegar a slugs nuevos, e2e del 404)
 - Commit: d943a2b
+
+## T-19b · Catálogo visible sin JavaScript con consulta cacheada por filtros
+- Spec: specs/001-lebauto.md (AC-3 a AC-8, AC-27, AC-34)
+- Vuelta 1 · Develop: página sin `<Suspense>` con `instant = false` (patrón «blocking page» de Next 16.4): el listado, el contador y el estado vacío van en el HTML (sin `<template>` ni `$RC`), catálogo de ◐ a ƒ; `getCatalogPage` con cliente anónimo y `'use cache'` (`cacheTag('cars')`, `hours`/`minutes`) sobre filtros normalizados (`canonicalCatalogFilters`); fuera `CatalogPageSkeleton` y `CarFiltersSkeleton`, se mantiene el skeleton de recarga; segunda visita en 12–19 ms · Testing: PASS (contadores contrastados con SELECT, URLs raras sin romper; observaciones a PENDIENTES)
+- Con esto T-19 queda completa (T-19a y T-19b).
+- Commit: pendiente

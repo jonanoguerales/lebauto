@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalogQueryPlan, CATALOG_PAGE_SIZE, normalizeBound, quotePostgrestList } from "./car-catalog.query";
+import {
+  buildCatalogQueryPlan,
+  canonicalCatalogFilters,
+  CATALOG_PAGE_SIZE,
+  normalizeBound,
+  quotePostgrestList,
+} from "./car-catalog.query";
 
 // T-14b · AC-4 a AC-6 y AC-34: filtros, orden y página se traducen a la consulta de Supabase (PostgREST). La
 // semántica es la del antiguo `filterCars`: O dentro de un filtro, Y entre filtros, límites incluidos, marca O
@@ -155,5 +161,25 @@ describe("límites de rango que admite la columna", () => {
     expect(normalizeBound("price", "gte", 1e21)).toBe("none");
     expect(normalizeBound("year", "gte", -99999)).toBe("all");
     expect(normalizeBound("doors", "lte", -40000)).toBe("none");
+  });
+});
+
+// T-19b · AC-8: la caché del listado usa los filtros como clave; la misma búsqueda escrita de dos formas comparte entrada.
+describe("canonicalCatalogFilters", () => {
+  it("AC-8: ordena claves y valores, quita repetidos, listas vacías y undefined", () => {
+    expect(
+      canonicalCatalogFilters({ fuel: ["Gasolina", "Eléctrico", "Gasolina"], brand: [], minPrice: undefined, maxKm: 0 }),
+    ).toEqual({ fuel: ["Eléctrico", "Gasolina"], maxKm: 0 });
+    expect(JSON.stringify(canonicalCatalogFilters({ fuel: ["B", "A"], color: ["Rojo"] }))).toBe(
+      JSON.stringify(canonicalCatalogFilters({ color: ["Rojo"], fuel: ["A", "B"] })),
+    );
+  });
+
+  it("AC-4: no cambia la consulta (un `in` no depende del orden de sus valores)", () => {
+    const filters = { condition: ["Seminuevo", "KM0"], minYear: 2018 };
+    expect(buildCatalogQueryPlan(canonicalCatalogFilters(filters), "recent", 1).filters).toEqual([
+      { column: "condition", operator: "in", value: '("KM0","Seminuevo")' },
+      { column: "year", operator: "gte", value: 2018 },
+    ]);
   });
 });

@@ -35,7 +35,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Potencia de cargadores sin formato español («7.4 kW»); `{x && …}` pintaría «0». | `pods/charger-detail` | T-09 | Fase 5 |
 | [ ] | Imagen OG del listado de cargadores (`/cargadores/cargador-opengraph.png`) no existe. | `/cargadores` | T-09 | Fase 5 (SEO) |
 | [ ] | JSON-LD de la portada con teléfono y dirección de ejemplo. | `pods/home/home.data.ts` | plan | Fase 5 (SEO) |
-| [ ] | El catálogo **no se ve sin JavaScript**: con PPR el listado va en streaming dentro de `<Suspense>` y sin JS solo queda el skeleton (los datos sí están en el HTML). Heredado. Decisión del humano (T-19): esperar a los datos para que se vea sin JS. | `/coches-segunda-mano` | T-19b |
+| [x] | El catálogo **no se ve sin JavaScript**: con PPR el listado va en streaming dentro de `<Suspense>` y sin JS solo queda el skeleton (los datos sí están en el HTML). Heredado. Decisión del humano (T-19): esperar a los datos para que se vea sin JS. | `/coches-segunda-mano` | T-19b (resuelto: listado en el HTML, `instant = false`) |
 | [ ] | Con respuestas de más de 500 ms el listado provoca CLS 0,43–0,55 al llegar los resultados (valorar `min-block-size` mientras la transición está pendiente); cambiar de página con los enlaces no muestra el skeleton; «Ver resultados (N)» del móvil muestra el total anterior mientras carga. | `pods/car-catalog` | T-19/T-22 |
 | [ ] | Si Supabase falla, el catálogo muestra «No se encontraron vehículos» como si no hubiera resultados; falta un estado de error propio. | `pods/car-catalog` | T-25 |
 
@@ -106,7 +106,11 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | Unificar `CarRow` con las columnas del concesionario (T-14a; los tipos `Database` generados siguen pendientes). | `lib/definitions.ts` | T-14a |
 | [x] | `cacheTag`/invalidación auditados y completos; `cacheLife('hours')` en las lecturas públicas (`minutes` si falla); `partialPrefetching: true` (resuelto en T-18). Los `instant = false` de las fichas pasan a T-19. | rutas | T-18 |
 | [x] | Fichas `[slug]`: `generateStaticParams`, sin `instant = false`, sin `console.error` en el no-encontrado (`maybeSingle`); plan y skill alineados con la etiqueta global por tabla; el perfil 1d/1w de `/contacto`, `/renting`, `/gestion-de-venta` y las plantillas `[slug]` viene de `cacheLife("days")` en `getCurrentYear()` del Footer (resuelto en T-19a). | fichas, docs | T-19a |
-| [ ] | `getCatalogPage` lee datos públicos con el cliente de servidor con cookies: cliente anónimo y caché por filtros/orden/página. | `pods/car-catalog` | T-19b |
+| [x] | `getCatalogPage` con cliente anónimo y `'use cache'` por filtros/orden/página normalizados (resuelto en T-19b). | `pods/car-catalog` | T-19b |
+| [ ] | Navegar en cliente hacia el catálogo desde otra página ya no muestra skeleton (la ruta bloquea): se queda la página anterior hasta que llega. Valorar indicador con `useLinkStatus` o `ViewTransition`. | `/coches-segunda-mano` | T-22 |
+| [ ] | Cada combinación de la query del catálogo crea una entrada de caché; valores inventados pueden expulsar entradas buenas del LRU. Descartar en `parseCatalogUrl` los valores que no estén en las facetas o limitar número/longitud. | `pods/car-catalog` | T-25 |
+| [ ] | Comprobar la paginación con enlaces sin JS cuando haya más de 12 coches (e2e con datos de prueba que se borren). | `e2e/` | T-26 |
+| [ ] | El build muestra 1d/1w para el catálogo (ƒ) aunque el listado usa `hours` (informativo; seguramente del Footer). | `/coches-segunda-mano` | T-23 |
 | [ ] | El 404 cacheado de un slug inexistente sale con `s-maxage=60, stale-while-revalidate=3540`: si se crea un coche con ese slug fuera del dashboard (sin `updateTag`), la CDN puede servir el 404 hasta una hora. | fichas `[slug]` | T-25 |
 | [ ] | Falta e2e que compruebe el estado 404 de las fichas y el HTML completo de una ficha existente sin JS (D-34). | `e2e/` | T-26 |
 | [ ] | Renombrar o borrar una característica en `/dashboard/caracteristicas` no regenera los documentos del chatbot (`documentos`) de los coches que la tienen (la ficha sí se refresca). | `pods/dashboard-features`, chatbot | T-24 |

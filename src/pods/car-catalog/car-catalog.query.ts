@@ -104,6 +104,25 @@ export function quotePostgrestList(values: string[]): string {
   return `(${values.map((value) => `"${value.replace(/["\\]/g, (char) => `\\${char}`)}"`).join(",")})`;
 }
 
+/**
+ * Mismos filtros escritos de otra forma → mismo objeto, para que compartan entrada en la caché del listado (la clave
+ * es la serialización de los argumentos, que respeta el orden): claves en orden alfabético, sin listas vacías ni
+ * `undefined`, y cada lista ordenada y sin repetidos (un `in` no depende del orden). `fuel=A,B` y `fuel=B,A` son la
+ * misma consulta.
+ */
+export function canonicalCatalogFilters(filters: FiltersData): FiltersData {
+  const canonical: FiltersData = {};
+  for (const key of Object.keys(filters).sort() as (keyof FiltersData)[]) {
+    const value = filters[key];
+    if (Array.isArray(value)) {
+      if (value.length > 0) Object.assign(canonical, { [key]: [...new Set(value)].sort() });
+    } else if (value !== undefined) {
+      Object.assign(canonical, { [key]: value });
+    }
+  }
+  return canonical;
+}
+
 export function buildCatalogQueryPlan(
   filters: FiltersData,
   sort: CatalogSort,

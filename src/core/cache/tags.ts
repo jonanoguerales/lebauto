@@ -10,10 +10,9 @@ export const CACHE_TAGS = {
    */
   chargers: "chargers",
   /**
-   * Toda lectura cacheada de coches: ficha, eléctricos de la portada y opciones de los filtros del catálogo.
-   * Basta una por el mismo motivo: el slug cambia al editar marca, modelo, km o año, así que una etiqueta por slug
-   * no invalidaría la ficha antigua, y portada y filtros dependen de cualquier coche. La página del catálogo no
-   * está cacheada (lee la sesión con el cliente de servidor), así que no necesita etiqueta.
+   * Toda lectura cacheada de coches: ficha, eléctricos de la portada y listado y opciones de los filtros del
+   * catálogo. Basta una por el mismo motivo: el slug cambia al editar marca, modelo, km o año, así que una etiqueta
+   * por slug no invalidaría la ficha antigua, y portada, listado y filtros dependen de cualquier coche.
    */
   cars: "cars",
 } as const;
