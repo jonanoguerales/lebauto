@@ -1,3 +1,4 @@
+import { Toaster } from "@/common/components/ui/sonner";
 import { SellCarBenefits } from "./components/SellCarBenefits";
 import { SellCarFaq } from "./components/SellCarFaq";
 import { SellCarFinalCta } from "./components/SellCarFinalCta";
@@ -16,6 +17,8 @@ export function SellCar() {
       <ValuationRequest />
       <SellCarFaq items={sellFaqItems} />
       <SellCarFinalCta />
+      {/* Avisos del formulario de tasación (AC-16): el Toaster solo se monta donde se usa (T-20a). */}
+      <Toaster />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(sellCarJsonLd) }} />
     </div>

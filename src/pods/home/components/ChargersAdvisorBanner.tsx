@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/common/components/ui/button";

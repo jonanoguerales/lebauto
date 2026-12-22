@@ -1,5 +1,3 @@
-"use client";
-
 import { Skeleton } from "@/common/components/ui/skeleton";
 
 // Skeleton de la tarjeta en cuadrícula: lo comparten el catálogo y la portada (como CarCardGrid).

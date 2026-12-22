@@ -1,7 +1,6 @@
 import "@/styles/global.css";
 import type { Metadata, Viewport } from "next";
 import { inter } from "@/utils/fonts";
-import { Toaster } from "@/common/components/ui/sonner";
 import { ViewTransition } from "react";
 
 export const metadata: Metadata = {
@@ -45,8 +44,9 @@ export default function RootLayout({
         className={`${inter.className} antialiased flex flex-col min-h-screen overflow-x-hidden bg-background text-foreground`}
       >
         {/* Cada layout de grupo (site, dashboard, auth) pone el único `<main>` de la página. */}
+        {/* Sin Toaster global: solo lo montan las páginas que muestran avisos (contacto, venta, catálogo y
+            dashboard), para no cargar sonner en el resto (T-20a). */}
         <ViewTransition>{children}</ViewTransition>
-        <Toaster />
       </body>
     </html>
   );

@@ -58,6 +58,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Pendiente | Dónde | Destino |
 |---|---|---|---|
+| [ ] | Carrusel de testimonios: la rotación de 5 s no se puede pausar ni respeta `prefers-reduced-motion` (WCAG 2.2.2); puntos sin `aria-current` y de 12 px (< 44 px); avatar con `<img>` en vez de `next/image`. Heredado (visto en T-20a). | `pods/home/components/Testimonials*` | T-22 |
 | [ ] | Galería de la ficha: Enter no abre el visor; el foco no vuelve al cerrar; dos botones de cerrar; controles anidados en `role="button"`; ampliar solo con hover; flechas de 32 px; sin `role="status"`/`aria-roledescription`; slide sin reduced motion; Escape duplicado; scroll bloqueado con `overflow` en `body` (pasar a `<dialog>`). | `pods/car-detail/components/CarGallery*` | Fase 5 |
 | [ ] | Popup del chatbot: no es `<dialog>`, sin nombre accesible ni gestión de foco, no cierra con Esc, mensajes sin `aria-live`, bloqueo de scroll en `body`, botones de 32 px. | `pods/chatbot/components` | Fase 5 |
 | [ ] | Filtros del catálogo: X de etiquetas sin `aria-label`/`type`; `Label` sin asociar en carrocería/puertas/plazas; falta `fieldset`/`legend`; `alt` repetido en la etiqueta medioambiental; marcas sin `aria-expanded`; `h3` antes del `h1`; casillas de 16 px. | `pods/car-catalog/components/filters` | Fase 5 |
@@ -114,8 +115,13 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | El 404 cacheado de un slug inexistente sale con `s-maxage=60, stale-while-revalidate=3540`: si se crea un coche con ese slug fuera del dashboard (sin `updateTag`), la CDN puede servir el 404 hasta una hora. | fichas `[slug]` | T-25 |
 | [ ] | Falta e2e que compruebe el estado 404 de las fichas y el HTML completo de una ficha existente sin JS (D-34). | `e2e/` | T-26 |
 | [ ] | Renombrar o borrar una característica en `/dashboard/caracteristicas` no regenera los documentos del chatbot (`documentos`) de los coches que la tienen (la ficha sí se refresca). | `pods/dashboard-features`, chatbot | T-24 |
-| [ ] | `'use client'` que sobran: SellYourCar, RentingBanner, los dos AdvisorBanner, `CarCardSkeleton`. | `pods/home`, `common` | T-20 |
-| [ ] | sonner suma ~45 KB a todas las páginas (montado en el layout raíz). | `app/layout.tsx` | T-20 |
+| [x] | `'use client'` que sobran: SellYourCar, RentingBanner, los dos AdvisorBanner, `CarCardSkeleton` (resuelto en T-20a; testimonios en servidor con isla mínima). | `pods/home`, `common` | T-20a |
+| [x] | sonner suma ~45 KB a todas las páginas (montado en el layout raíz). Resuelto en T-20a: medía 34,4 KiB; Toaster solo en contacto, venta, catálogo y dashboard. | `app/layout.tsx` | T-20a |
+| [ ] | framer-motion/motion-dom del Navbar y menú móvil: ~113 KiB descomprimidos en todas las rutas públicas; chatbot ~40 KiB en todas (cargar los flows al abrir); framer-motion en la galería de la ficha. Cifras en `docs/BUNDLE.md`. | `layouts/site`, `pods/chatbot`, `pods/car-detail` | T-20b/T-20c |
+| [ ] | El toast de rango inválido de los filtros (`carFilterRanges.ts`) obliga a montar sonner en el catálogo: valorar un error junto al campo y quitar sonner de esa ruta. | `pods/car-catalog` | T-20c/T-21 |
+| [ ] | El Toaster quedó dentro de `<ViewTransition>` del layout raíz (antes fuera): comprobar visualmente que no se captura en las transiciones. | layouts | T-22 |
+| [ ] | zod + react-hook-form en contacto y `/sign-in` (~145 KiB descomprimidos). | formularios | T-21 |
+| [ ] | Actualizar la skill `modern-web-guidance` (instalada 2026_11_16; hay 2026_12_03). | `.claude/skills` | humano / limpieza |
 | [ ] | Retirar `tailwind-v3-compat.css` cuando los `space-*` pasen a `gap`. | `styles` | Fase 5 |
 | [x] | `Pagination` sin usos (usarlo en T-14 o borrarlo). | `common/components/Pagination.tsx` | T-14 (resuelto en T-14b) |
 | [ ] | `CarCardGrid` con dominio dentro de `common/`. | `common/components` | revisar |

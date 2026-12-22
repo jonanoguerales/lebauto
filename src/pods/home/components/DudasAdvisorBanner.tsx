@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@/common/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
