@@ -425,4 +425,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-6, AC-7, AC-8) · directrices D-22, D-26, D-29, D-37
 - Vuelta 1 · Develop: `CatalogCarCard` única de servidor que cambia de forma con container queries (HTML 389 → 330 KiB); vista inicial resuelta con CSS (sin salto lista/cuadrícula al hidratar, también sin JS); listado y paginación con `key` por vista y búsqueda (CLS al ordenar 0,43 → 0); skeleton también en los enlaces del listado (`catalogLinkTarget`); «Ver resultados (cargando…)»; fuera el fundido que dejaba el listado a opacidad 0 sin JS (LCP móvil con red lenta 3088 → 1648 ms). Al quitar el fundido apareció un CLS de 0,042 al hidratar por el acordeón: el Orquestador amplió el alcance y se arregló con una regla que no anima el acordeón antes de medir su altura, más `motion-safe` en sus transiciones · Testing: PASS
 - Con esto T-22d queda completa.
-- Commit: pendiente
+- Commit: 7a468d3
