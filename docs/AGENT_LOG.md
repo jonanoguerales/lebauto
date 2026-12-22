@@ -393,4 +393,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Decisión del Orquestador: el resultado se muestra como mensaje persistente en la página y se quita el toast.
 - Vuelta 1 · Develop: `<form action>` + `useActionState`; action `(prevState, formData)` con Zod 4 (`z.flattenError`, `.trim()`, límites `max`) y estado serializable (`status`, `message`, `fieldErrors`, `values`); los inválidos no llegan a `core/mail`; errores en español junto a cada campo con `aria-invalid`/`aria-describedby`, `autocomplete`, foco al primer error (también sin JS) y región `role="status"`; doble envío evitado; fuera react-hook-form, zodResolver y sonner de `/contacto` (−55,5 KiB gzip); `/contacto` sigue ○ · Testing: FAIL (D-32: tipo `ContactFormData` sin uso)
 - Vuelta 2 · Develop: tipo borrado · Testing: PASS (teléfono por caracteres y redacción de errores → PENDIENTES)
-- Commit: pendiente
+- Commit: 33f2e53
