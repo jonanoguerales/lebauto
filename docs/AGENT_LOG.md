@@ -419,4 +419,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 ## T-22d1 · Accesibilidad de los filtros del catálogo
 - Spec: specs/001-lebauto.md (AC-4, AC-7, AC-34) · directrices D-20, D-21, D-23, D-26
 - Vuelta 1 · Develop: piezas comunes `FilterCheckbox`/`FilterCheckboxGroup`/`FilterSelectRange` (−59 líneas netas); 20 `fieldset`/`legend`; casillas dentro de su `label` en filas de 44 px; selects con etiqueta; marcas con `aria-expanded`/`aria-controls`; h1 primero en el DOM y encabezados sin saltos; etiquetas activas como botón «Quitar filtro: X» de 44 px; error de rango con anuncio derivado del estado (se vacía si la URL cambia desde fuera), `useId()` y hueco reservado (desplazamiento 56 px → 0); objetivos < 44 px de 62/71 a 0/80; mismo filtrado · Testing: PASS
-- Commit: pendiente
+- Commit: dd38c3f
