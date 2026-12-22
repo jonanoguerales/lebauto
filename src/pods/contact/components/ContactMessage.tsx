@@ -1,4 +1,4 @@
-import ContactForm from "./ContactForm";
+import { ContactForm } from "./ContactForm";
 
 // Sección del formulario: el texto es estático y solo el formulario es isla de cliente.
 export function ContactMessage() {

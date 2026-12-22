@@ -1,4 +1,3 @@
-import { Toaster } from "@/common/components/ui/sonner";
 import { ContactFaq } from "./components/ContactFaq";
 import { ContactHero } from "./components/ContactHero";
 import { ContactMessage } from "./components/ContactMessage";
@@ -13,8 +12,6 @@ export function Contact() {
       <ContactMessage />
       <ContactVisit details={contactDetails} mapSrc={contactMapEmbedUrl} />
       <ContactFaq items={contactFaqItems} />
-      {/* Avisos del formulario (AC-15): el Toaster solo se monta en las páginas que los usan (T-20a). */}
-      <Toaster />
     </>
   );
 }

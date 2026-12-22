@@ -1,155 +1,135 @@
 "use client";
 
-import { useTransition } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { contactFormSchema, type ContactFormData } from "../contact.schema";
-import { submitContactForm } from "../api/contact.actions";
-import { toast } from "sonner";
-
-import { Button } from "@/common/components/ui/button";
-import { Input } from "@/common/components/ui/input";
-import { Textarea } from "@/common/components/ui/textarea";
+import { useActionState, useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { SubmitButton } from "@/common/components/SubmitButton";
 import { Card, CardContent } from "@/common/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/common/components/ui/form";
-import { Loader2 } from "lucide-react";
+import { Input } from "@/common/components/ui/input";
+import { Label } from "@/common/components/ui/label";
+import { Textarea } from "@/common/components/ui/textarea";
+import { cn } from "@/common/helpers/cn";
+import { submitContactForm } from "../api/contact.actions";
+import { CONTACT_LIMITS, initialContactState, type ContactField } from "../contact.vm";
 
-export default function ContactForm() {
-  const [isPending, startTransition] = useTransition();
+type FieldConfig = {
+  field: Exclude<ContactField, "message">;
+  label: string;
+  input: ComponentProps<"input">;
+};
 
-  const form = useForm<ContactFormData>({
-    resolver: zodResolver(contactFormSchema),
-    defaultValues: {
-      name: "",
-      surnames: "",
-      email: "",
-      phone: "",
-      message: "",
-    },
+const L = CONTACT_LIMITS;
+const identifier = { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } as const;
+
+const FIELDS: FieldConfig[] = [
+  { field: "name", label: "Nombre", input: { autoComplete: "given-name", minLength: L.name.min, maxLength: L.name.max, placeholder: "Introduce tu nombre" } },
+  { field: "surnames", label: "Apellidos", input: { autoComplete: "family-name", minLength: L.surnames.min, maxLength: L.surnames.max, placeholder: "Introduce tus apellidos" } },
+  { field: "email", label: "Email", input: { type: "email", autoComplete: "email", maxLength: L.email.max, placeholder: "tu@email.com", ...identifier } },
+  { field: "phone", label: "Teléfono", input: { type: "tel", autoComplete: "tel", minLength: L.phone.min, maxLength: L.phone.max, placeholder: "600 123 456" } },
+];
+
+const ORDER: ContactField[] = ["name", "surnames", "email", "phone", "message"];
+const errorId = (field: ContactField) => `contact-${field}-error`;
+
+/**
+ * Formulario de contacto (AC-16, AC-17, AC-18). Isla de cliente solo por `useActionState` y el foco tras enviar.
+ * Es un <form action> con Server Action: sin JavaScript se envía igual y el servidor responde con la página ya
+ * pintada con los errores y los valores. `noValidate`: los mensajes junto a cada campo son siempre los del servidor,
+ * en español, en vez de las burbujas del navegador; `required`/`minLength`/`type` se quedan como pistas.
+ */
+export function ContactForm() {
+  const [state, formAction, isPending] = useActionState(submitContactForm, initialContactState);
+  const fieldRefs = useRef<Partial<Record<ContactField, HTMLInputElement | HTMLTextAreaElement | null>>>({});
+
+  const fieldErrors = state.fieldErrors ?? {};
+  const firstInvalid = ORDER.find((field) => fieldErrors[field]?.length);
+
+  // Con JavaScript, tras un envío con errores el foco va al primer campo inválido, que lee su error
+  // (guía accessible-error-announcement). Cada respuesta es un objeto nuevo: se repite aunque el error no cambie.
+  useEffect(() => {
+    const field = ORDER.find((name) => state.fieldErrors?.[name]?.length);
+    if (field) fieldRefs.current[field]?.focus();
+  }, [state]);
+
+  const fieldProps = (field: ContactField) => ({
+    id: `contact-${field}`,
+    name: field,
+    required: true,
+    defaultValue: state.values[field],
+    // "false" explícito hasta que haya error (Firefox y Safari dan por inválido un `required` vacío).
+    "aria-invalid": Boolean(fieldErrors[field]),
+    "aria-describedby": fieldErrors[field] ? errorId(field) : undefined,
+    // Sin JavaScript, `autofocus` lleva al primer error al cargar la respuesta.
+    autoFocus: firstInvalid === field,
   });
 
-  const onSubmit = (data: ContactFormData) => {
-    startTransition(async () => {
-      const result = await submitContactForm(data);
-
-      if (result.success) {
-        toast.success("✔️ Formulario enviado", { description: result.message });
-        form.reset();
-      } else {
-        toast.error("❌ Error al enviar", { description: result.message || "Por favor, revisa los campos." });
-        if (result.errors) {
-            Object.entries(result.errors).forEach(([key, value]) => {
-                if (value && value[0]) {
-                    form.setError(key as keyof ContactFormData, {
-                        type: 'server',
-                        message: value[0]
-                    });
-                }
-            });
-        }
-      }
-    });
+  // Mientras se envía, un segundo clic no repite el envío (ni los emails). No se desactiva el botón: perdería el foco.
+  const preventDoubleSubmit = (event: FormEvent) => {
+    if (isPending) event.preventDefault();
   };
 
   return (
-    <Card className="shadow-lg border-0">
+    <Card className="border-0 shadow-lg">
       <CardContent className="p-6 md:p-8">
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-6"
-            aria-labelledby="contact-form-title"
-          >
-            <h3 id="contact-form-title" className="text-lg font-semibold sr-only">
-              Formulario de contacto
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Introduce tu nombre" {...field} disabled={isPending} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="surnames"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Apellidos</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Introduce tus apellidos" {...field} disabled={isPending} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="tu@email.com" {...field} disabled={isPending} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Teléfono</FormLabel>
-                    <FormControl>
-                      <Input type="tel" placeholder="123 456 789" {...field} disabled={isPending} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mensaje</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Escribe tu mensaje aquí..."
-                      rows={6}
-                      {...field}
-                      disabled={isPending}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+        <form action={formAction} onSubmit={preventDoubleSubmit} noValidate className="space-y-6" aria-labelledby="contact-form-title">
+          <h3 id="contact-form-title" className="sr-only">Formulario de contacto</h3>
+          <p className="text-sm text-muted-foreground">Todos los campos son obligatorios.</p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {FIELDS.map(({ field, label, input }) => (
+              <div key={field} className="flex flex-col gap-2">
+                <Label htmlFor={`contact-${field}`}>{label}</Label>
+                <Input
+                  ref={(el) => {
+                    fieldRefs.current[field] = el;
+                  }}
+                  className="h-11"
+                  {...input}
+                  {...fieldProps(field)}
+                />
+                <FieldError field={field} messages={fieldErrors[field]} />
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="contact-message">Mensaje</Label>
+            <Textarea
+              ref={(el) => {
+                fieldRefs.current.message = el;
+              }}
+              rows={6}
+              minLength={L.message.min}
+              maxLength={L.message.max}
+              placeholder="Escribe tu mensaje aquí..."
+              {...fieldProps("message")}
             />
-            <Button type="submit" className="w-full h-12 text-base" disabled={isPending}>
-              {isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Enviando...
-                </>
-              ) : (
-                "Enviar mensaje"
-              )}
-            </Button>
-          </form>
-        </Form>
+            <FieldError field="message" messages={fieldErrors.message} />
+          </div>
+          <SubmitButton pendingText="Enviando..." className="h-12 w-full text-base">
+            Enviar mensaje
+          </SubmitButton>
+          {/* Única región de resultado, siempre en el DOM para que el cambio se anuncie (role="status"). Sin
+              JavaScript, `autofocus` la trae a la vista al cargar la respuesta. */}
+          <div
+            role="status"
+            tabIndex={-1}
+            autoFocus={Boolean(state.message)}
+            className={cn(
+              "rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              state.message && "border-l-2 px-4 py-1",
+              state.status === "success" ? "border-foreground text-foreground" : "border-destructive-text text-destructive-text",
+            )}
+          >
+            {state.message}
+          </div>
+        </form>
       </CardContent>
     </Card>
+  );
+}
+
+function FieldError({ field, messages }: { field: ContactField; messages?: string[] }) {
+  if (!messages?.length) return null;
+  return (
+    <p id={errorId(field)} className="text-sm text-destructive-text">
+      {messages[0]}
+    </p>
   );
 }

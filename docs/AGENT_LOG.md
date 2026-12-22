@@ -387,3 +387,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 2 · Develop: `text-destructive-text` (6,4:1); la región viva se vacía al eliminar filtros o quitar una etiqueta · Testing: PASS (texto viejo en la región si la URL cambia desde fuera → PENDIENTES)
 - Con esto T-20 queda completa (T-20a a T-20e).
 - Commit: 9aeac39
+
+## T-21a · Formulario de contacto con useActionState y sin JS
+- Spec: specs/001-lebauto.md (AC-16, AC-17, AC-18)
+- Decisión del Orquestador: el resultado se muestra como mensaje persistente en la página y se quita el toast.
+- Vuelta 1 · Develop: `<form action>` + `useActionState`; action `(prevState, formData)` con Zod 4 (`z.flattenError`, `.trim()`, límites `max`) y estado serializable (`status`, `message`, `fieldErrors`, `values`); los inválidos no llegan a `core/mail`; errores en español junto a cada campo con `aria-invalid`/`aria-describedby`, `autocomplete`, foco al primer error (también sin JS) y región `role="status"`; doble envío evitado; fuera react-hook-form, zodResolver y sonner de `/contacto` (−55,5 KiB gzip); `/contacto` sigue ○ · Testing: FAIL (D-32: tipo `ContactFormData` sin uso)
+- Vuelta 2 · Develop: tipo borrado · Testing: PASS (teléfono por caracteres y redacción de errores → PENDIENTES)
+- Commit: pendiente

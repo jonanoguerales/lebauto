@@ -328,3 +328,35 @@ el mismo contador y las mismas tarjetas que HEAD; orden; conmutador de vista; sk
 retrasar la respuesta RSC; rango inválido con el error junto al campo; «Eliminar filtros»; panel móvil modal con el
 foco correcto y botones de 44 px; CLS de carga 0 en ambas anchuras (igual que HEAD); capturas a página completa
 idénticas píxel a píxel a HEAD en 4 URLs por anchura.
+
+## Después de T-21a (2026-12-22)
+
+Cambios: el formulario de contacto es un `<form action>` con `useActionState` y la Server Action recibe `FormData`;
+sin react-hook-form, zodResolver ni la validación con Zod en el cliente (Zod solo en el servidor), y sin toasts: el
+resultado se muestra en la página, así que el `<Toaster />` (sonner) deja de montarse en `/contacto`. El estado y los
+límites del formulario viven en `contact.vm.ts`, sin dependencias, para que la isla no importe `contact.schema.ts`.
+
+### Analizador (snapshots `t21a-before`, sobre 955e657, y `t21a-after`)
+
+| Ruta | Chunks | Descomprimido | Comprimido atribuido | Diferencia (desc./comp.) | Paquetes más pesados |
+|---|---:|---:|---:|---:|---|
+| `/contacto` (antes) | 18 | 798.3 | 300.2 | — | next 471.2/181.5, zod 104.7/33.5, react-hook-form 39.9/13.4, sonner 34.4/9.2, tailwind-merge 23.6/7.4, common/components 13.2/5.8 |
+| `/contacto` (después) | 15 | 611.5 | 241.0 | **−186.8 / −59.2** | next 471.1/181.5, tailwind-merge 23.6/7.4, common/components 9.3/4.4, layouts/site 8.4/3.9, @floating-ui/core 7.4/3.1 |
+
+Salen de la primera carga `zod`, `react-hook-form`, `@hookform/resolvers` y `sonner`; el pod de contacto queda en
+4.5/2.1 KiB (`ContactForm` 4.2/1.9). El resto de rutas no cambia (±0.2 KiB de reparto de chunks compartidos en
+`/gestion-de-venta` y `/dashboard/vehiculos`).
+
+### Transferencia real (`next start`, gzip)
+
+| Ruta | Scripts | Transferido (gzip) | Descomprimido | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/contacto` (antes, 955e657) | 18 | 282.7 | 902.5 | — |
+| `/contacto` (después) | 15 | 227.2 | 714.8 | **−55.5 / −187.7** |
+
+Comprobado con Playwright sobre `next start` (375 y 1280 px, con y sin JavaScript), enviando **solo datos inválidos**:
+errores en español junto a cada campo con `aria-invalid` y `aria-describedby`, valores conservados, foco en el primer
+campo con error, respuesta con la página completa sin JavaScript, sin Toaster, sin scroll horizontal a 375 px y
+campos de 44 px (botón de 48 px). El camino de éxito y el fallo del correo se prueban con Vitest y el correo simulado.
+
+Siguientes candidatos: embla en la portada (~17 KiB) y sonner + validación en el cliente en venta (T-21b).
