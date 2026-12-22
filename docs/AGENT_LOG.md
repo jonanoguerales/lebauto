@@ -373,4 +373,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 ## T-20c · Chatbot cargado bajo demanda
 - Spec: specs/001-lebauto.md (AC-19, AC-20)
 - Vuelta 1 · Develop: `GlobalChatButton` como isla mínima con `next/dynamic` (`ssr: false`) y precarga por intención (`pointerenter`/`focus`/`pointerdown`); popup como `<dialog>` modal (Escape, foco, sin bloquear `body`), skeleton con la misma caja y aviso si falla el chunk; store conservado al reabrir; `pods/chatbot` en primera carga de 14,8 a 2,2 KiB comprimidos (≈ −10 KiB gzip por ruta pública); tabla de rutas idéntica · Testing: PASS (el popup ya era modal para ratón; ahora también para teclado y lector: mejora aceptada; observaciones de accesibilidad heredadas a PENDIENTES)
-- Commit: pendiente
+- Commit: 4a54b17
