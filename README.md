@@ -67,7 +67,7 @@ errores en español junto a cada campo, conservan lo escrito y dejan el resultad
 | Pantalla | Ruta | Qué se puede hacer |
 |---|---|---|
 | **Resumen** | `/dashboard` | Estadísticas reales: total de vehículos, altas este mes, valor del inventario y precio medio; gráfico de **altas por mes** (últimos 12 meses); distribución por **carrocería** y por **combustible**; últimos vehículos añadidos. |
-| **Vehículos** | `/dashboard/vehiculos` | Tabla ordenable con búsqueda. **Crear, editar y borrar** coches con un formulario por secciones (datos básicos, precio, detalles, técnica, eléctrico y descripción). **Gestionar imágenes** (subir, eliminar y marcar la principal) y **características** de cada coche (marcar/desmarcar y crear nuevas al vuelo). El slug se genera solo. |
+| **Vehículos** | `/dashboard/vehiculos` | Tabla ordenable con búsqueda. **Crear, editar y borrar** coches con un formulario por secciones (datos básicos, precio, detalles, técnica, eléctrico y descripción). **Gestionar imágenes** (subir y eliminar; la primera es la principal) y **características** de cada coche (marcar/desmarcar y crear nuevas al vuelo). El slug se genera solo. |
 | **Cargadores** | `/dashboard/cargadores` | **Crear, editar y borrar** cargadores: datos básicos, precio, detalles técnicos, descripción, etiquetas y foto. |
 | **Características** | `/dashboard/caracteristicas` | **Crear, editar y borrar** las características (equipamiento) que se asignan a los coches. |
 

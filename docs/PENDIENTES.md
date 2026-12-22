@@ -27,7 +27,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Ya no hay skeleton en las fichas: una navegación en cliente a un slug no generado en el build espera al render sin indicación visual. Valorar un indicador de navegación global (`useLinkStatus` o barra de progreso). | fichas `[slug]` | T-19a | T-20/T-22 |
 | [x] | Formularios de **contacto y venta no funcionan sin JavaScript** (D-21). Heredado. Resuelto en T-21a (contacto) y T-21b (venta). | `pods/contact`, `pods/sell-car` | T-11b | T-21 |
 | [x] | El resultado de contacto y venta **solo se ve en un aviso** que se cierra solo (sonner); debe verse también en la página. Heredado. Contacto resuelto en T-21a (mensaje persistente en la página, sin toast); venta en T-21b). | formularios | T-04b | T-21 |
-| [ ] | **Spinners y skeletons no se animan** (`animate-spin`/`animate-pulse` anulados, como en Tailwind 3). Heredado. | `styles/global.css` | T-03 | T-22 |
+| [x] | **Spinners y skeletons no se animan** (`animate-spin`/`animate-pulse` anulados, como en Tailwind 3). Heredado. | `styles/global.css` | T-03 | T-22 (resuelto en T-22a) |
 | [ ] | Sin JS, el carrusel de la portada no se puede desplazar en móvil (`overflow-hidden`). | `pods/home/components/HomeCardsCarousel.tsx` | T-10c | Fase 5 |
 | [ ] | En escritorio, la portada pasa de carrusel a cuadrícula al hidratar (decidir con CSS en vez de `useMediaQuery`). Heredado. | `pods/home` | T-10c | Fase 5 |
 | [ ] | En móvil, el catálogo salta de lista a cuadrícula al hidratar. Heredado. | `pods/car-catalog` | T-05d | Fase 5 |
@@ -71,13 +71,13 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | Formularios: `aria-invalid`/`aria-describedby` en errores, `autocomplete`, foco al primer error, `role="status"` del resultado; `z.flattenError` en vez de `flatten()`. | login T-17b, contacto T-21a, venta T-21b | T-21 / T-17 |
 | [ ] | Avisos (sonner): `popover="manual"`, no cerrarse solos los importantes, X de 44 px. | `common/components/ui/sonner.tsx` | T-22 |
 | [ ] | Carruseles de la portada sin región `role="status"`; testimonios avanzan solos sin pausa ni reduced motion. | `pods/home` | T-22 |
-| [ ] | Menú móvil curvo (framer-motion) sin reduced motion y pierde el foco al navegar; falta enlace «Saltar al contenido». | `layouts/site` | Fase 5 |
+| [ ] | Menú móvil curvo (framer-motion) sin reduced motion y pierde el foco al navegar. «Saltar al contenido» resuelto en T-22a (público y dashboard). | `layouts/site` | Fase 5 |
 | [ ] | Navbar: botones de teléfono/WhatsApp con `aria-label` de chat y `<a>` dentro de `<button>`. | `layouts/site/components/Navbar.tsx` | Fase 5 |
 | [ ] | `CarLocationInfo` usa `onClick` con `window.location` en vez de enlaces `tel:`/mapa (no funciona sin JS). | `pods/car-detail` | Fase 5 |
 | [ ] | FAQ de contacto y renting: pasar a `<details>`; doble `h2` en contacto; jerarquía de encabezados del hero de renting. | `pods/contact`, `pods/renting` | Fase 5 |
-| [ ] | Contraste: `FormMessage` resuelto en T-17b (token `--destructive-text`); queda: scrollbar personalizado 1,5:1 (mín. 3:1). | `common` | T-17 / T-22 |
+| [x] | Contraste: `FormMessage` resuelto en T-17b (token `--destructive-text`); scrollbar a 4,8:1 en T-22a. | `common` | T-17 / T-22 |
 | [ ] | Enlaces sociales del footer con `href="#"` y < 44 px. | `layouts/site/components/Footer.tsx` | Fase 5 |
-| [ ] | Animaciones de tw-animate-css (diálogos, menús) sin `prefers-reduced-motion`. | global | T-22 |
+| [x] | Animaciones de tw-animate-css (diálogos, menús) sin `prefers-reduced-motion`. | global | T-22 (resuelto en T-22a: fundido de 100 ms con reduce) |
 
 ## 4. Seguridad y datos
 
@@ -128,14 +128,18 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | Chatbot ~40 KiB en todas las rutas públicas: resuelto en T-20c (chunk bajo demanda, −10 KiB gzip por ruta). | `pods/chatbot` | T-20c |
 | [x] | framer-motion en la galería de la ficha (108 KiB): resuelto en T-20d; framer-motion desinstalado del proyecto, ficha −55 KiB gzip. | `pods/car-detail` | T-20d |
 | [ ] | CLS del navbar al hacer scroll (≈0,011 a 1280 px, 0,002 a 375 px) en todas las rutas públicas: contenedor de enlaces de escritorio y `ml-4` del bloque móvil. Anterior a T-20b. | `layouts/site/components/navbar` | T-22 |
-| [ ] | `animate-fadeInAfterLoad` en la sección de la ficha anima la opacidad desde 0 durante 0,5 s y puede retrasar la LCP medida. | `pods/car-detail` | T-22 |
+| [ ] | `animate-fadeInAfterLoad` sigue en `CatalogShell` (la LCP llega ~130 ms después de la FCP; aislar si es el fundido) y en `charger-detail` (medido: no retrasa la LCP). | `pods/car-catalog`, `pods/charger-detail` | T-22a | T-22d |
+| [ ] | Chevron de `ui/accordion` gira con transición de 200 ms también con reduce (`motion-safe:`). Selector global `[class*="animate-in"]` coincidiría con una futura clase `animate-infinite…`. | `common/components/ui`, `styles` | T-22a | T-22f |
+| [ ] | Skip link del dashboard sin probar en el navegador (requiere sesión); el clic dentro de `<main tabindex=-1>` enfoca el main (alternativa MWG: apuntar al `h1`). | `layouts` | T-22a | T-26 |
+| [ ] | Spinner con reduce gira a 6 s/vuelta en vez de detenerse (guía MWG `spinner`; decisión del Orquestador). | `styles/animations.css` | T-22a | — |
+| [x] | `animate-fadeInAfterLoad` en la sección de la ficha anima la opacidad desde 0 durante 0,5 s y puede retrasar la LCP medida. | `pods/car-detail` | T-22 (resuelto en T-22a) |
 | [ ] | Imágenes de randomuser.me precargadas y no usadas (aviso de consola), probablemente de los testimonios. | `pods/home` | T-22 |
 | [ ] | Si falla la descarga del chunk del chat, el aviso (`ChatPopupLoadError`) no es un diálogo (sin fondo, Escape ni foco) y no permite reintentar sin recargar. | `pods/chatbot` | T-25 |
 | [ ] | Safari/iOS: sin bloqueo en `body`, la página puede desplazarse detrás del chat abierto (mejora progresiva de `overscroll-behavior`); comprobar en dispositivo. | `pods/chatbot`, menú móvil | T-26 |
 | [x] | El toast de rango inválido de los filtros obligaba a montar sonner en el catálogo: resuelto en T-20e (error junto al campo, sonner fuera de la ruta). | `pods/car-catalog` | T-20e |
 | [ ] | El catálogo envía en el payload RSC las tarjetas de las dos vistas (HTML de 149 a 372 KiB sin comprimir, +7,9 KiB gzip; neto −6,9 KiB con el JS). Una sola tarjeta que cambie de forma con CSS según `data-view` quitaría un árbol y el salto lista/cuadrícula al hidratar. | `pods/car-catalog` | Fase 5 |
 | [ ] | Radix Select sigue en el catálogo (orden y puertas, 19,8/6,7 KiB + popper): valorar `<select>` nativo (cambio visual). | `pods/car-catalog` | T-22 |
-| [ ] | El Toaster quedó dentro de `<ViewTransition>` del layout raíz (antes fuera): comprobar visualmente que no se captura en las transiciones. | layouts | T-22 |
+| [x] | El Toaster quedó dentro de `<ViewTransition>` del layout raíz (antes fuera): comprobar visualmente que no se captura en las transiciones. | layouts | T-22 (resuelto en T-22a: comprobado, sin problema) |
 | [ ] | zod + react-hook-form en `/sign-in` (~145 KiB descomprimidos); contacto resuelto en T-21a (−55,5 KiB gzip). | formularios | T-21 |
 | [ ] | Actualizar la skill `modern-web-guidance` (instalada 2026_11_16; hay 2026_12_03). | `.claude/skills` | humano / limpieza |
 | [ ] | Retirar `tailwind-v3-compat.css` cuando los `space-*` pasen a `gap`. | `styles` | Fase 5 |

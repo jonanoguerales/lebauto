@@ -206,6 +206,12 @@ Al terminar cada fase:
   - [x] T-21a Contacto
   - [x] T-21b Vender tu coche
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
+  - [x] T-22a Movimiento global: spinners y skeletons, reduced motion, scrollbar, «Saltar al contenido», fundido de la ficha
+  - [ ] T-22b Portada: testimonios, carrusel sin JS y sin salto, imágenes
+  - [ ] T-22c Navbar y footer: CLS al hacer scroll, teclado del menú, enlaces sociales, indicador de navegación
+  - [ ] T-22d Catálogo: accesibilidad de filtros, una sola tarjeta por vista, CLS con respuestas lentas
+  - [ ] T-22e Ficha, chatbot y páginas de contenido: restos de accesibilidad
+  - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)
 - [ ] T-24 IA (core/ai, /api/chat seguro, reindexado)
 - [ ] T-25 Seguridad (escapado emails, honeypot, límites, console.log, env)

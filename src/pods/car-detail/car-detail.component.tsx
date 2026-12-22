@@ -16,7 +16,7 @@ export interface CarDetailViewProps {
 // Presentación de la ficha (AC-9): galería, datos, equipamiento, dimensiones, simulador, ubicación y contacto.
 export function CarDetailView({ car }: CarDetailViewProps) {
   return (
-    <section className="grid lg:grid-cols-[2fr_1fr] gap-8 animate-fadeInAfterLoad">
+    <section className="grid lg:grid-cols-[2fr_1fr] gap-8">
       <div className="space-y-8">
         <CarGallery images={car.images} altPrefix={`Imagen de ${car.brand} ${car.model}`} />
         <CarInfo car={car} />

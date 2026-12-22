@@ -6,8 +6,12 @@ import { Sidebar } from "./components/Sidebar";
 export function DashboardLayout({ email, children }: { email?: string; children: React.ReactNode }) {
   return (
     <div className="flex h-screen overflow-hidden">
+      {/* Salta la barra lateral, como en las páginas públicas. */}
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <Sidebar account={<AuthButton email={email} />} />
-      <main className="flex-1 overflow-y-auto bg-background p-6">
+      <main id="contenido" tabIndex={-1} className="flex-1 overflow-y-auto bg-background p-6 focus:outline-none">
         {children}
       </main>
     </div>

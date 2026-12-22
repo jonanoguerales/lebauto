@@ -36,10 +36,9 @@
   --color-custom-800: oklch(0.278 0.03 256.848);
   --color-custom-900: oklch(0.21 0.032 264.665);
 
-  /* Animaciones: la v3 sustituía (no ampliaba) `theme.animation`, así que `animate-spin`, `animate-ping` y
-     `animate-pulse` no existían; se quitan para conservar el comportamiento. Las propias (y las de acordeón
-     que trae tw-animate-css) se quitan del tema y se definen en animations.css, con el movimiento solo bajo
-     `prefers-reduced-motion: no-preference`. */
+  /* Animaciones: las de Tailwind (`spin`, `ping`, `pulse`, `bounce`), las propias y las de acordeón que trae
+     tw-animate-css se quitan del tema y se definen en animations.css con el mismo nombre, para que el
+     movimiento dependa de `prefers-reduced-motion` (la utilidad del tema las aplicaría siempre). */
   --animate-spin: initial;
   --animate-ping: initial;
   --animate-pulse: initial;
@@ -181,8 +180,9 @@
 
 /* Scrollbar fino (Modern Web Guidance · customize-scrollbar-color-and-thickness): propiedades estándar y, como
    alternativa, los pseudo-elementos ::-webkit-scrollbar solo donde no hay `scrollbar-color`. */
+/* Pulgar custom-500 sobre pista blanca: 4,8:1 (mínimo 3:1, WCAG 1.4.11). La web no tiene modo oscuro. */
 @utility custom-scrollbar {
-  --scrollbar-thumb: var(--color-custom-300);
+  --scrollbar-thumb: var(--color-custom-500);
   --scrollbar-track: var(--color-white);
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -207,6 +207,37 @@
     &::-webkit-scrollbar-button {
       display: none;
     }
+  }
+}
+
+/* Enlace «Saltar al contenido» (WCAG 2.4.1; Modern Web Guidance · accessibility, «Skip links» y
+   «Visually Hidden Utility»): oculto visualmente hasta que recibe el foco; entonces aparece fijo arriba a la
+   izquierda, por encima de la navbar, sin desplazar la página, con 44 px de alto. */
+@utility skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+  outline-offset: 2px;
+
+  &:where(:not(:focus-within, :active)) {
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    min-block-size: 0;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
   }
 }
 
