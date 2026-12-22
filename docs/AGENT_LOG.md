@@ -379,4 +379,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-9, AC-10, AC-32)
 - Vuelta 1 · Develop: galería con estado puro (`SlideState`) y capas con transiciones CSS bajo `motion-safe`; visor de Radix a `<dialog>` modal nativo; skeleton sin estado de React; de 9 islas quedan 2 (`CarGallery`, `CarFinancingSimulator`); «Llamar»/«Cómo llegar» como enlaces; framer-motion desinstalado; ficha −164,6/−76,7 KiB (−55 KiB gzip reales); tabla de rutas idéntica · Testing: FAIL (D-26/AC-9: sin alternativa de cierre animado en Firefox/Safari; D-23: «Llamar» y «Cómo llegar» < 44 px)
 - Vuelta 2 · Develop: `waitForTransitions` movido a `common/helpers` (decisión del Orquestador) con `canTransitionDisplay`, `supportsTopLayerExit` y `closeTopLayer`; `open:not-data-closing:`; enlaces `min-h-11` · Testing: PASS (menú móvil sin cambios frente a HEAD; observaciones a PENDIENTES)
-- Commit: pendiente
+- Commit: f7572b0
