@@ -368,4 +368,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-30, AC-31)
 - Vuelta 1 · Develop: Navbar Server Component con islas `NavbarShell`, `NavbarLink` y `MobileMenuDialog` (`<dialog>` modal); panel, curva SVG, escalonado y punto con transiciones CSS (`@starting-style`, `allow-discrete`, `overlay`) y fundido con reduced motion; `<a>` dentro de `<button>` corregido; framer-motion fuera de todas las rutas públicas salvo la ficha (−116,8 KiB descomprimidos, −39 KiB gzip); ~414 líneas nuevas por 448 borradas (exceso aceptado) · Testing: FAIL (AC-30/D-23: el doble toque en «Abrir menú» cerraba el menú durante la entrada)
 - Vuelta 2 · Develop: `enteredRef` + `isOutsideClick` puro con tests; el clic fuera y «Cerrar menú» esperan a que acabe la entrada; `display`/`overlay` a 0s en `closing` · Testing: PASS (guarda del botón también para teclado → PENDIENTES)
-- Commit: pendiente
+- Commit: f60d70b
