@@ -58,6 +58,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Pendiente | Dónde | Destino |
 |---|---|---|---|
+| [ ] | Filtros del catálogo: la región viva del error de rango conserva el texto viejo si la URL cambia desde fuera de `CarFilters` («Limpiar filtros» del estado vacío, enlace del navbar); derivar el anuncio del estado. El error desplaza el contenido del panel al aparecer. `RangeFilter` con ids fijos (usar `useId()`); título del panel `h2` y foco inicial en «Cerrar filtros»; «Abrir filtros» y el conmutador de vista a 40 px (heredado). | `pods/car-catalog` | T-22 |
 | [ ] | Galería de la ficha: las flechas del teclado se capturan también con el foco en miniaturas y botones; título del visor `h2` (la guía recomienda `h1`); con reduced motion la capa saliente queda montada oculta; «Cómo llegar» no avisa de que abre otra pestaña; SVG de `CarDimensionsPerformance` con `fill` sin `sizes`; botón «Expandir imagen» invisible en táctil (heredado). | `pods/car-detail` | T-22 |
 | [ ] | Chatbot: botones de la cabecera de 32/36 px (< 44); título del diálogo en `h3` (la guía pide `h1`); foco inicial en el primer botón de cabecera en vez del control principal; tras elegir una opción el foco cae a `body` (`ChatBot.tsx`, heredado); cierre por clic fuera manual en lugar de `closedby="any"`. | `pods/chatbot` | T-22 / tarea de diseño del chat |
 | [ ] | Menú móvil: «Cerrar menú» ignora también el teclado durante la entrada (0,8 s; 150 ms con reduce); limitar la guarda a puntero (`event.detail === 0` → cerrar) o solo a reduce. Sin JS el botón no abre el menú (heredado; estudiar `command`/`commandfor`). | `layouts/site/components/navbar/MobileMenuDialog.tsx` | T-22 |
@@ -128,7 +129,9 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Imágenes de randomuser.me precargadas y no usadas (aviso de consola), probablemente de los testimonios. | `pods/home` | T-22 |
 | [ ] | Si falla la descarga del chunk del chat, el aviso (`ChatPopupLoadError`) no es un diálogo (sin fondo, Escape ni foco) y no permite reintentar sin recargar. | `pods/chatbot` | T-25 |
 | [ ] | Safari/iOS: sin bloqueo en `body`, la página puede desplazarse detrás del chat abierto (mejora progresiva de `overscroll-behavior`); comprobar en dispositivo. | `pods/chatbot`, menú móvil | T-26 |
-| [ ] | El toast de rango inválido de los filtros (`carFilterRanges.ts`) obliga a montar sonner en el catálogo: valorar un error junto al campo y quitar sonner de esa ruta. | `pods/car-catalog` | T-20c/T-21 |
+| [x] | El toast de rango inválido de los filtros obligaba a montar sonner en el catálogo: resuelto en T-20e (error junto al campo, sonner fuera de la ruta). | `pods/car-catalog` | T-20e |
+| [ ] | El catálogo envía en el payload RSC las tarjetas de las dos vistas (HTML de 149 a 372 KiB sin comprimir, +7,9 KiB gzip; neto −6,9 KiB con el JS). Una sola tarjeta que cambie de forma con CSS según `data-view` quitaría un árbol y el salto lista/cuadrícula al hidratar. | `pods/car-catalog` | Fase 5 |
+| [ ] | Radix Select sigue en el catálogo (orden y puertas, 19,8/6,7 KiB + popper): valorar `<select>` nativo (cambio visual). | `pods/car-catalog` | T-22 |
 | [ ] | El Toaster quedó dentro de `<ViewTransition>` del layout raíz (antes fuera): comprobar visualmente que no se captura en las transiciones. | layouts | T-22 |
 | [ ] | zod + react-hook-form en contacto y `/sign-in` (~145 KiB descomprimidos). | formularios | T-21 |
 | [ ] | Actualizar la skill `modern-web-guidance` (instalada 2026_11_16; hay 2026_12_03). | `.claude/skills` | humano / limpieza |

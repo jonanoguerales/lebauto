@@ -224,10 +224,6 @@ html {
   }
 }
 
-body.filters-open-no-navbar nav {
-  display: none !important;
-}
-
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;

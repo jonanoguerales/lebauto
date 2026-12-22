@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { toast } from "sonner";
 import { applyRangeBound } from "@/common/hooks/useDebouncedRange";
-import { getRangeFilters, rangeFilterHandlers, type RangeFilterName } from "./carFilterRanges";
+import {
+  getRangeFilters,
+  rangeFilterHandlers,
+  visibleRangeError,
+  type RangeFieldError,
+  type RangeFilterName,
+} from "./carFilterRanges";
 import { getActiveFilters, PRICE_RANGE_DEFAULT } from "../car-catalog.filters";
 
-vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
-
 // AC-4: rangos de precio, año y km del catálogo. Mismos textos, valores por defecto y correcciones que los
-// antiguos usePriceDebounce, useYearDebounce y useKmDebounce.
+// antiguos usePriceDebounce, useYearDebounce y useKmDebounce; desde T-20e el aviso es un error junto al campo, no
+// un toast.
 const CURRENT_YEAR = 2026;
 
 const cases: {
@@ -44,34 +48,35 @@ describe.each(cases)("filtro de rango $name (AC-4)", ({ name, keys, fallback, mi
   const setFilter = vi.fn();
   const setMin = vi.fn();
   const setMax = vi.fn();
+  const onInvalid = vi.fn();
   const state = (min: string, max: string) => ({
     min,
     max,
     setMin,
     setMax,
-    ...rangeFilterHandlers(getRangeFilters(CURRENT_YEAR)[name], setFilter),
+    ...rangeFilterHandlers(getRangeFilters(CURRENT_YEAR)[name], { min, max }, setFilter, onInvalid),
   });
 
   beforeEach(() => vi.clearAllMocks());
 
-  it("min > max: toast con el texto exacto, filtro al máximo y campo mínimo corregido", () => {
+  it("AC-4: min > max: error del mínimo con el texto exacto, filtro al máximo y campo mínimo corregido", () => {
     applyRangeBound("min", "3000", state("3000", "2000"));
-    expect(toast.error).toHaveBeenCalledWith("Error", { description: minMessage });
+    expect(onInvalid).toHaveBeenCalledWith({ bound: "min", value: "2000", message: minMessage });
     expect(setFilter).toHaveBeenCalledWith(keys[0], 2000);
     expect(setMin).toHaveBeenCalledWith("2000");
   });
 
-  it("max < min: toast con el texto exacto, filtro al mínimo y campo máximo corregido", () => {
+  it("AC-4: max < min: error del máximo con el texto exacto, filtro al mínimo y campo máximo corregido", () => {
     applyRangeBound("max", "1000", state("2000", "1000"));
-    expect(toast.error).toHaveBeenCalledWith("Error", { description: maxMessage });
+    expect(onInvalid).toHaveBeenCalledWith({ bound: "max", value: "2000", message: maxMessage });
     expect(setFilter).toHaveBeenCalledWith(keys[1], 2000);
     expect(setMax).toHaveBeenCalledWith("2000");
   });
 
-  it("campos vacíos: aplica los valores por defecto sin avisar", () => {
+  it("AC-4: campos vacíos: aplica los valores por defecto sin error", () => {
     applyRangeBound("min", "", state("", ""));
     applyRangeBound("max", "", state("", ""));
-    expect(toast.error).not.toHaveBeenCalled();
+    expect(onInvalid).not.toHaveBeenCalled();
     expect(setFilter).toHaveBeenNthCalledWith(1, keys[0], fallback[0]);
     expect(setFilter).toHaveBeenNthCalledWith(2, keys[1], fallback[1]);
   });
@@ -90,8 +95,26 @@ describe("precio máximo por defecto", () => {
 
   it("AC-4: vaciar el máximo aplica el mismo valor que muestra el campo", () => {
     const setFilter = vi.fn();
-    const handlers = rangeFilterHandlers(getRangeFilters(CURRENT_YEAR).price, setFilter);
+    const handlers = rangeFilterHandlers(getRangeFilters(CURRENT_YEAR).price, { min: "0", max: "" }, setFilter, vi.fn());
     applyRangeBound("max", "", { min: "0", max: "", setMin: vi.fn(), setMax: vi.fn(), ...handlers });
     expect(setFilter).toHaveBeenCalledWith("maxPrice", PRICE_RANGE_DEFAULT.max);
+  });
+});
+
+// T-20e · AC-4: el error de rango se ve junto al campo corregido mientras conserva el valor de la corrección.
+describe("visibleRangeError (AC-4)", () => {
+  const error: RangeFieldError = { bound: "min", value: "2000", message: "El precio mínimo no puede ser mayor que el precio máximo." };
+
+  it("AC-4: sin error no hay nada que mostrar", () => {
+    expect(visibleRangeError(null, { min: "2000", max: "2000" })).toBeNull();
+  });
+
+  it("AC-4: se ve mientras el campo corregido conserva el valor de la corrección", () => {
+    expect(visibleRangeError(error, { min: "2000", max: "2000" })).toBe(error);
+  });
+
+  it("AC-4: desaparece al editar el campo o cuando la URL lo devuelve a otro valor (limpiar filtros)", () => {
+    expect(visibleRangeError(error, { min: "20005", max: "2000" })).toBeNull();
+    expect(visibleRangeError(error, { min: "0", max: "1000000" })).toBeNull();
   });
 });

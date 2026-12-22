@@ -1,25 +1,52 @@
-import { createContext, use, useEffect, useOptimistic, useRef, useTransition } from "react";
+import { createContext, use, useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMediaQuery } from "@/common/hooks/useMediaQuery";
-import { useViewStore } from "./car-catalog.store";
 import { buildCatalogHref, parseCatalogUrl, type CatalogUrlState } from "./car-catalog.url";
 import { withFilter, withoutFilter, type FilterRemoval } from "./car-catalog.filters";
 import type { CatalogSort } from "./car-catalog.sort";
+import { resolveCatalogView, type CatalogView, type CatalogViewChoice } from "./car-catalog.view";
 import type { FilterKey, FiltersData } from "./car-catalog.vm";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
+const subscribeDesktop = (onChange: () => void) => {
+  const media = window.matchMedia(DESKTOP_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+};
 
-// Vista por defecto según el ancho: lista desde 1024 px y cuadrícula por debajo, también al redimensionar.
-// El usuario puede cambiarla con el conmutador, así que la vista sigue en el store y aquí solo se sincroniza
-// cuando cambia el breakpoint (sistema externo → store), igual que hacía el efecto con matchMedia de antes.
-export function useResponsiveView() {
-  const setView = useViewStore((state) => state.setView);
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+/** `null` en el servidor y al hidratar (no hay viewport); después, si el ancho es de escritorio (≥ 1024 px). */
+function useIsDesktop(): boolean | null {
+  return useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP_QUERY).matches, () => null);
+}
 
-  useEffect(() => {
-    setView(isDesktop ? "list" : "grid");
-  }, [isDesktop, setView]);
+// Estado de interfaz del catálogo que comparten las islas (antes, un store de zustand solo para la vista):
+// - vista del listado: por defecto según el ancho, y la que elige el usuario con el conmutador (resolveCatalogView);
+// - panel de filtros del móvil: solo puede estar abierto por debajo de 1024 px (en escritorio está el lateral).
+export interface CatalogUi {
+  view: CatalogView;
+  setView: (view: CatalogView) => void;
+  filtersOpen: boolean;
+  setFiltersOpen: (open: boolean) => void;
+}
+
+export const CatalogUiContext = createContext<CatalogUi | null>(null);
+
+export function useCatalogUiState(): CatalogUi {
+  const desktop = useIsDesktop();
+  const [choice, setChoice] = useState<CatalogViewChoice | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  return {
+    view: resolveCatalogView(choice, desktop),
+    setView: (view) => setChoice({ view, desktop: desktop ?? false }),
+    filtersOpen: filtersOpen && desktop === false,
+    setFiltersOpen,
+  };
+}
+
+export function useCatalogUi(): CatalogUi {
+  const ui = use(CatalogUiContext);
+  if (!ui) throw new Error("useCatalogUi solo funciona dentro de CatalogShell");
+  return ui;
 }
 
 // Navegación del catálogo (AC-4 a AC-8): cada cambio de filtro, orden o página hace `router.replace` dentro de una
@@ -72,9 +99,13 @@ export function useCatalogNavigationState(): CatalogNavigation {
 
 /** Filtros y orden del catálogo: se leen de la URL (única fuente de verdad) y se escriben en ella. */
 export function useCatalogFilters() {
+  return catalogFilters(useCatalogNavigation());
+}
+
+export function useCatalogNavigation(): CatalogNavigation {
   const navigation = use(CatalogNavigationContext);
-  if (!navigation) throw new Error("useCatalogFilters solo funciona dentro de CatalogClient");
-  return catalogFilters(navigation);
+  if (!navigation) throw new Error("useCatalogNavigation solo funciona dentro de CatalogShell");
+  return navigation;
 }
 
 /** Cambiar un filtro o el orden vuelve siempre a la primera página (AC-6). */

@@ -261,3 +261,70 @@ se cierra con Escape y el foco vuelve a «Expandir imagen»; con movimiento redu
 `translate`/`scale`; el mapa aparece (caja de 300 px); el simulador recalcula la cuota; CLS de la ficha 0.
 
 Siguientes candidatos: embla en la portada (~17 KiB) y `zod` + `react-hook-form` en contacto (T-21).
+
+## Después de T-20e (2026-12-22)
+
+Cambios en el catálogo (`pods/car-catalog`): `CarCatalog` pasa a componente de servidor y renderiza la cabecera, el
+contador (`role="status"`), las tarjetas de las dos vistas, el estado vacío, los skeletons y la paginación. Quedan
+islas pequeñas: `CatalogShell` (navegación por URL con `useTransition`, vista y panel móvil; recibe los resultados
+como `children`), `CarFilters` (lateral y panel), `ViewToggle`, `FiltersButton`, `SortSelect` y `CatalogResults`
+(elige la vista y pinta el skeleton mientras `isPending`; recibe tarjetas y skeletons ya renderizados). Fuera
+`CatalogClient`, `CarList` y el store de zustand (la vista es estado de React derivado del ancho con
+`useSyncExternalStore`). El aviso de rango inválido deja el toast: es un error junto al campo (`aria-invalid` y
+`aria-describedby` mientras se ve, anunciado en una región `aria-live="polite"` del panel), así que el catálogo ya no
+monta `<Toaster />` ni carga sonner. Los tres filtros de rango son un único `RangeFilter`. El panel móvil es un
+`<dialog>` modal (foco en «Cerrar filtros», Escape, foco de vuelta a «Abrir filtros») sin bloquear el `overflow` del
+`body`. No se usa `next/dynamic`: los filtros ya se renderizan en el lateral de escritorio y en el HTML, así que diferir
+el panel móvil no quitaría nada de la primera carga.
+
+Línea base: snapshot `t20e-before` (commit 10aac82) y transferencia real de HEAD con `next start`.
+
+### Analizador (snapshot `t20e-after2`)
+
+| Ruta | Chunks | Descomprimido | Comprimido atribuido | Diferencia (desc./comp.) | Paquetes más pesados |
+|---|---:|---:|---:|---:|---|
+| `/` | 16 | 657.1 | 260.4 | 0 / 0 | sin cambios |
+| `/coches-segunda-mano` | 18 | 697.1 | 277.2 | **−55.1 / −18.5** | next 470.7/181.2, pods/car-catalog 40.3/17.2, tailwind-merge 23.6/7.4, @radix-ui/react-select 19.8/6.7, common/components 15.4/6.4, lucide-react 9.3/5.9, layouts/site 8.4/3.9 |
+| `/coches-segunda-mano/[slug]` | 15 | 623.4 | 246.5 | −0.2 / −0.1 | sin cambios |
+| `/contacto` | 18 | 798.3 | 300.2 | −0.1 / 0 | sin cambios |
+| `/gestion-de-venta` | 18 | 681.7 | 263.7 | +0.2 / −0.1 | sin cambios (un chunk más por el reparto de módulos compartidos) |
+| `/renting` | 15 | 603.9 | 236.9 | 0 / 0 | sin cambios |
+| `/cargadores` | 14 | 587.0 | 230.4 | 0 / 0 | sin cambios |
+| `/sign-in` | 11 | 607.1 | 225.3 | 0 / 0 | sin cambios |
+| `/_not-found` | 8 | 454.5 | 171.8 | 0 / 0 | sin cambios |
+| `/dashboard` | 12 | 951.7 | 387.1 | 0 / −0.1 | sin cambios |
+| `/dashboard/vehiculos` | 20 | 1152.7 | 412.9 | 0 / 0 | sin cambios |
+
+En el catálogo desaparecen de la primera carga `sonner` (34.5/9.2 en el informe; 35.7/9.8 KiB contando sus registros
+`part`) y la parte de zustand propia del pod (queda 0.6/0.4 KiB que comparte el chatbot); `pods/car-catalog` pasa de
+49.8/20.9 a 40.3/17.2 KiB (`CatalogClient` 10.0, `CarCardList` 7.6 y `CarList` 3.3 KiB descomprimidos salen del
+cliente) y `common/components` de 24.1/10.4 a 15.4/6.4 KiB (`CarCardGrid`, `Pagination`, `CarCardSkeleton`).
+
+### Transferencia real (`next start`, gzip)
+
+| Ruta | Scripts | Transferido (gzip) | Descomprimido | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/` | 16 | 244.6 | 760.5 | 0 / 0 |
+| `/coches-segunda-mano` | 18 | 256.4 | 800.4 | **−14.8 / −55.0** |
+| ficha de coche | 15 | 231.3 | 726.9 | 0 / −0.2 |
+| `/contacto` | 18 | 282.7 | 902.5 | 0 / 0 |
+| `/gestion-de-venta` | 17 → 18 | 249.0 | 784.9 | +0.5 / +0.1 |
+| `/renting` | 15 | 224.5 | 707.3 | 0 / 0 |
+| `/cargadores` | 14 | 218.7 | 690.4 | 0 / 0 |
+| `/sign-in` | 11 | 218.5 | 711.5 | 0 / 0 |
+
+(Base de esta tabla: HEAD 10aac82 medido el mismo día con el mismo método: catálogo 19 scripts, 271.2 / 855.4 KiB.)
+
+Coste en el HTML: las tarjetas viajan ahora en el payload RSC ya renderizadas, y de las dos vistas (lista y
+cuadrícula), porque la vista se elige en el cliente. El HTML del catálogo sin filtros pasa de 21.6 a 29.5 KiB gzip
+(148.8 → 372.0 KiB descomprimidos); Next 16.4 incluye además el payload de la página dos veces en el HTML (ya pasaba
+antes con las props de `CatalogClient`). Balance de bytes transferidos: −14.8 KiB de JS y +7.9 KiB de HTML
+(−6.9 KiB gzip); el HTML no se compila ni se ejecuta, el JS sí. Reducir el HTML pide una sola tarjeta que cambie de
+forma con CSS según la vista (pendiente).
+
+Comprobado con Playwright sobre `next start` frente a HEAD (375 y 1280 px): listado en el HTML sin JavaScript;
+marca, modelo, estado, carrocería, combustible, color, ubicación, combinación O/Y y los tres rangos cambian la URL y dan
+el mismo contador y las mismas tarjetas que HEAD; orden; conmutador de vista; skeleton con el listado inerte al
+retrasar la respuesta RSC; rango inválido con el error junto al campo; «Eliminar filtros»; panel móvil modal con el
+foco correcto y botones de 44 px; CLS de carga 0 en ambas anchuras (igual que HEAD); capturas a página completa
+idénticas píxel a píxel a HEAD en 4 URLs por anchura.

@@ -196,12 +196,12 @@ Al terminar cada fase:
 - [x] T-19 Catálogo + fichas cacheadas
   - [x] T-19a Fichas de coche y cargador: `generateStaticParams`, sin `instant = false`, 404 real
   - [x] T-19b Catálogo visible sin JS con consulta cacheada por filtros
-- [ ] T-20 Reducir islas de cliente + bundle optimizer
+- [x] T-20 Reducir islas de cliente + bundle optimizer
   - [x] T-20a Medición (`docs/BUNDLE.md`), islas de la portada y `common/`, Toaster solo donde se usa
   - [x] T-20b Navbar y menú móvil sin framer-motion
   - [x] T-20c Chatbot cargado bajo demanda
   - [x] T-20d Ficha de coche (galería sin framer-motion, mapa e islas)
-  - [ ] T-20e Catálogo (islas de filtros)
+  - [x] T-20e Catálogo (islas de filtros)
 - [ ] T-21 Formularios React 19 (useActionState, sin JS)
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)

@@ -7,31 +7,35 @@ import { getActiveFilters, getFilterRemovals } from "../car-catalog.filters";
 import type { CatalogFacets } from "../car-catalog.vm";
 import { ActiveFilters } from "./filters/ActiveFilters";
 import { BrandModelFilter } from "./filters/BrandModelFilter";
-import { PriceFilter } from "./filters/PriceFilter";
-import { YearFilter } from "./filters/YearFilter";
+import { RangeFilter } from "./filters/RangeFilter";
 import { BodyFilter } from "./filters/BodyFilter";
 import { MotorFilter } from "./filters/MotorFilter";
-import { KmFilter } from "./filters/KmFilter";
 import { ColorFilter } from "./filters/ColorFilter";
 import { LocationFilter } from "./filters/LocationFilter";
 import { ConditionFilter } from "./filters/ConditionFilter";
 
 // Compone el panel de filtros. Cada filtro lee y escribe la URL por su cuenta (useCatalogFilters); aquí quedan
-// «Tu búsqueda» y el reinicio del buscador de marcas al limpiar. Los rangos vuelven solos al valor de la URL.
+// «Tu búsqueda», el reinicio del buscador de marcas al limpiar y la región viva que anuncia los errores de rango
+// (una por panel, guía accessible-error-announcement). Los rangos vuelven solos al valor de la URL.
 export default function CarFilters({ facets }: { facets: CatalogFacets }) {
   const { filters, removeFilters, clearFilters } = useCatalogFilters();
   const [brandSearchKey, setBrandSearchKey] = useState(0);
+  const [announcement, setAnnouncement] = useState("");
 
   const { brands, modelsByBrand } = facets;
   const activeFilters = getActiveFilters(filters, modelsByBrand, new Date().getFullYear());
 
+  // Quitar un filtro o limpiar puede devolver un rango corregido a otro valor: su error deja de verse
+  // (visibleRangeError) y la región viva no debe conservar el texto viejo.
   const handleClearFilters = () => {
     clearFilters();
+    setAnnouncement("");
     setBrandSearchKey((key) => key + 1);
   };
 
   const handleRemoveFilter = (type: string, value: string) => {
     removeFilters(getFilterRemovals(type, value, filters, brands, modelsByBrand));
+    setAnnouncement("");
   };
 
   return (
@@ -42,19 +46,22 @@ export default function CarFilters({ facets }: { facets: CatalogFacets }) {
 
         <ConditionFilter facets={facets} />
 
-        <PriceFilter />
+        <RangeFilter name="price" announce={setAnnouncement} />
 
-        <YearFilter />
+        <RangeFilter name="year" announce={setAnnouncement} />
 
         <BodyFilter />
         <MotorFilter />
 
-        <KmFilter />
+        <RangeFilter name="km" announce={setAnnouncement} />
 
         <ColorFilter facets={facets} />
 
         <LocationFilter facets={facets} />
       </Accordion>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
     </div>
   );
 }

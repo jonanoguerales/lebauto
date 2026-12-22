@@ -20,6 +20,8 @@ export async function CarCatalogContainer({
       cars={mapCarRowsToCatalogCars(rows)}
       total={total}
       page={page}
+      filters={filters}
+      sort={sort}
       facets={mapFacetRowsToCatalogFacets(facetRows)}
     />
   );

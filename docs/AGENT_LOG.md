@@ -380,3 +380,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: galería con estado puro (`SlideState`) y capas con transiciones CSS bajo `motion-safe`; visor de Radix a `<dialog>` modal nativo; skeleton sin estado de React; de 9 islas quedan 2 (`CarGallery`, `CarFinancingSimulator`); «Llamar»/«Cómo llegar» como enlaces; framer-motion desinstalado; ficha −164,6/−76,7 KiB (−55 KiB gzip reales); tabla de rutas idéntica · Testing: FAIL (D-26/AC-9: sin alternativa de cierre animado en Firefox/Safari; D-23: «Llamar» y «Cómo llegar» < 44 px)
 - Vuelta 2 · Develop: `waitForTransitions` movido a `common/helpers` (decisión del Orquestador) con `canTransitionDisplay`, `supportsTopLayerExit` y `closeTopLayer`; `open:not-data-closing:`; enlaces `min-h-11` · Testing: PASS (menú móvil sin cambios frente a HEAD; observaciones a PENDIENTES)
 - Commit: f7572b0
+
+## T-20e · Catálogo con islas mínimas, sin zustand ni sonner
+- Spec: specs/001-lebauto.md (AC-3 a AC-8, AC-27, AC-34)
+- Vuelta 1 · Develop: `CarCatalog` Server Component (cabecera, contador, tarjetas de las dos vistas, vacío, paginación); islas `CatalogShell`, `FiltersDialog` (`<dialog>` modal), `CatalogToolbar`, `CatalogResults` y `RangeFilter` (sustituye a Price/Year/Km); fuera zustand (vista con `useSyncExternalStore` + `resolveCatalogView`), `CatalogClient`, `CarList` y el toast (error junto al campo con `aria-invalid`/`aria-describedby` y región viva); JS −55,1/−18,5 KiB (−14,8 KiB gzip reales), HTML +7,9 KiB gzip (neto −6,9); tabla de rutas idéntica, contadores iguales a HEAD · Testing: FAIL (D-24: error de rango con `text-destructive`, 3,8:1)
+- Vuelta 2 · Develop: `text-destructive-text` (6,4:1); la región viva se vacía al eliminar filtros o quitar una etiqueta · Testing: PASS (texto viejo en la región si la URL cambia desde fuera → PENDIENTES)
+- Con esto T-20 queda completa (T-20a a T-20e).
+- Commit: pendiente
