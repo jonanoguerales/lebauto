@@ -198,8 +198,9 @@ Al terminar cada fase:
   - [x] T-19b Catálogo visible sin JS con consulta cacheada por filtros
 - [ ] T-20 Reducir islas de cliente + bundle optimizer
   - [x] T-20a Medición (`docs/BUNDLE.md`), islas de la portada y `common/`, Toaster solo donde se usa
-  - [ ] T-20b Navbar/menú móvil y chatbot (framer-motion, flows bajo demanda)
-  - [ ] T-20c Ficha de coche y catálogo
+  - [x] T-20b Navbar y menú móvil sin framer-motion
+  - [ ] T-20c Chatbot cargado bajo demanda
+  - [ ] T-20d Ficha de coche y catálogo
 - [ ] T-21 Formularios React 19 (useActionState, sin JS)
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)

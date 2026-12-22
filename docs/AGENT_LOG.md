@@ -363,3 +363,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-1, AC-2, AC-15, AC-16, AC-19, AC-30; sin cambios de comportamiento)
 - Vuelta 1 · Develop: línea base y resultado en `docs/BUNDLE.md` (analizador de Next 16.4 + transferencia real, repetible con `scripts/bundle-firstload.mjs`); fuera `'use client'` de 4 banners y `CarCardSkeleton`; testimonios en servidor con isla `TestimonialsCarousel`; `<Toaster />` fuera del layout raíz, en dashboard, contacto, venta y catálogo; portada −45,5 KiB descomprimidos (−12,6 KiB gzip), ficha/renting/cargadores/sign-in −36–40 KiB; tabla de rutas idéntica · Testing: PASS (cifras y método repetidos; cada `toast()` con su Toaster; observaciones de accesibilidad del carrusel heredadas a PENDIENTES)
 - Commit: 23b7b28
+
+## T-20b · Navbar y menú móvil sin framer-motion
+- Spec: specs/001-lebauto.md (AC-30, AC-31)
+- Vuelta 1 · Develop: Navbar Server Component con islas `NavbarShell`, `NavbarLink` y `MobileMenuDialog` (`<dialog>` modal); panel, curva SVG, escalonado y punto con transiciones CSS (`@starting-style`, `allow-discrete`, `overlay`) y fundido con reduced motion; `<a>` dentro de `<button>` corregido; framer-motion fuera de todas las rutas públicas salvo la ficha (−116,8 KiB descomprimidos, −39 KiB gzip); ~414 líneas nuevas por 448 borradas (exceso aceptado) · Testing: FAIL (AC-30/D-23: el doble toque en «Abrir menú» cerraba el menú durante la entrada)
+- Vuelta 2 · Develop: `enteredRef` + `isOutsideClick` puro con tests; el clic fuera y «Cerrar menú» esperan a que acabe la entrada; `display`/`overlay` a 0s en `closing` · Testing: PASS (guarda del botón también para teclado → PENDIENTES)
+- Commit: pendiente

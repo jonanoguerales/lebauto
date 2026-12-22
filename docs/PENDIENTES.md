@@ -58,6 +58,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Pendiente | Dónde | Destino |
 |---|---|---|---|
+| [ ] | Menú móvil: «Cerrar menú» ignora también el teclado durante la entrada (0,8 s; 150 ms con reduce); limitar la guarda a puntero (`event.detail === 0` → cerrar) o solo a reduce. Sin JS el botón no abre el menú (heredado; estudiar `command`/`commandfor`). | `layouts/site/components/navbar/MobileMenuDialog.tsx` | T-22 |
 | [ ] | Carrusel de testimonios: la rotación de 5 s no se puede pausar ni respeta `prefers-reduced-motion` (WCAG 2.2.2); puntos sin `aria-current` y de 12 px (< 44 px); avatar con `<img>` en vez de `next/image`. Heredado (visto en T-20a). | `pods/home/components/Testimonials*` | T-22 |
 | [ ] | Galería de la ficha: Enter no abre el visor; el foco no vuelve al cerrar; dos botones de cerrar; controles anidados en `role="button"`; ampliar solo con hover; flechas de 32 px; sin `role="status"`/`aria-roledescription`; slide sin reduced motion; Escape duplicado; scroll bloqueado con `overflow` en `body` (pasar a `<dialog>`). | `pods/car-detail/components/CarGallery*` | Fase 5 |
 | [ ] | Popup del chatbot: no es `<dialog>`, sin nombre accesible ni gestión de foco, no cierra con Esc, mensajes sin `aria-live`, bloqueo de scroll en `body`, botones de 32 px. | `pods/chatbot/components` | Fase 5 |
@@ -117,7 +118,8 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Renombrar o borrar una característica en `/dashboard/caracteristicas` no regenera los documentos del chatbot (`documentos`) de los coches que la tienen (la ficha sí se refresca). | `pods/dashboard-features`, chatbot | T-24 |
 | [x] | `'use client'` que sobran: SellYourCar, RentingBanner, los dos AdvisorBanner, `CarCardSkeleton` (resuelto en T-20a; testimonios en servidor con isla mínima). | `pods/home`, `common` | T-20a |
 | [x] | sonner suma ~45 KB a todas las páginas (montado en el layout raíz). Resuelto en T-20a: medía 34,4 KiB; Toaster solo en contacto, venta, catálogo y dashboard. | `app/layout.tsx` | T-20a |
-| [ ] | framer-motion/motion-dom del Navbar y menú móvil: ~113 KiB descomprimidos en todas las rutas públicas; chatbot ~40 KiB en todas (cargar los flows al abrir); framer-motion en la galería de la ficha. Cifras en `docs/BUNDLE.md`. | `layouts/site`, `pods/chatbot`, `pods/car-detail` | T-20b/T-20c |
+| [x] | framer-motion/motion-dom del Navbar y menú móvil (~117 KiB en todas las rutas públicas): resuelto en T-20b (CSS + `<dialog>`). | `layouts/site` | T-20b |
+| [ ] | Chatbot ~40 KiB en todas las rutas públicas (cargar los flows al abrir); framer-motion en la galería de la ficha (108 KiB). Cifras en `docs/BUNDLE.md`. | `pods/chatbot`, `pods/car-detail` | T-20c/T-20d |
 | [ ] | El toast de rango inválido de los filtros (`carFilterRanges.ts`) obliga a montar sonner en el catálogo: valorar un error junto al campo y quitar sonner de esa ruta. | `pods/car-catalog` | T-20c/T-21 |
 | [ ] | El Toaster quedó dentro de `<ViewTransition>` del layout raíz (antes fuera): comprobar visualmente que no se captura en las transiciones. | layouts | T-22 |
 | [ ] | zod + react-hook-form en contacto y `/sign-in` (~145 KiB descomprimidos). | formularios | T-21 |

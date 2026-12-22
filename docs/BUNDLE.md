@@ -100,3 +100,49 @@ layout raíz y solo se monta en contacto, venta, catálogo y dashboard.
 Siguientes candidatos (por peso en las rutas públicas): `framer-motion` + `motion-dom` (~113 KiB desc. / ~55 KiB
 comp. en todas las públicas, por el menú móvil del Navbar y la galería de la ficha), el chatbot (~40 KiB en todas
 las públicas), embla en la portada (~17 KiB, Fase 5) y `zod` + `react-hook-form` en contacto (T-21).
+
+## Después de T-20b (2026-12-22)
+
+Cambios: el Navbar deja de usar framer-motion. `Navbar` pasa a componente de servidor (logo, enlaces de escritorio y
+botones de contacto en el HTML) con dos islas: `NavbarShell` (estado de scroll, botón y panel del menú móvil) y
+`NavbarLink` (subrayado del enlace activo). El panel es un `<dialog>` modal animado con transiciones CSS
+(`@starting-style`, `transition-behavior: allow-discrete`) y la curva es un SVG que se escala en X. framer-motion
+sigue instalado: solo lo usa la galería de la ficha (T-20d).
+
+Línea base: el snapshot `t20b-before` (commit 7cbfca4) da las mismas cifras que `t20a-after`, y la transferencia
+real de partida es la de «Después de T-20a».
+
+### Analizador (snapshot `t20b-after`)
+
+| Ruta | Chunks | Descomprimido | Comprimido atribuido | Diferencia (desc./comp.) | Paquetes más pesados |
+|---|---:|---:|---:|---:|---|
+| `/` | 16 | 687.7 | 270.7 | **−116.8 / −57.4** | next 466.6/178.7, pods/chatbot 39.5/14.8, tailwind-merge 23.6/7.4, embla-carousel 16.3/6.6, pods/home 14.0/6.3 |
+| `/coches-segunda-mano` | 18 | 782.5 | 306.0 | **−116.7 / −57.3** | next, pods/car-catalog 49.7/20.8, pods/chatbot, common/components 24.3/10.4, sonner 34.4/9.2 |
+| `/coches-segunda-mano/[slug]` | 17 | 819.4 | 334.4 | **−8.3 / −5.0** | next, framer-motion 72.6/32.6, pods/car-detail 45.3/19.2, motion-dom 34.1/18.3, pods/chatbot (la galería aún usa framer-motion) |
+| `/contacto` | 18 | 829.4 | 310.9 | **−116.8 / −57.4** | next, zod 104.7/33.5, pods/chatbot, react-hook-form 39.9/13.4, sonner 34.4/9.2 |
+| `/gestion-de-venta` | 17 | 712.6 | 274.5 | **−116.8 / −57.4** | next, pods/chatbot, sonner 34.4/9.2, tailwind-merge, @radix-ui/react-select 19.8/6.7 |
+| `/renting` | 15 | 636.4 | 248.5 | **−116.8 / −57.4** | next, pods/chatbot, tailwind-merge, layouts/site 8.2/4.0 |
+| `/cargadores` | 14 | 619.5 | 242.0 | **−116.8 / −57.4** | next, pods/chatbot, tailwind-merge, layouts/site 8.2/4.0 |
+| `/sign-in` | 11 | 607.1 | 225.3 | 0 / 0 | sin cambios (no usa el layout público) |
+| `/_not-found` | 8 | 454.5 | 171.8 | 0 / 0 | sin cambios |
+| `/dashboard` | 12 | 951.8 | 387.2 | 0 / 0 | sin cambios |
+| `/dashboard/vehiculos` | 20 | 1152.6 | 412.9 | 0 / 0 | sin cambios |
+
+Comprobación con el mismo export: los registros `part` de `framer-motion`, `motion-dom` y `motion-utils` dentro de las
+salidas de primera carga suman 0 KiB en todas las rutas salvo `/coches-segunda-mano/[slug]` (108.2 KiB).
+
+### Transferencia real (`next start`, gzip)
+
+| Ruta | Scripts | Transferido (gzip) | Descomprimido | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/` | 16 | 253.8 | 791.3 | **−39.3 / −117.0** |
+| `/coches-segunda-mano` | 18 | 279.7 | 886.1 | **−39.3 / −116.9** |
+| ficha de coche | 17 | 295.7 | 923.3 | **−3.1 / −8.3** |
+| `/contacto` | 18 | 292.2 | 933.9 | **−39.3 / −116.9** |
+| `/gestion-de-venta` | 17 | 258.0 | 816.2 | **−39.2 / −117.0** |
+| `/renting` | 15 | 234.4 | 740.1 | **−39.3 / −117.0** |
+| `/cargadores` | 14 | 228.6 | 723.3 | **−39.3 / −116.9** |
+| `/sign-in` | 11 | 218.4 | 711.5 | −0.1 / 0 |
+
+Siguientes candidatos: el chatbot (~40 KiB en todas las públicas, T-20c), framer-motion en la galería de la ficha
+(~108 KiB, T-20d), embla en la portada (~17 KiB) y `zod` + `react-hook-form` en contacto (T-21).
