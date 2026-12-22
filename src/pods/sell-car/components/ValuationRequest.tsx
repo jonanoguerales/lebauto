@@ -10,7 +10,7 @@ export function ValuationRequest() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <div className="bg-primary/5 p-6 rounded-xl border border-primary/10 mb-8">
-                <h2 className="text-3xl font-bold mb-6">Solicita una valoración gratuita</h2>
+                <h2 id="valuation-title" className="text-3xl font-bold mb-6">Solicita una valoración gratuita</h2>
                 <p className="text-lg text-gray-700 mb-4">
                   Rellena el formulario y nos pondremos en contacto contigo para valorar tu vehículo sin ningún
                   compromiso.

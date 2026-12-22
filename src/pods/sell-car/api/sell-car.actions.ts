@@ -1,42 +1,32 @@
 "use server";
 
+import { z } from "zod";
 import { sendValuationEmail } from "@/core/mail";
-import { sellCarSchema, type SellCarFormState } from "../sell-car.schema";
+import { toSellCarFormValues } from "../sell-car.mappers";
+import { sellCarSchema } from "../sell-car.schema";
+import { SELL_CAR_MESSAGES, emptySellCarValues, type SellCarFormState } from "../sell-car.vm";
 
-// Vender tu coche (AC-15, AC-17): valida en el servidor y envía el aviso al concesionario y la copia al usuario.
-// Los emails se envían dentro del `try`: si falta la configuración de correo (CORREO_*), `core/mail` lanza y el
-// usuario ve el mismo mensaje genérico que cuando falla el envío.
-export async function submitSellCarForm(
-  _prevState: SellCarFormState,
-  formData: FormData
-): Promise<SellCarFormState> {
-  const rawData = Object.fromEntries(formData.entries());
-  const result = sellCarSchema.safeParse(rawData);
+/**
+ * Vender tu coche (AC-15, AC-17, AC-18) para `useActionState`: valida en el servidor y envía el aviso al
+ * concesionario y la copia al usuario. Con datos inválidos devuelve los errores por campo **antes** de tocar el
+ * correo. Los emails se envían dentro del `try`: si falta la configuración de correo (CORREO_*), `core/mail` lanza y
+ * el usuario ve el mismo mensaje genérico que cuando falla el envío.
+ */
+export async function submitSellCarForm(_prev: SellCarFormState, formData: FormData): Promise<SellCarFormState> {
+  const values = toSellCarFormValues(formData);
+  const parsed = sellCarSchema.safeParse(values);
 
-  if (!result.success) {
-    return {
-      success: false,
-      message: "Por favor, revisa los campos del formulario.",
-      errors: result.error.flatten().fieldErrors,
-      submitting: false,
-    };
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
   try {
-    await sendValuationEmail(result.data, "Formulario Web");
-    return {
-      success: true,
-      message: "Solicitud enviada correctamente. Revisa tu correo para confirmar.",
-      errors: {},
-      submitting: false,
-    };
+    await sendValuationEmail(parsed.data, "Formulario Web");
+    // Valores vacíos: React restablece el formulario tras la acción y los campos quedan en blanco.
+    return { status: "success", message: SELL_CAR_MESSAGES.success, values: emptySellCarValues };
   } catch (error) {
-    console.error("Error al enviar email de tasación desde formulario:", error);
-    return {
-      success: false,
-      message: "Error al enviar el formulario. Intenta más tarde.",
-      errors: {},
-      submitting: false,
-    };
+    // Solo el tipo de error, sin el mensaje (podría incluir direcciones de correo).
+    console.error("Error al enviar la solicitud de tasación:", error instanceof Error ? error.name : "desconocido");
+    return { status: "error", message: SELL_CAR_MESSAGES.failure, values };
   }
 }

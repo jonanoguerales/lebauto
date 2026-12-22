@@ -19,14 +19,14 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | Estado vacío del catálogo **sin botón «limpiar filtros»** (AC-7). Heredado. | `pods/car-catalog/components/CarList.tsx` | T-07c | T-14 (resuelto en T-14b) |
 | [x] | Precio máximo incoherente: el campo muestra 100000 pero al vaciarlo se aplica 1000000. Heredado. | `pods/car-catalog/components/carFilterRanges.ts` | T-07c | T-14 (resuelto en T-14b) |
 | [x] | El **skeleton de recarga** no aparece al filtrar (filtrado en cliente) (AC-8). | catálogo | T-07a/T-07c | T-14 (resuelto en T-14b) |
-| [ ] | Errores del **formulario de venta en inglés** (mensajes por defecto de Zod) (AC-17, D-25). Heredado. | `pods/sell-car/sell-car.schema.ts` | T-11a | T-21 |
+| [x] | Errores del **formulario de venta en inglés** (mensajes por defecto de Zod) (AC-17, D-25). Heredado. | `pods/sell-car/sell-car.schema.ts` | T-11a | T-21b |
 | [x] | Error de login de Supabase en inglés («Invalid login credentials») (AC-22). Heredado. | `pods/sign-in` | T-11c | T-17  (resuelto en T-17b) |
 | [x] | Título del login «Sign in» en inglés y placeholder «Tú contraseña» (debe ser «Tu»). Heredado. | `pods/sign-in/components/SignInForm.tsx` | T-06/T-11c | T-17  (resuelto en T-17b) |
 | [x] | Un **slug inexistente** (coche o cargador) muestra la página 404 pero responde **HTTP 200** (`notFound()` dentro de `Suspense`). Heredado. Resuelto en T-19a (`ensureStatic = "navigation"`, 404 real). | fichas `[slug]` | T-08a/T-09 | T-19a |
 | [ ] | Sin JavaScript, el 404 de una ficha (`/coches-segunda-mano/[slug]`, `/cargadores/[slug]`) llega con el `<body>` vacío (sin navbar, h1 ni enlace de vuelta): Next 16.4.6 sirve su «recovery shell» al lanzar `notFound()` en un render bajo demanda; un `not-found.tsx` en el segmento no lo arregla (probado). Antes tampoco se veía el mensaje sin JS. Opciones: aceptarlo, comprobar el slug en `proxy.ts` (excepción a D-28) o revisarlo con versiones nuevas de Next. | fichas `[slug]` | T-19a | humano / Fase 5 |
 | [ ] | Ya no hay skeleton en las fichas: una navegación en cliente a un slug no generado en el build espera al render sin indicación visual. Valorar un indicador de navegación global (`useLinkStatus` o barra de progreso). | fichas `[slug]` | T-19a | T-20/T-22 |
-| [ ] | Formularios de **contacto y venta no funcionan sin JavaScript** (D-21). Heredado. Contacto resuelto en T-21a; queda venta. | `pods/contact`, `pods/sell-car` | T-11b | T-21 |
-| [ ] | El resultado de contacto y venta **solo se ve en un aviso** que se cierra solo (sonner); debe verse también en la página. Heredado. Contacto resuelto en T-21a (mensaje persistente en la página, sin toast); queda venta. | formularios | T-04b | T-21 |
+| [x] | Formularios de **contacto y venta no funcionan sin JavaScript** (D-21). Heredado. Resuelto en T-21a (contacto) y T-21b (venta). | `pods/contact`, `pods/sell-car` | T-11b | T-21 |
+| [x] | El resultado de contacto y venta **solo se ve en un aviso** que se cierra solo (sonner); debe verse también en la página. Heredado. Contacto resuelto en T-21a (mensaje persistente en la página, sin toast); venta en T-21b). | formularios | T-04b | T-21 |
 | [ ] | **Spinners y skeletons no se animan** (`animate-spin`/`animate-pulse` anulados, como en Tailwind 3). Heredado. | `styles/global.css` | T-03 | T-22 |
 | [ ] | Sin JS, el carrusel de la portada no se puede desplazar en móvil (`overflow-hidden`). | `pods/home/components/HomeCardsCarousel.tsx` | T-10c | Fase 5 |
 | [ ] | En escritorio, la portada pasa de carrusel a cuadrícula al hidratar (decidir con CSS en vez de `useMediaQuery`). Heredado. | `pods/home` | T-10c | Fase 5 |
@@ -43,6 +43,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Decisión | Origen |
 |---|---|---|
+| [ ] | Vender tu coche: el año pasó de desplegable (últimos 30 años) a campo numérico (1950 – año actual + 1, validado en el servidor). ¿Se mantiene o se vuelve a un `<select>` nativo con los años? Validar también el nuevo mensaje de éxito («Hemos recibido tu solicitud de valoración…»). | T-21b |
 | [ ] | Textos de cierre de los flujos de renting y soporte del chatbot (o que los proponga el Orquestador). | T-11d |
 | [ ] | ¿Los coches **Reservados/Vendidos** deben seguir saliendo en el catálogo? (hoy salen; no son opción del filtro «Estado»). | T-07d |
 | [ ] | Frase de ayudas «te guiará en todo el proceso de solicitud… el máximo beneficio posible»: ¿el concesionario tramita las ayudas? Si no, suavizarla. | T-10e |
@@ -58,7 +59,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Pendiente | Dónde | Destino |
 |---|---|---|---|
-| [ ] | Contacto: mensajes mezclan instrucciones y errores (unificar criterio, MWG `required-field-feedback`); a 375 px sin JS el campo con `autofocus` queda pegado abajo y su error fuera de la vista (`scroll-margin-block-end`); el error no se quita al corregir el campo hasta el siguiente envío. | `pods/contact` | T-21b / T-22 |
+| [ ] | Contacto: mensajes como instrucción y venta como error (unificar el criterio entre formularios, MWG `required-field-feedback`); `text-gray-500/700` sin token en venta; a 375 px sin JS el campo con `autofocus` queda pegado abajo y su error fuera de la vista (`scroll-margin-block-end`); el error no se quita al corregir el campo hasta el siguiente envío. | `pods/contact`, `pods/sell-car` | T-22 |
 | [ ] | Filtros del catálogo: la región viva del error de rango conserva el texto viejo si la URL cambia desde fuera de `CarFilters` («Limpiar filtros» del estado vacío, enlace del navbar); derivar el anuncio del estado. El error desplaza el contenido del panel al aparecer. `RangeFilter` con ids fijos (usar `useId()`); título del panel `h2` y foco inicial en «Cerrar filtros»; «Abrir filtros» y el conmutador de vista a 40 px (heredado). | `pods/car-catalog` | T-22 |
 | [ ] | Galería de la ficha: las flechas del teclado se capturan también con el foco en miniaturas y botones; título del visor `h2` (la guía recomienda `h1`); con reduced motion la capa saliente queda montada oculta; «Cómo llegar» no avisa de que abre otra pestaña; SVG de `CarDimensionsPerformance` con `fill` sin `sizes`; botón «Expandir imagen» invisible en táctil (heredado). | `pods/car-detail` | T-22 |
 | [ ] | Chatbot: botones de la cabecera de 32/36 px (< 44); título del diálogo en `h3` (la guía pide `h1`); foco inicial en el primer botón de cabecera en vez del control principal; tras elegir una opción el foco cae a `body` (`ChatBot.tsx`, heredado); cierre por clic fuera manual en lugar de `closedby="any"`. | `pods/chatbot` | T-22 / tarea de diseño del chat |
@@ -67,7 +68,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Galería de la ficha: Enter no abre el visor; el foco no vuelve al cerrar; dos botones de cerrar; controles anidados en `role="button"`; ampliar solo con hover; flechas de 32 px; sin `role="status"`/`aria-roledescription`; slide sin reduced motion; Escape duplicado; scroll bloqueado con `overflow` en `body` (pasar a `<dialog>`). | `pods/car-detail/components/CarGallery*` | Fase 5 |
 | [ ] | Popup del chatbot: no es `<dialog>`, sin nombre accesible ni gestión de foco, no cierra con Esc, mensajes sin `aria-live`, bloqueo de scroll en `body`, botones de 32 px. | `pods/chatbot/components` | Fase 5 |
 | [ ] | Filtros del catálogo: X de etiquetas sin `aria-label`/`type`; `Label` sin asociar en carrocería/puertas/plazas; falta `fieldset`/`legend`; `alt` repetido en la etiqueta medioambiental; marcas sin `aria-expanded`; `h3` antes del `h1`; casillas de 16 px. | `pods/car-catalog/components/filters` | Fase 5 |
-| [ ] | Formularios: `aria-invalid`/`aria-describedby` en errores, `autocomplete`, foco al primer error, `role="status"` del resultado; `z.flattenError` en vez de `flatten()`. | venta (login resuelto en T-17b, contacto en T-21a) | T-21 / T-17 |
+| [x] | Formularios: `aria-invalid`/`aria-describedby` en errores, `autocomplete`, foco al primer error, `role="status"` del resultado; `z.flattenError` en vez de `flatten()`. | login T-17b, contacto T-21a, venta T-21b | T-21 / T-17 |
 | [ ] | Avisos (sonner): `popover="manual"`, no cerrarse solos los importantes, X de 44 px. | `common/components/ui/sonner.tsx` | T-22 |
 | [ ] | Carruseles de la portada sin región `role="status"`; testimonios avanzan solos sin pausa ni reduced motion. | `pods/home` | T-22 |
 | [ ] | Menú móvil curvo (framer-motion) sin reduced motion y pierde el foco al navegar; falta enlace «Saltar al contenido». | `layouts/site` | Fase 5 |
@@ -116,7 +117,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [ ] | Navegar en cliente hacia el catálogo desde otra página ya no muestra skeleton (la ruta bloquea): se queda la página anterior hasta que llega. Valorar indicador con `useLinkStatus` o `ViewTransition`. | `/coches-segunda-mano` | T-22 |
 | [ ] | Cada combinación de la query del catálogo crea una entrada de caché; valores inventados pueden expulsar entradas buenas del LRU. Descartar en `parseCatalogUrl` los valores que no estén en las facetas o limitar número/longitud. | `pods/car-catalog` | T-25 |
 | [ ] | Comprobar la paginación con enlaces sin JS cuando haya más de 12 coches (e2e con datos de prueba que se borren). | `e2e/` | T-26 |
-| [ ] | Contacto: el teléfono acepta 9 caracteres cualesquiera («aaaaaaaaa», «600 12 34») aunque el mensaje habla de cifras; contar dígitos (decisión de producto: ¿formato español?). El éxito y el fallo del correo solo están cubiertos por Vitest (e2e con transporte simulado). | `pods/contact` | T-21b / T-26 |
+| [ ] | Contacto y venta: el teléfono cuenta caracteres, no cifras («aaaaaaaaa», «600 12 34», «12-34» pasan) aunque el mensaje habla de cifras; contar dígitos (decisión de producto: ¿formato español?). El éxito y el fallo del correo solo están cubiertos por Vitest (e2e con transporte simulado). | `pods/contact`, `pods/sell-car` | T-25 / T-26 |
 | [ ] | El build muestra 1d/1w para el catálogo (ƒ) aunque el listado usa `hours` (informativo; seguramente del Footer). | `/coches-segunda-mano` | T-23 |
 | [ ] | El 404 cacheado de un slug inexistente sale con `s-maxage=60, stale-while-revalidate=3540`: si se crea un coche con ese slug fuera del dashboard (sin `updateTag`), la CDN puede servir el 404 hasta una hora. | fichas `[slug]` | T-25 |
 | [ ] | Falta e2e que compruebe el estado 404 de las fichas y el HTML completo de una ficha existente sin JS (D-34). | `e2e/` | T-26 |

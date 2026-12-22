@@ -1,165 +1,185 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { useActionState } from "react"
-import { submitSellCarForm } from "../api/sell-car.actions"
-import { Button } from "@/common/components/ui/button"
-import { Input } from "@/common/components/ui/input"
-import { Label } from "@/common/components/ui/label"
-import { Textarea } from "@/common/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select"
-import { toast } from "sonner"
-import { Card, CardContent } from "@/common/components/ui/card"
-import { Loader2 } from "lucide-react"
-import type { SellCarFormState } from "../sell-car.schema"
+import { ChevronDownIcon } from "lucide-react";
+import { useActionState, useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { SubmitButton } from "@/common/components/SubmitButton";
+import { Card, CardContent } from "@/common/components/ui/card";
+import { Input } from "@/common/components/ui/input";
+import { Label } from "@/common/components/ui/label";
+import { Textarea } from "@/common/components/ui/textarea";
+import { cn } from "@/common/helpers/cn";
+import { submitSellCarForm } from "../api/sell-car.actions";
+import { FUEL_TYPES, SELL_CAR_LIMITS, initialSellCarState, type SellCarField } from "../sell-car.vm";
 
-const CURRENT_YEAR = new Date().getFullYear()
-const YEARS = Array.from({ length: 30 }, (_, i) => (CURRENT_YEAR - i).toString())
-const FUEL_TYPES = ["Gasolina", "Diésel", "Híbrido", "Eléctrico", "GLP", "Otro"]
+type InputField = Exclude<SellCarField, "fuel" | "comments">;
+type FieldConfig = { field: InputField; label: string; input: ComponentProps<"input"> };
 
-const initialState: SellCarFormState = {
-  success: null,
-  message: "",
-  errors: {},
-  submitting: false,
-}
+const L = SELL_CAR_LIMITS;
+const identifier = { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } as const;
+// Año y kilómetros: texto con teclado numérico (no `type="number"`: rueda del ratón, flechas y «e» aceptada).
+const numeric = { inputMode: "numeric", autoComplete: "off", enterKeyHint: "next" } as const;
 
+const PERSONAL: FieldConfig[][] = [
+  [
+    { field: "name", label: "Nombre completo", input: { autoComplete: "name", minLength: L.name.min, maxLength: L.name.max, placeholder: "Tu nombre" } },
+    { field: "email", label: "Email", input: { type: "email", autoComplete: "email", maxLength: L.email.max, placeholder: "tu@email.com", ...identifier } },
+  ],
+  [{ field: "phone", label: "Teléfono", input: { type: "tel", autoComplete: "tel", minLength: L.phone.min, maxLength: L.phone.max, placeholder: "600 123 456" } }],
+];
+
+const VEHICLE: FieldConfig[] = [
+  { field: "brand", label: "Marca", input: { autoComplete: "off", maxLength: L.brand.max, placeholder: "Ej: Audi, BMW..." } },
+  { field: "model", label: "Modelo", input: { autoComplete: "off", maxLength: L.model.max, placeholder: "Ej: A4, Serie 3..." } },
+];
+
+const NUMBERS: FieldConfig[] = [
+  { field: "year", label: "Año", input: { ...numeric, minLength: L.year.length, maxLength: L.year.length, placeholder: "Ej: 2018" } },
+  { field: "kilometers", label: "Kilómetros", input: { ...numeric, maxLength: L.kilometers.max, placeholder: "Ej: 120000" } },
+];
+
+const ORDER: SellCarField[] = ["name", "email", "phone", "brand", "model", "year", "kilometers", "fuel", "comments"];
+const fieldId = (field: SellCarField) => `sell-car-${field}`;
+const errorId = (field: SellCarField) => `sell-car-${field}-error`;
+const legendClass = "text-lg font-semibold";
+
+/**
+ * Formulario de vender tu coche (AC-15, AC-17, AC-18). Isla de cliente solo por `useActionState` y el foco tras
+ * enviar. Es un <form action> con Server Action: sin JavaScript se envía igual y el servidor responde con la página
+ * ya pintada con los errores y los valores. `noValidate`: los mensajes junto a cada campo son siempre los del
+ * servidor, en español; `required`/`minLength`/`type` se quedan como pistas. El combustible es un <select> nativo:
+ * el de Radix necesita JavaScript para abrirse y sin él no se podría elegir.
+ */
 export default function SellCarForm() {
-  const [state, formAction] = useActionState(submitSellCarForm, initialState)
-  const [formKey, setFormKey] = useState(0)
+  const [state, formAction, isPending] = useActionState(submitSellCarForm, initialSellCarState);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  // Tras un envío correcto se vacía el formulario (también los Select) remontándolo con otra `key`;
-  // se ajusta durante el render al cambiar `state`, sin efecto.
-  const [prevState, setPrevState] = useState(state)
-  if (state !== prevState) {
-    setPrevState(state)
-    if (state?.success) {
-      setFormKey((prev) => prev + 1)
-    }
-  }
+  const fieldErrors = state.fieldErrors ?? {};
+  const firstInvalid = ORDER.find((field) => fieldErrors[field]?.length);
 
-  // El toast es un sistema externo: se notifica desde un efecto.
+  // Con JavaScript, tras un envío con errores el foco va al primer campo inválido, que lee su error
+  // (guía accessible-error-announcement). Cada respuesta es un objeto nuevo: se repite aunque el error no cambie.
   useEffect(() => {
-    if (state?.message) {
-      if (state.success) {
-        toast.success("✔️ Enviado correctamente", { description: state.message })
-      } else {
-        toast.error("❌ Error al enviar", { description: state.message })
-      }
-    }
-  }, [state])
+    const field = ORDER.find((name) => state.fieldErrors?.[name]?.length);
+    const control = field && formRef.current?.elements.namedItem(field);
+    if (control instanceof HTMLElement) control.focus();
+  }, [state]);
+
+  const fieldProps = (field: SellCarField) => ({
+    id: fieldId(field),
+    name: field,
+    required: field !== "comments",
+    defaultValue: state.values[field],
+    // "false" explícito hasta que haya error (Firefox y Safari dan por inválido un `required` vacío).
+    "aria-invalid": Boolean(fieldErrors[field]),
+    "aria-describedby": fieldErrors[field] ? errorId(field) : undefined,
+    // Sin JavaScript, `autofocus` lleva al primer error al cargar la respuesta.
+    autoFocus: firstInvalid === field,
+  });
+
+  const renderInput = ({ field, label, input }: FieldConfig) => (
+    <div key={field} className="flex flex-col gap-2">
+      <Label htmlFor={fieldId(field)}>{label}</Label>
+      <Input className="h-11" {...input} {...fieldProps(field)} />
+      <FieldError field={field} messages={fieldErrors[field]} />
+    </div>
+  );
+
+  // Mientras se envía, un segundo clic no repite el envío (ni los emails). No se desactiva el botón: perdería el foco.
+  const preventDoubleSubmit = (event: FormEvent) => {
+    if (isPending) event.preventDefault();
+  };
 
   return (
     <Card className="shadow-lg border-0">
       <CardContent className="p-6 md:p-8">
-        <form key={formKey} action={formAction} className="space-y-6" aria-labelledby="sell-car-form-title">
-          <div className="space-y-4">
-            <h3 id="sell-car-form-title" className="text-lg font-semibold">Datos personales</h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nombre completo</Label>
-                <Input id="name" name="name" placeholder="Tu nombre" required />
-                {state.errors?.name && <p className="text-sm text-red-500">{state.errors.name[0]}</p>}
+        <form ref={formRef} action={formAction} onSubmit={preventDoubleSubmit} noValidate className="space-y-6" aria-labelledby="valuation-title">
+          <p className="text-sm text-muted-foreground">Todos los campos son obligatorios salvo los comentarios.</p>
+          <fieldset className="space-y-4">
+            <legend className={legendClass}>Datos personales</legend>
+            {PERSONAL.map((row) => (
+              <div key={row[0].field} className={cn("grid grid-cols-1 gap-4", row.length > 1 && "md:grid-cols-2")}>
+                {row.map(renderInput)}
               </div>
+            ))}
+          </fieldset>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" placeholder="tu@email.com" required />
-                {state.errors?.email && <p className="text-sm text-red-500">{state.errors.email[0]}</p>}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">Teléfono</Label>
-              <Input id="phone" name="phone" type="tel" placeholder="123 456 789" required />
-              {state.errors?.phone && <p className="text-sm text-red-500">{state.errors.phone[0]}</p>}
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Datos del vehículo</h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="brand">Marca</Label>
-                <Input id="brand" name="brand" placeholder="Ej: Audi, BMW..." required />
-                {state.errors?.brand && <p className="text-sm text-red-500">{state.errors.brand[0]}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="model">Modelo</Label>
-                <Input id="model" name="model" placeholder="Ej: A4, Serie 3..." required />
-                {state.errors?.model && <p className="text-sm text-red-500">{state.errors.model[0]}</p>}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="year">Año</Label>
-                <Select name="year" required>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecciona año" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {YEARS.map((year) => (
-                      <SelectItem key={year} value={year}>{year}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {state.errors?.year && <p className="text-sm text-red-500">{state.errors.year[0]}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="kilometers">Kilómetros</Label>
-                <Input id="kilometers" name="kilometers" type="number" placeholder="Ej: 120000" required />
-                {state.errors?.kilometers && <p className="text-sm text-red-500">{state.errors.kilometers[0]}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="fuel">Combustible</Label>
-                <Select name="fuel" required>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Tipo de combustible" />
-                  </SelectTrigger>
-                  <SelectContent>
+          <fieldset className="space-y-4">
+            <legend className={legendClass}>Datos del vehículo</legend>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{VEHICLE.map(renderInput)}</div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {NUMBERS.map(renderInput)}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={fieldId("fuel")}>Combustible</Label>
+                <div className="relative">
+                  {/* `key`: React no aplica a un <select> los cambios de `defaultValue` tras montarlo, y el reinicio del
+                      formulario tras la acción lo dejaría vacío; al cambiar el valor guardado se vuelve a montar. */}
+                  <select
+                    key={state.values.fuel}
+                    autoComplete="off"
+                    className={cn(
+                      "flex h-11 w-full appearance-none rounded-md border border-input bg-background py-2 pr-9 pl-3 text-base ring-offset-background md:text-sm",
+                      "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      "aria-invalid:border-destructive invalid:text-muted-foreground",
+                    )}
+                    {...fieldProps("fuel")}
+                  >
+                    <option value="" disabled>
+                      Tipo de combustible
+                    </option>
                     {FUEL_TYPES.map((fuel) => (
-                      <SelectItem key={fuel} value={fuel}>{fuel}</SelectItem>
+                      <option key={fuel} value={fuel} className="text-foreground">
+                        {fuel}
+                      </option>
                     ))}
-                  </SelectContent>
-                </Select>
-                {state.errors?.fuel && <p className="text-sm text-red-500">{state.errors.fuel[0]}</p>}
+                  </select>
+                  <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 opacity-50" />
+                </div>
+                <FieldError field="fuel" messages={fieldErrors.fuel} />
               </div>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="comments">Comentarios adicionales</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={fieldId("comments")}>Comentarios adicionales (opcional)</Label>
               <Textarea
-                id="comments"
-                name="comments"
-                placeholder="Cuéntanos más sobre tu vehículo (estado, equipamiento, etc.)"
                 rows={4}
+                maxLength={L.comments.max}
+                placeholder="Cuéntanos más sobre tu vehículo (estado, equipamiento, etc.)"
+                {...fieldProps("comments")}
               />
-              {state.errors?.comments && <p className="text-sm text-red-500">{state.errors.comments[0]}</p>}
+              <FieldError field="comments" messages={fieldErrors.comments} />
             </div>
-          </div>
+          </fieldset>
 
-          <Button type="submit" className="w-full h-12 text-base" disabled={state.submitting}>
-            {state.submitting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Enviando...
-              </>
-            ) : (
-              "Solicitar valoración gratuita"
+          <SubmitButton pendingText="Enviando..." className="h-12 w-full text-base">
+            Solicitar valoración gratuita
+          </SubmitButton>
+          {/* Única región de resultado, siempre en el DOM para que el cambio se anuncie (role="status"). Sin
+              JavaScript, `autofocus` la trae a la vista al cargar la respuesta. */}
+          <div
+            role="status"
+            tabIndex={-1}
+            autoFocus={Boolean(state.message)}
+            className={cn(
+              "rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              state.message && "border-l-2 px-4 py-1",
+              state.status === "success" ? "border-foreground text-foreground" : "border-destructive-text text-destructive-text",
             )}
-          </Button>
-
+          >
+            {state.message}
+          </div>
           <p className="text-sm text-center text-gray-500">
             Al enviar este formulario, aceptas nuestra política de privacidad y el tratamiento de tus datos.
           </p>
         </form>
       </CardContent>
     </Card>
-  )
+  );
+}
+
+function FieldError({ field, messages }: { field: SellCarField; messages?: string[] }) {
+  if (!messages?.length) return null;
+  return (
+    <p id={errorId(field)} className="text-sm text-destructive-text">
+      {messages[0]}
+    </p>
+  );
 }

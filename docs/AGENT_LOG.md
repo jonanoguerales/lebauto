@@ -394,3 +394,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `<form action>` + `useActionState`; action `(prevState, formData)` con Zod 4 (`z.flattenError`, `.trim()`, límites `max`) y estado serializable (`status`, `message`, `fieldErrors`, `values`); los inválidos no llegan a `core/mail`; errores en español junto a cada campo con `aria-invalid`/`aria-describedby`, `autocomplete`, foco al primer error (también sin JS) y región `role="status"`; doble envío evitado; fuera react-hook-form, zodResolver y sonner de `/contacto` (−55,5 KiB gzip); `/contacto` sigue ○ · Testing: FAIL (D-32: tipo `ContactFormData` sin uso)
 - Vuelta 2 · Develop: tipo borrado · Testing: PASS (teléfono por caracteres y redacción de errores → PENDIENTES)
 - Commit: 33f2e53
+
+## T-21b · Formulario «Vender tu coche» sin JS y con errores accesibles
+- Spec: specs/001-lebauto.md (AC-15, AC-17, AC-18)
+- Vuelta 1 · Develop: mismo patrón que contacto (vm sin imports, mapper, action `(prevState, formData)` que devuelve antes del `try` con inválidos, `z.flattenError`); esquema en español con un solo criterio (año 1950 – actual + 1, km entero que admite «120.000», combustible `z.enum`); año como campo numérico y combustible como `<select>` nativo (`key` para conservar el valor al reiniciar); `fieldset`/`legend`; resultado persistente en `role="status"` y fuera toast/Toaster; −25,2 KiB gzip; `/gestion-de-venta` sigue ○ · Testing: PASS (año y mensaje de éxito a decisión del humano; teléfono por caracteres → PENDIENTES)
+- Con esto T-21 queda completa (T-21a y T-21b).
+- Commit: pendiente

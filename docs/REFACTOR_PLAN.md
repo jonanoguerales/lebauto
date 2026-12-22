@@ -202,9 +202,9 @@ Al terminar cada fase:
   - [x] T-20c Chatbot cargado bajo demanda
   - [x] T-20d Ficha de coche (galería sin framer-motion, mapa e islas)
   - [x] T-20e Catálogo (islas de filtros)
-- [ ] T-21 Formularios React 19 (useActionState, sin JS)
+- [x] T-21 Formularios React 19 (useActionState, sin JS)
   - [x] T-21a Contacto
-  - [ ] T-21b Vender tu coche
+  - [x] T-21b Vender tu coche
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)
 - [ ] T-24 IA (core/ai, /api/chat seguro, reindexado)

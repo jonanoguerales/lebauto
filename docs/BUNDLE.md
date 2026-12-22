@@ -360,3 +360,39 @@ campo con error, respuesta con la página completa sin JavaScript, sin Toaster, 
 campos de 44 px (botón de 48 px). El camino de éxito y el fallo del correo se prueban con Vitest y el correo simulado.
 
 Siguientes candidatos: embla en la portada (~17 KiB) y sonner + validación en el cliente en venta (T-21b).
+
+## Después de T-21b (2026-12-22)
+
+Cambios en venta (`pods/sell-car`): el formulario ya era un `<form action>` con `useActionState`, pero el resultado solo
+salía en un toast y los errores de Zod estaban en inglés. Ahora sigue el patrón de contacto: estado, límites y mensajes
+en `sell-car.vm.ts` (sin dependencias), Zod solo en el servidor con mensajes en español, el resultado en una región
+`role="status"` del propio formulario y sin `<Toaster />` (sonner) en `/gestion-de-venta`. El año pasa de un `Select` de
+Radix a un campo de texto con `inputmode="numeric"`, y el combustible a un `<select>` nativo (el de Radix no se puede
+abrir sin JavaScript), así que `@radix-ui/react-select` también sale de la ruta.
+
+### Analizador (snapshots `t21b-before`, sobre 7e98f81, y `t21b-after`)
+
+| Ruta | Chunks | Descomprimido | Comprimido atribuido | Diferencia (desc./comp.) | Paquetes más pesados |
+|---|---:|---:|---:|---:|---|
+| `/gestion-de-venta` (antes) | 17 | 681.5 | 263.7 | — | next 471.1/181.5, sonner 34.4/9.2, tailwind-merge 23.6/7.4, @radix-ui/react-select 19.8/6.7, common/components 13.3/5.4, layouts/site 8.4/3.9, lucide-react 5.5/3.6 |
+| `/gestion-de-venta` (después) | 15 | 598.2 | 235.8 | **−83.3 / −27.9** | next 471.1/181.5, tailwind-merge 23.6/7.4, layouts/site 8.4/3.9, pods/sell-car 7.7/3.3, common/components 7.5/3.5, @floating-ui/core 7.4/3.1, @radix-ui/react-tooltip 8.1/3.0 |
+
+Salen de la primera carga `sonner` y `@radix-ui/react-select` (con sus dependencias propias). `@floating-ui` y el
+tooltip de Radix se quedan porque los usa el layout público. El resto de rutas no cambia (±0.1 KiB en
+`/dashboard/vehiculos`).
+
+### Transferencia real (`next start -p 3202`, gzip)
+
+| Ruta | Scripts | Transferido (gzip) | Descomprimido | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/gestion-de-venta` (antes, 7e98f81) | 17 | 248.3 | 784.8 | — |
+| `/gestion-de-venta` (después) | 15 | 223.1 | 701.6 | **−25.2 / −83.2** |
+
+Comprobado con Playwright sobre `next start` (375 y 1280 px, con y sin JavaScript), enviando **solo datos inválidos**
+(el nombre siempre con 1 carácter): errores en español junto a cada campo con `aria-invalid` y `aria-describedby`,
+valores conservados (también el combustible elegido), foco en el primer campo con error, sin Toaster, sin scroll
+horizontal a 375 px y campos de 44 px (botón de 48 px). El camino de éxito y el fallo del correo se prueban con Vitest
+y el correo simulado. La ruta sigue siendo estática (○).
+
+Siguientes candidatos: embla en la portada (~17 KiB). `react-hook-form` y `@hookform/resolvers` ya solo se usan en los
+formularios del dashboard y en `ui/form.tsx`.
