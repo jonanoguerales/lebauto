@@ -414,4 +414,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 ## T-22c · Navbar y footer: CLS al hacer scroll, menú móvil con teclado y sin JS, indicador de navegación
 - Spec: specs/001-lebauto.md (AC-30, AC-31) · directrices D-20, D-22, D-23, D-24, D-26, D-29
 - Vuelta 1 · Develop: hueco del logo siempre reservado y enlaces con `ml-auto` (CLS al hacer scroll 0,012 → 0); «Cerrar menú» cierra siempre con teclado y la guarda del doble toque queda solo para puntero (`canCloseFromButton`); el menú abre y cierra sin JS con Invoker Commands (`command`/`commandfor`); foco de vuelta a «Abrir menú» tras navegar; indicador `useLinkStatus` con retardo de 200 ms y estático con reduce; logo sin preload; WhatsApp avisa de la pestaña nueva; footer con `h2` y objetivos de 44 px (iconos sociales con `href="#"` por decisión del humano); +0,5 KiB gzip · Testing: PASS
-- Commit: pendiente
+- Commit: f44a329
