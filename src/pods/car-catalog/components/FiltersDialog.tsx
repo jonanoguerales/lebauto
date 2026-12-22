@@ -8,6 +8,8 @@ interface FiltersDialogProps {
   open: boolean;
   onClose: () => void;
   total: number;
+  /** Hay otra búsqueda en camino: `total` todavía es el de la anterior. */
+  pending: boolean;
   children: ReactNode;
 }
 
@@ -15,7 +17,7 @@ interface FiltersDialogProps {
 // (o el gesto «atrás») lo cierra y el navegador devuelve el foco al botón «Abrir filtros». Sin bloquear el scroll
 // del body: `overscroll-contain` en el diálogo y su ::backdrop (guía prevent-page-scroll-under-modal-dialog).
 // Los filtros solo se montan mientras está abierto, como antes (no duplican los del lateral de escritorio).
-export function FiltersDialog({ open, onClose, total, children }: FiltersDialogProps) {
+export function FiltersDialog({ open, onClose, total, pending, children }: FiltersDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -44,8 +46,10 @@ export function FiltersDialog({ open, onClose, total, children }: FiltersDialogP
           </div>
           <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar">{children}</div>
           <div className="p-4 border-t bg-white">
+            {/* Mientras llega la nueva búsqueda no se enseña el total anterior como si fuera el nuevo. El botón sigue
+                activo (cierra el panel y el listado muestra su skeleton). */}
             <Button onClick={onClose} className="w-full bg-gray-900 text-white h-11">
-              Ver resultados ({total})
+              {pending ? "Ver resultados (cargando…)" : `Ver resultados (${total})`}
             </Button>
           </div>
         </>

@@ -1,35 +1,72 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { useCatalogUi, useCatalogNavigation } from "../car-catalog.hooks";
+import { canonicalCatalogSearch, catalogLinkTarget } from "../car-catalog.pending";
 
 interface CatalogResultsProps {
-  /** Tarjetas (o estado vacío) ya renderizadas en el servidor para cada vista. */
-  list: ReactNode;
-  grid: ReactNode;
-  /** Skeleton de cada vista, también de servidor (AC-8). */
-  listSkeleton: ReactNode;
-  gridSkeleton: ReactNode;
+  /** Tarjetas (o estado vacío) y paginación, renderizadas una sola vez en el servidor para las dos vistas. */
+  children: ReactNode;
+  /** Skeleton del listado, también de servidor y con la forma de cada vista según `data-view` (AC-8). */
+  skeleton: ReactNode;
 }
 
-// Isla mínima del listado: elige la vista y, mientras el servidor prepara otra página (cambio de filtro u orden),
-// pinta el skeleton encima del listado anterior, que conserva el alto: sin saltos mientras llega la respuesta.
-export function CatalogResults({ list, grid, listSkeleton, gridSkeleton }: CatalogResultsProps) {
+// Isla mínima del listado:
+// - `data-view` lleva la vista de escritorio elegida: decide las columnas del listado y las tarjetas y el skeleton
+//   cambian de forma solo con CSS (container queries), así que el HTML del servidor ya es el que se ve (lista desde
+//   1024 px, cuadrícula por debajo) y no hay salto al hidratar.
+// - Mientras llega otra página (filtro u orden con la transición de CatalogShell, o un enlace del listado como la
+//   paginación) pinta el skeleton encima del listado anterior, que conserva el alto.
+// - El listado se vuelve a montar con cada búsqueda confirmada o cambio de vista (`key`): las tarjetas que llegan son
+//   nodos nuevos y el navegador no las cuenta como desplazamiento aunque un coche cambie de sitio (antes, CLS 0,3–0,43
+//   al ordenar con respuestas lentas).
+export function CatalogResults({ children, skeleton }: CatalogResultsProps) {
   const { view } = useCatalogUi();
   const { isPending } = useCatalogNavigation();
+  const search = canonicalCatalogSearch(useSearchParams());
   return (
-    <div className="relative">
+    <div data-view={view} className="relative">
+      <ResultsFrame key={`${view} ${search}`} routerPending={isPending} skeleton={skeleton}>
+        {children}
+      </ResultsFrame>
+    </div>
+  );
+}
+
+interface ResultsFrameProps extends CatalogResultsProps {
+  routerPending: boolean;
+}
+
+// Al cambiar la búsqueda se monta de nuevo (key), así que `linkPending` vuelve a `false` solo cuando llega la página
+// pedida (o cualquier otra, p. ej. con «atrás»), sin efectos que lo reinicien.
+function ResultsFrame({ children, skeleton, routerPending }: ResultsFrameProps) {
+  const [linkPending, setLinkPending] = useState(false);
+  const pending = routerPending || linkPending;
+
+  // Fase de captura: se apunta antes de que `<Link>` navegue, sin cancelar nada (la navegación es la de siempre).
+  const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    const anchor = event.target instanceof Element ? event.target.closest("a") : null;
+    if (!anchor) return;
+    const target = catalogLinkTarget(
+      event,
+      { href: anchor.href, target: anchor.target, download: anchor.hasAttribute("download") },
+      window.location.href
+    );
+    if (target) setLinkPending(true);
+  };
+
+  return (
+    <>
       {/* `isolate`: las insignias de las tarjetas (z-10) se quedan debajo del skeleton. */}
-      {/* Una clave por vista: al cambiarla se monta el otro listado en vez de reutilizar los enlaces de las tarjetas
-          (mismo `key`), que el navegador contaría como desplazamiento de diseño. */}
-      <div inert={isPending} className="isolate">
-        {view === "grid" ? <Fragment key="grid">{grid}</Fragment> : <Fragment key="list">{list}</Fragment>}
+      <div inert={pending} className="isolate" onClickCapture={handleClickCapture}>
+        {children}
       </div>
-      {isPending && (
+      {pending && (
         <div aria-hidden="true" inert className="absolute inset-0 overflow-hidden bg-background animate-appear-delayed">
-          {view === "grid" ? gridSkeleton : listSkeleton}
+          {skeleton}
         </div>
       )}
-    </div>
+    </>
   );
 }

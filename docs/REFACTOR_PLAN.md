@@ -209,9 +209,9 @@ Al terminar cada fase:
   - [x] T-22a Movimiento global: spinners y skeletons, reduced motion, scrollbar, «Saltar al contenido», fundido de la ficha
   - [x] T-22b Portada: testimonios, carrusel sin JS y sin salto, imágenes
   - [x] T-22c Navbar y footer: CLS al hacer scroll, teclado del menú, enlaces sociales, indicador de navegación
-  - [ ] T-22d Catálogo
+  - [x] T-22d Catálogo
     - [x] T-22d1 Accesibilidad de los filtros (agrupación, etiquetas, anuncios, 44 px)
-    - [ ] T-22d2 Una sola tarjeta por vista, sin salto lista/cuadrícula ni CLS con respuestas lentas
+    - [x] T-22d2 Una sola tarjeta por vista, sin salto lista/cuadrícula ni CLS con respuestas lentas
   - [ ] T-22e Ficha, chatbot y páginas de contenido: restos de accesibilidad
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)

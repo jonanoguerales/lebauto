@@ -1,7 +1,5 @@
 import Link from "next/link";
 import type { Route } from "next";
-import CarCardGrid from "@/common/components/CarCardGrid";
-import { CarCardSkeleton } from "@/common/components/CarCardSkeleton";
 import { Pagination } from "@/common/components/Pagination";
 import { buttonVariants } from "@/common/components/ui/button";
 import type { CatalogCar, CatalogFacets, FiltersData } from "./car-catalog.vm";
@@ -9,8 +7,8 @@ import type { CatalogSort } from "./car-catalog.sort";
 import { countActiveFilters } from "./car-catalog.filters";
 import { CATALOG_PAGE_SIZE } from "./car-catalog.query";
 import { buildCatalogHref } from "./car-catalog.url";
-import CarCardList from "./components/CarCardList";
-import { CarCardSkeletonList } from "./components/skeleton/CarCardSkeletonList";
+import CatalogCarCard from "./components/CatalogCarCard";
+import { CatalogCarCardSkeleton } from "./components/skeleton/CatalogCarCardSkeleton";
 import { CatalogShell } from "./components/CatalogShell";
 import { CatalogResults } from "./components/CatalogResults";
 import { FiltersButton, SortSelect, ViewToggle } from "./components/CatalogToolbar";
@@ -26,8 +24,10 @@ export interface CarCatalogProps {
   facets: CatalogFacets;
 }
 
-const GRID = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-1";
-const LIST = "space-y-4 px-1";
+// Cuadrícula de 1, 2 o 3 columnas y, desde 1024 px con `data-view="list"` (CatalogResults), una columna con 16 px
+// entre tarjetas, como la lista de antes. En esa columna las tarjetas y el skeleton son anchos y toman la forma de
+// lista con sus container queries (CatalogCarCard).
+const RESULTS = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-1 lg:in-data-[view=list]:grid-cols-1 lg:in-data-[view=list]:gap-4";
 const SKELETONS = Array.from({ length: 6 }, (_, i) => i);
 
 // Presentación del catálogo en el servidor: cabecera, contador, tarjetas, estado vacío y paginación son HTML.
@@ -73,13 +73,19 @@ export function CarCatalog({ cars, total, page, filters, sort, facets }: CarCata
           </div>
         </div>
 
+        {/* Una sola tarjeta por coche para las dos vistas; la paginación va dentro para recargarse con el listado. */}
         <CatalogResults
-          list={empty ?? <div className={LIST}>{cars.map((car) => <CarCardList key={car.id} car={car} />)}</div>}
-          grid={empty ?? <div className={GRID}>{cars.map((car) => <CarCardGrid key={car.id} car={car} />)}</div>}
-          listSkeleton={<div className={LIST}>{SKELETONS.map((i) => <CarCardSkeletonList key={i} />)}</div>}
-          gridSkeleton={<div className={GRID}>{SKELETONS.map((i) => <CarCardSkeleton key={i} />)}</div>}
-        />
-        <Pagination currentPage={page} totalPages={Math.ceil(total / CATALOG_PAGE_SIZE)} pageHref={pageHref} />
+          skeleton={<div className={RESULTS}>{SKELETONS.map((i) => <CatalogCarCardSkeleton key={i} />)}</div>}
+        >
+          {empty ?? (
+            <div className={RESULTS}>
+              {cars.map((car, index) => (
+                <CatalogCarCard key={car.id} car={car} priority={index === 0} />
+              ))}
+            </div>
+          )}
+          <Pagination currentPage={page} totalPages={Math.ceil(total / CATALOG_PAGE_SIZE)} pageHref={pageHref} />
+        </CatalogResults>
       </section>
     </CatalogShell>
   );

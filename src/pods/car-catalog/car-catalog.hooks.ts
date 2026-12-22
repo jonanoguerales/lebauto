@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { buildCatalogHref, parseCatalogUrl, type CatalogUrlState } from "./car-catalog.url";
 import { withFilter, withoutFilter, type FilterRemoval } from "./car-catalog.filters";
 import type { CatalogSort } from "./car-catalog.sort";
-import { resolveCatalogView, type CatalogView, type CatalogViewChoice } from "./car-catalog.view";
+import type { CatalogView } from "./car-catalog.view";
 import type { FilterKey, FiltersData } from "./car-catalog.vm";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
@@ -20,7 +20,9 @@ function useIsDesktop(): boolean | null {
 }
 
 // Estado de interfaz del catálogo que comparten las islas (antes, un store de zustand solo para la vista):
-// - vista del listado: por defecto según el ancho, y la que elige el usuario con el conmutador (resolveCatalogView);
+// - vista del listado en escritorio: lista hasta que el usuario elige otra con el conmutador (solo visible desde
+//   1024 px). Por debajo, el CSS pinta siempre la cuadrícula, así que no depende del ancho ni salta al hidratar;
+//   al volver a escritorio se recupera la vista elegida, como antes;
 // - panel de filtros del móvil: solo puede estar abierto por debajo de 1024 px (en escritorio está el lateral).
 export interface CatalogUi {
   view: CatalogView;
@@ -33,11 +35,11 @@ export const CatalogUiContext = createContext<CatalogUi | null>(null);
 
 export function useCatalogUiState(): CatalogUi {
   const desktop = useIsDesktop();
-  const [choice, setChoice] = useState<CatalogViewChoice | null>(null);
+  const [view, setView] = useState<CatalogView>("list");
   const [filtersOpen, setFiltersOpen] = useState(false);
   return {
-    view: resolveCatalogView(choice, desktop),
-    setView: (view) => setChoice({ view, desktop: desktop ?? false }),
+    view,
+    setView,
     filtersOpen: filtersOpen && desktop === false,
     setFiltersOpen,
   };

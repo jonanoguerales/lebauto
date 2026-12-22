@@ -420,3 +420,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-4, AC-7, AC-34) · directrices D-20, D-21, D-23, D-26
 - Vuelta 1 · Develop: piezas comunes `FilterCheckbox`/`FilterCheckboxGroup`/`FilterSelectRange` (−59 líneas netas); 20 `fieldset`/`legend`; casillas dentro de su `label` en filas de 44 px; selects con etiqueta; marcas con `aria-expanded`/`aria-controls`; h1 primero en el DOM y encabezados sin saltos; etiquetas activas como botón «Quitar filtro: X» de 44 px; error de rango con anuncio derivado del estado (se vacía si la URL cambia desde fuera), `useId()` y hueco reservado (desplazamiento 56 px → 0); objetivos < 44 px de 62/71 a 0/80; mismo filtrado · Testing: PASS
 - Commit: dd38c3f
+
+## T-22d2 · Catálogo: una sola tarjeta por vista, sin saltos y visible sin JS
+- Spec: specs/001-lebauto.md (AC-6, AC-7, AC-8) · directrices D-22, D-26, D-29, D-37
+- Vuelta 1 · Develop: `CatalogCarCard` única de servidor que cambia de forma con container queries (HTML 389 → 330 KiB); vista inicial resuelta con CSS (sin salto lista/cuadrícula al hidratar, también sin JS); listado y paginación con `key` por vista y búsqueda (CLS al ordenar 0,43 → 0); skeleton también en los enlaces del listado (`catalogLinkTarget`); «Ver resultados (cargando…)»; fuera el fundido que dejaba el listado a opacidad 0 sin JS (LCP móvil con red lenta 3088 → 1648 ms). Al quitar el fundido apareció un CLS de 0,042 al hidratar por el acordeón: el Orquestador amplió el alcance y se arregló con una regla que no anima el acordeón antes de medir su altura, más `motion-safe` en sus transiciones · Testing: PASS
+- Con esto T-22d queda completa.
+- Commit: pendiente

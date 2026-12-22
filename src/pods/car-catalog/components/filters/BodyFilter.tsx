@@ -53,7 +53,7 @@ export function BodyFilter() {
         <div className="space-y-6">
           <FilterCheckboxGroup
             filterKey="bodyType"
-            legend="Tipo de Carrocería"
+            legend="Tipo de carrocería"
             listClassName="grid grid-cols-2 gap-4"
             options={bodyTypeOptions}
           />

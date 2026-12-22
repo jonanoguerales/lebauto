@@ -98,6 +98,15 @@
   }
 }
 
+/* Radix mide la altura del contenido del acordeón en el cliente y la pone en el style como
+   `--radix-collapsible-content-height: <n>px` (de ahí sale `--radix-accordion-content-height`). En el HTML anterior a
+   la hidratación esa variable no existe: un panel abierto de inicio animaría de 0 a una altura sin medir y empujaría
+   lo de debajo (CLS 0.042 en el lateral del catálogo). Sin altura medida, sin animación; al abrir o cerrar después,
+   la variable ya está y la animación es la de siempre. Sin capa para ganar a las utilidades `data-[state=*]:`. */
+[data-slot="accordion-content"]:not([style*="collapsible-content-height:"]) {
+  animation: none;
+}
+
 @utility animate-fadeIn {
   @media (prefers-reduced-motion: no-preference) {
     animation: fadeIn 0.5s ease-in-out;

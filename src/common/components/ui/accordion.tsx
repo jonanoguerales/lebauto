@@ -35,13 +35,14 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         className={cn(
           // Aspecto del estilo «default» anterior (texto heredado, centrado vertical, chevron del color del texto).
-          "flex flex-1 items-center justify-between py-4 font-medium transition-all hover:underline disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180",
+          // Transiciones solo con `motion-safe:`: con movimiento reducido el chevron gira sin animación.
+          "flex flex-1 items-center justify-between py-4 font-medium motion-safe:transition-all hover:underline disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180",
           className
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon className="pointer-events-none size-4 shrink-0 transition-transform duration-200" />
+        <ChevronDownIcon className="pointer-events-none size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

@@ -23,6 +23,7 @@ export function BrandModelFilter({ facets }: { facets: CatalogFacets }) {
   const [showAllBrands, setShowAllBrands] = useState<boolean>(false);
   // Ids propios de cada panel: el lateral y el panel móvil montan a la vez su copia de los filtros.
   const id = useId();
+  const brandListId = `${id}-brands`;
 
   const lowerSearch = searchTerm.toLowerCase();
   const { brands, modelsByBrand } = facets;
@@ -98,7 +99,7 @@ export function BrandModelFilter({ facets }: { facets: CatalogFacets }) {
             )}
           </div>
 
-          <div className="max-h-96 overflow-auto custom-scrollbar">
+          <div id={brandListId} className="max-h-96 overflow-auto custom-scrollbar">
             {displayedBrands.map((brand, index) => {
               const autoExpand =
                 searchTerm !== "" && modelsByBrand[brand].some((model) => model.toLowerCase().includes(lowerSearch));
@@ -145,7 +146,13 @@ export function BrandModelFilter({ facets }: { facets: CatalogFacets }) {
           </div>
 
           {filteredBrands.length > 6 && (
-            <Button variant="link" className="mt-4 h-11 w-full text-center" onClick={() => setShowAllBrands(!showAllBrands)}>
+            <Button
+              variant="link"
+              className="mt-4 h-11 w-full text-center"
+              aria-expanded={showAllBrands}
+              aria-controls={brandListId}
+              onClick={() => setShowAllBrands(!showAllBrands)}
+            >
               {showAllBrands ? "Ver menos" : "Ver todas las marcas"}
             </Button>
           )}

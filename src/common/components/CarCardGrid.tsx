@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Badge } from "@/common/components/ui/badge";
 import { formatPrice } from "@/common/helpers/format-price";
 
-// Tarjeta de coche en cuadrícula: la usan el catálogo y la portada, así que vive en common con su propio
-// contrato de datos (cualquier VM con estos campos sirve).
+// Tarjeta de coche en cuadrícula de la portada, con su propio contrato de datos (cualquier VM con estos campos
+// sirve). El catálogo usa la suya (pods/car-catalog CatalogCarCard), que cambia entre cuadrícula y lista con CSS.
 export interface CarCardGridData {
   slug?: string;
   brand: string;

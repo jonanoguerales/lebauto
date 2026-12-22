@@ -456,3 +456,73 @@ y del menú móvil), Invoker Commands en el menú y sin `<link rel="preload">` d
 
 Mismo número de scripts; el aumento es el componente del indicador y la lógica de Invoker Commands del menú, que
 van en el chunk del layout público (igual en todas las rutas).
+
+## Después de T-22d2 (2026-12-22)
+
+Catálogo (`pods/car-catalog`): una sola tarjeta por coche (`CatalogCarCard`) y un solo skeleton para las dos vistas,
+en lugar de enviar en el payload las tarjetas y los skeletons de lista y de cuadrícula. La forma la decide el CSS con
+container queries (`@container` en la tarjeta y `lg:@lg:`: lista si la tarjeta mide 32rem o más desde 1024 px); la
+vista elegida solo cambia las columnas del listado (`data-view` en `CatalogResults`). Sin fundido de entrada en
+`CatalogShell`. La primera foto del listado (la LCP) va sin `loading="lazy"` y con `fetchPriority="high"`, y todas
+llevan `sizes`. La portada no cambia (`CarCardGrid` sigue siendo suya; `CarCardSkeleton` de `common`, que ya solo
+usaba el catálogo, sale).
+
+### Documento HTML (`next start -p 3212`, `curl`, base bf9522b)
+
+| Ruta | Antes desc. / gzip | Después desc. / gzip | Diferencia (desc. / gzip) |
+|---|---:|---:|---:|
+| `/coches-segunda-mano` | 389.0 / 30.8 | 330.5 / 28.6 | **−58.5 / −2.2** |
+| `/coches-segunda-mano?sort=price-asc` | 389.1 / 30.7 | 330.4 / 28.5 | **−58.7 / −2.2** |
+| `/` | 334.8 / 38.4 | 334.8 / 38.4 | 0 / 0 |
+
+El HTML del catálogo son unos 120 KiB de marcado más el payload RSC, que Next 16.4 incluye dos veces (~105 KiB
+cada copia); en cada copia las 12 tarjetas ocupan ~4 KiB cada una (sobre todo nombres de clase y props de
+`next/image`). Lo que queda por encima de la cifra anterior a T-20e (148.8 KiB) es esa duplicación del payload y las
+opciones de los filtros, no las vistas.
+
+### JavaScript (transferencia real, mismos scripts del HTML)
+
+| Ruta | Scripts | Antes gzip / desc. | Después gzip / desc. | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/coches-segunda-mano` | 18 | 256.1 / 796.0 | 256.5 / 797.0 | +0.4 / +1.0 |
+| `/` | 16 | 238.4 / 744.4 | 238.4 / 744.4 | 0 / 0 |
+
+El aumento es el reconocimiento del clic en los enlaces del listado (paginación, «Ir a la primera página»,
+«Limpiar filtros») para mostrar el skeleton (`car-catalog.pending.ts`).
+
+### Web Vitals del catálogo (Playwright, `next start`)
+
+Red simulada de 1.6 Mbit/s y 150 ms de latencia y CPU ×4, mediana de 3 cargas:
+
+| Medida | 375 px antes | 375 px después | 1280 px antes | 1280 px después |
+|---|---:|---:|---:|---:|
+| FCP | 1088 ms | 1092 ms | 1100 ms | 1092 ms |
+| LCP (foto de la primera tarjeta) | 3088 ms | 1648 ms | 2112 ms | 2092 ms |
+| CLS de carga | 0.0003 | 0 | 0.0156 | 0.0156 |
+
+Sin red simulada, CLS con la respuesta RSC retrasada 1,5 s (antes → después):
+
+| Acción | 375 px | 1280 px |
+|---|---:|---:|
+| Cambiar el orden | 0.3073 → **0** | 0.4295 → **0** |
+| Aplicar un filtro | 0 → 0.0002 | 0 → 0.0001 |
+| Enlace del listado («Ir a la primera página») | 0 → 0 (antes sin skeleton; ahora con skeleton) | 0 → 0 (ídem) |
+| Cambiar de vista (conmutador) | — | 0 → 0 |
+
+El CLS al ordenar venía de las tarjetas que se reutilizaban (misma `key`) y cambiaban de sitio al llegar la respuesta:
+ahora el listado se monta de nuevo con cada búsqueda confirmada. El CLS de carga que queda a 1280 px con red lenta
+(0.0156) es el `h1`, que pasa a dos líneas al cargar la fuente (igual que antes).
+
+Quitar el fundido destapó otro desplazamiento de 0.0422 a 1280 px: la animación `accordion-down` del filtro «Marca y
+modelo» (abierto por defecto) se ejecutaba en el HTML antes de hidratar, de 0 a una altura sin medir
+(`--radix-collapsible-content-height` solo existe cuando Radix la mide en el cliente; Radix ya evita la animación de
+montaje, pero solo tras hidratar), y empujaba los demás filtros; antes no contaba porque el contenedor estaba a
+opacidad 0. Arreglo en `styles/animations.css`: sin altura medida en el `style`, el contenido del acordeón no anima.
+Al abrir y cerrar después sigue animando (comprobado en el lateral del catálogo y en las FAQ de contacto y renting);
+CLS al hidratar 0 a 375 y 1280 px con y sin `prefers-reduced-motion`. En `ui/accordion` las transiciones del
+disparador y del chevron pasan a `motion-safe:`. Las FAQ de `/contacto` y `/renting`, idénticas píxel a píxel.
+
+Sin JavaScript: contenedor con opacidad 1 desde el primer pintado (antes 0 durante el fundido) y, a 375 px, la
+cuadrícula (antes se servía la lista sin altura de foto y se cambiaba a cuadrícula al hidratar). Capturas a página
+completa antes y después a 375 y 1280 px en las dos vistas: mismas alturas de página y diferencias solo dentro de las
+fotos (otra anchura del `srcset` por `sizes`); la portada, idéntica píxel a píxel.
