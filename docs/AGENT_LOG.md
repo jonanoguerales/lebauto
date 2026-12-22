@@ -404,4 +404,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 ## T-22a · Movimiento global: animaciones de carga, reduced motion, scrollbar, saltar al contenido
 - Spec: specs/001-lebauto.md (AC-31, AC-32) · directrices D-20, D-22, D-23, D-24, D-26, D-29
 - Vuelta 1 · Develop: `animate-spin`/`pulse`/`ping` propios (pulse solo sin preferencia, spin a 6 s con reduce según MWG `spinner`); regla global sin capa que reduce tw-animate-css a fundido de 100 ms con reduce sin anular la animación (Radix sigue recibiendo `animationend`); pulgar del scrollbar 1,47:1 → 4,83:1; enlace «Saltar al contenido» de 44 px en los layouts público y dashboard con `<main id="contenido" tabindex="-1">`; fuera el fundido de la ficha (LCP = FCP, antes ~170 ms después); tabla de rutas idéntica · Testing: PASS
-- Commit: pendiente
+- Commit: a8b4520
