@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { TrendingUp, Droplets, Sigma, Weight, Fuel, Maximize, Timer } from "lucide-react";
 import type { CarDetail } from "../car-detail.vm";
@@ -35,7 +33,7 @@ const DimensionFigureWithCuesCSS: React.FC<{
   figureClasses?: string; 
   aspectRatioClass?: string;
   colorClass?: string;
-}> = ({ svgSrc, altText, dimensionValue, dimensionType, figureClasses, aspectRatioClass, colorClass = "text-sky-600" }) => {
+}> = ({ svgSrc, altText, dimensionValue, figureClasses, aspectRatioClass, colorClass = "text-sky-600" }) => {
   
   const lineClasses = "absolute bg-slate-400";
   const capThickness = "w-[1.5px]";
@@ -46,7 +44,7 @@ const DimensionFigureWithCuesCSS: React.FC<{
         <Image
           src={svgSrc}
           alt={altText}
-          layout="fill"
+          fill
           className="object-contain"
         />
         

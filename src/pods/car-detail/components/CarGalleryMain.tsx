@@ -1,100 +1,82 @@
-import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/common/components/ui/button";
-import { Skeleton } from "@/common/components/ui/skeleton";
-import { gallerySrc, slideVariants } from "../car-detail.gallery";
+import type { SlideState } from "../car-detail.gallery";
+import { CarGallerySlides } from "./CarGallerySlides";
 
-// Imagen principal de la galería con botón de ampliar, flechas y contador. Solo pinta: el estado vive en
-// `useCarGallery` y llega por props (la isla es `CarGallery`, que lo importa).
+// Imagen principal de la galería con botón de ampliar, flechas y contador. Solo pinta: el estado vive en la
+// isla `CarGallery` y llega por props. Clic en la imagen = ampliar (atajo de ratón); con teclado se amplía
+// con el botón «Expandir imagen», que aparece al pasar el ratón o al recibir el foco.
 interface CarGalleryMainProps {
   images: string[];
   altPrefix: string;
   total: number;
-  index: number;
-  direction: number;
-  isLoading: boolean;
-  onLoad: () => void;
-  onError: () => void;
+  slide: SlideState;
+  onSettled: (index: number) => void;
   onPrevious: () => void;
   onNext: () => void;
   onOpen: () => void;
 }
 
+const ARROW = "size-11 rounded-full bg-black/30 text-white pointer-events-auto hover:bg-black/50 active:bg-black/60 focus-visible:bg-black/50";
+
 export function CarGalleryMain({
-  images, altPrefix, total, index, direction, isLoading, onLoad, onError, onPrevious, onNext, onOpen,
+  images, altPrefix, total, slide, onSettled, onPrevious, onNext, onOpen,
 }: CarGalleryMainProps) {
   return (
     <div
-        className="relative h-[200px] xxs:h-[250px] xs:h-[300px] sm:h-[400px] md:h-[500px] rounded-lg overflow-hidden bg-muted group cursor-pointer"
-        onClick={onOpen}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onOpen();}}
-        tabIndex={0}
-        aria-label="Abrir galería en pantalla completa"
-        role="button"
+      className="relative h-[200px] xxs:h-[250px] xs:h-[300px] sm:h-[400px] md:h-[500px] rounded-lg overflow-hidden bg-muted group cursor-pointer"
+      onClick={onOpen}
     >
-      <AnimatePresence initial={false} custom={direction} mode="popLayout">
-        <motion.div
-          key={index}
-          custom={direction}
-          variants={slideVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          className="absolute inset-0 w-full h-full"
-        >
-          {isLoading && (
-            <Skeleton className="absolute inset-0 w-full h-full rounded-lg" />
-          )}
-          <Image
-            src={gallerySrc(images[index])}
-            alt={`${altPrefix} ${index + 1} de ${total}`}
-            fill
-            className={`object-cover transition-opacity duration-150 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
-            priority={index === 0}
-            onLoad={onLoad}
-            onError={onError}
-            sizes="(max-width: 420px) 100vw, (max-width: 520px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 60vw, 66vw"
-          />
-        </motion.div>
-      </AnimatePresence>
+      <CarGallerySlides
+        images={images}
+        slide={slide}
+        alt={(index) => `${altPrefix} ${index + 1} de ${total}`}
+        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 66vw"
+        fit="cover"
+        skeletonClassName="rounded-lg"
+        isLcp
+        onSettled={onSettled}
+      />
 
-        <div className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <Button
-                variant="ghost"
-                size="icon"
-                className="bg-black/40 hover:bg-black/60 text-white rounded-full w-9 h-9 sm:w-10 sm:h-10 active:bg-black/70"
-                aria-label="Expandir imagen"
-                onClick={(e) => { e.stopPropagation(); onOpen();}}
-            >
-                <Expand className="w-4 h-4 sm:w-5 sm:h-5" />
-            </Button>
-        </div>
+      <div className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-11 rounded-full bg-black/40 text-white hover:bg-black/60 active:bg-black/70"
+          aria-label="Expandir imagen"
+          onClick={(e) => { e.stopPropagation(); onOpen(); }}
+        >
+          <Expand className="w-4 h-4 sm:w-5 sm:h-5" />
+        </Button>
+      </div>
 
       {total > 1 && (
         <>
           <div className="absolute inset-0 flex items-center justify-between p-1 sm:p-2 z-10 pointer-events-none">
             <Button
+              type="button"
               variant="ghost"
               size="icon"
-              onClick={(e) => { e.stopPropagation(); onPrevious();}}
-              className="bg-black/30 hover:bg-black/50 text-white rounded-full pointer-events-auto w-8 h-8 sm:w-10 sm:h-10 active:bg-black/60 focus-visible:bg-black/50"
+              onClick={(e) => { e.stopPropagation(); onPrevious(); }}
+              className={ARROW}
               aria-label="Imagen anterior"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5" />
             </Button>
             <Button
+              type="button"
               variant="ghost"
               size="icon"
-              onClick={(e) => { e.stopPropagation(); onNext();}}
-              className="bg-black/30 hover:bg-black/50 text-white rounded-full pointer-events-auto w-8 h-8 sm:w-10 sm:h-10 active:bg-black/60 focus-visible:bg-black/50"
+              onClick={(e) => { e.stopPropagation(); onNext(); }}
+              className={ARROW}
               aria-label="Imagen siguiente"
             >
               <ChevronRight className="w-4 h-4 sm:w-5" />
             </Button>
           </div>
-          <div className="absolute bottom-2 right-2 bg-black/60 text-white px-2 py-0.5 rounded-full text-xs z-10">
-            {index + 1} / {total}
+          <div aria-hidden="true" className="absolute bottom-2 right-2 bg-black/60 text-white px-2 py-0.5 rounded-full text-xs z-10">
+            {slide.index + 1} / {total}
           </div>
         </>
       )}

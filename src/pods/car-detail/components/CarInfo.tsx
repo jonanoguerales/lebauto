@@ -1,5 +1,3 @@
-"use client";
-
 import type { CarDetail } from "../car-detail.vm";
 import { Badge } from "@/common/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";

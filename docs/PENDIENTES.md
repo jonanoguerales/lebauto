@@ -58,6 +58,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Pendiente | Dónde | Destino |
 |---|---|---|---|
+| [ ] | Galería de la ficha: las flechas del teclado se capturan también con el foco en miniaturas y botones; título del visor `h2` (la guía recomienda `h1`); con reduced motion la capa saliente queda montada oculta; «Cómo llegar» no avisa de que abre otra pestaña; SVG de `CarDimensionsPerformance` con `fill` sin `sizes`; botón «Expandir imagen» invisible en táctil (heredado). | `pods/car-detail` | T-22 |
 | [ ] | Chatbot: botones de la cabecera de 32/36 px (< 44); título del diálogo en `h3` (la guía pide `h1`); foco inicial en el primer botón de cabecera en vez del control principal; tras elegir una opción el foco cae a `body` (`ChatBot.tsx`, heredado); cierre por clic fuera manual en lugar de `closedby="any"`. | `pods/chatbot` | T-22 / tarea de diseño del chat |
 | [ ] | Menú móvil: «Cerrar menú» ignora también el teclado durante la entrada (0,8 s; 150 ms con reduce); limitar la guarda a puntero (`event.detail === 0` → cerrar) o solo a reduce. Sin JS el botón no abre el menú (heredado; estudiar `command`/`commandfor`). | `layouts/site/components/navbar/MobileMenuDialog.tsx` | T-22 |
 | [ ] | Carrusel de testimonios: la rotación de 5 s no se puede pausar ni respeta `prefers-reduced-motion` (WCAG 2.2.2); puntos sin `aria-current` y de 12 px (< 44 px); avatar con `<img>` en vez de `next/image`. Heredado (visto en T-20a). | `pods/home/components/Testimonials*` | T-22 |
@@ -121,7 +122,10 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | sonner suma ~45 KB a todas las páginas (montado en el layout raíz). Resuelto en T-20a: medía 34,4 KiB; Toaster solo en contacto, venta, catálogo y dashboard. | `app/layout.tsx` | T-20a |
 | [x] | framer-motion/motion-dom del Navbar y menú móvil (~117 KiB en todas las rutas públicas): resuelto en T-20b (CSS + `<dialog>`). | `layouts/site` | T-20b |
 | [x] | Chatbot ~40 KiB en todas las rutas públicas: resuelto en T-20c (chunk bajo demanda, −10 KiB gzip por ruta). | `pods/chatbot` | T-20c |
-| [ ] | framer-motion en la galería de la ficha (108 KiB). Cifras en `docs/BUNDLE.md`. | `pods/car-detail` | T-20d |
+| [x] | framer-motion en la galería de la ficha (108 KiB): resuelto en T-20d; framer-motion desinstalado del proyecto, ficha −55 KiB gzip. | `pods/car-detail` | T-20d |
+| [ ] | CLS del navbar al hacer scroll (≈0,011 a 1280 px, 0,002 a 375 px) en todas las rutas públicas: contenedor de enlaces de escritorio y `ml-4` del bloque móvil. Anterior a T-20b. | `layouts/site/components/navbar` | T-22 |
+| [ ] | `animate-fadeInAfterLoad` en la sección de la ficha anima la opacidad desde 0 durante 0,5 s y puede retrasar la LCP medida. | `pods/car-detail` | T-22 |
+| [ ] | Imágenes de randomuser.me precargadas y no usadas (aviso de consola), probablemente de los testimonios. | `pods/home` | T-22 |
 | [ ] | Si falla la descarga del chunk del chat, el aviso (`ChatPopupLoadError`) no es un diálogo (sin fondo, Escape ni foco) y no permite reintentar sin recargar. | `pods/chatbot` | T-25 |
 | [ ] | Safari/iOS: sin bloqueo en `body`, la página puede desplazarse detrás del chat abierto (mejora progresiva de `overscroll-behavior`); comprobar en dispositivo. | `pods/chatbot`, menú móvil | T-26 |
 | [ ] | El toast de rango inválido de los filtros (`carFilterRanges.ts`) obliga a montar sonner en el catálogo: valorar un error junto al campo y quitar sonner de esa ruta. | `pods/car-catalog` | T-20c/T-21 |

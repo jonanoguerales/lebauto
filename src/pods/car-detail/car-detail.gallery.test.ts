@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest"
 import {
-  allLoading,
   directionTowards,
+  galleryKeyAction,
   gallerySrc,
-  lightboxKeyAction,
-  slideVariants,
+  initialSlide,
+  settleSlide,
+  slideBy,
+  slideTo,
   wrapIndex,
 } from "./car-detail.gallery"
 
-// T-08b · AC-9: la galería de la ficha navega con vuelta, anima en la dirección correcta y el visor
-// responde al teclado igual que antes de partir CarGallery.
+// T-08b / T-20d · AC-9: la galería de la ficha navega con vuelta, anima en la dirección correcta (ahora con
+// CSS: capa que entra y capa que sale) y responde a las flechas del teclado.
 describe("wrapIndex (T-08b AC-9)", () => {
   it("AC-9: «siguiente» avanza una imagen", () => {
     expect(wrapIndex(0, 1, 4)).toBe(1)
@@ -39,14 +41,36 @@ describe("directionTowards (T-08b AC-9)", () => {
   })
 })
 
-describe("allLoading (T-08b AC-9)", () => {
-  it("AC-9: todas las imágenes empiezan cargando", () => {
-    expect(allLoading(["a", "b", "c"])).toEqual({ 0: true, 1: true, 2: true })
+describe("estado del deslizamiento (T-20d AC-9)", () => {
+  it("AC-9: empieza en la imagen pedida, sin capa que salga ni animación de entrada", () => {
+    expect(initialSlide()).toEqual({ index: 0, leaving: null, direction: 0 })
+    expect(initialSlide(2)).toEqual({ index: 2, leaving: null, direction: 0 })
   })
 
-  it("AC-9: sin imágenes no hay estados", () => {
-    expect(allLoading(undefined)).toEqual({})
-    expect(allLoading([])).toEqual({})
+  it("AC-9: «siguiente» en la última entra la primera hacia delante y sale la última", () => {
+    expect(slideBy({ index: 3, leaving: null, direction: 0 }, 1, 4)).toEqual({ index: 0, leaving: 3, direction: 1 })
+  })
+
+  it("AC-9: «anterior» en la primera entra la última hacia atrás", () => {
+    expect(slideBy(initialSlide(), -1, 4)).toEqual({ index: 3, leaving: 0, direction: -1 })
+  })
+
+  it("AC-9: con una sola imagen las flechas no cambian nada", () => {
+    const state = initialSlide()
+    expect(slideBy(state, 1, 1)).toBe(state)
+  })
+
+  it("AC-9: una miniatura anima hacia su lado y la miniatura activa no anima", () => {
+    expect(slideTo(initialSlide(1), 3)).toEqual({ index: 3, leaving: 1, direction: 1 })
+    expect(slideTo(initialSlide(3), 0)).toEqual({ index: 0, leaving: 3, direction: -1 })
+    const state = initialSlide(2)
+    expect(slideTo(state, 2)).toBe(state)
+  })
+
+  it("AC-9: al terminar de salir, la capa se retira; un aviso antiguo no borra la capa actual", () => {
+    const moving = { index: 1, leaving: 0, direction: 1 } as const
+    expect(settleSlide(moving, 0)).toEqual({ index: 1, leaving: null, direction: 1 })
+    expect(settleSlide(moving, 3)).toBe(moving)
   })
 })
 
@@ -61,40 +85,19 @@ describe("gallerySrc (T-08b AC-9)", () => {
   })
 })
 
-describe("lightboxKeyAction (T-08b AC-9)", () => {
-  it("AC-9: con el visor cerrado el teclado no hace nada", () => {
-    expect(lightboxKeyAction("Escape", false, 4)).toBeNull()
-    expect(lightboxKeyAction("ArrowRight", false, 4)).toBeNull()
-  })
-
-  it("AC-9: Escape cierra el visor, también con una sola imagen", () => {
-    expect(lightboxKeyAction("Escape", true, 4)).toBe("close")
-    expect(lightboxKeyAction("Escape", true, 1)).toBe("close")
-  })
-
+describe("galleryKeyAction (T-20d AC-9)", () => {
   it("AC-9: las flechas navegan con varias imágenes", () => {
-    expect(lightboxKeyAction("ArrowLeft", true, 4)).toBe("previous")
-    expect(lightboxKeyAction("ArrowRight", true, 4)).toBe("next")
+    expect(galleryKeyAction("ArrowLeft", 4)).toBe("previous")
+    expect(galleryKeyAction("ArrowRight", 4)).toBe("next")
   })
 
   it("AC-9: con una sola imagen las flechas no navegan", () => {
-    expect(lightboxKeyAction("ArrowLeft", true, 1)).toBeNull()
-    expect(lightboxKeyAction("ArrowRight", true, 1)).toBeNull()
+    expect(galleryKeyAction("ArrowLeft", 1)).toBeNull()
+    expect(galleryKeyAction("ArrowRight", 1)).toBeNull()
   })
 
-  it("AC-9: otras teclas se ignoran", () => {
-    expect(lightboxKeyAction("Enter", true, 4)).toBeNull()
-  })
-})
-
-describe("slideVariants (T-08b AC-9)", () => {
-  it("AC-9: hacia delante la imagen entra por la derecha y la anterior sale por la izquierda", () => {
-    expect(slideVariants.enter(1).x).toBe("100%")
-    expect(slideVariants.exit(1).x).toBe("-100%")
-  })
-
-  it("AC-9: hacia atrás entra por la izquierda y sale por la derecha", () => {
-    expect(slideVariants.enter(-1).x).toBe("-100%")
-    expect(slideVariants.exit(-1).x).toBe("100%")
+  it("AC-9: Escape y otras teclas no las gestiona la galería (Escape lo cierra el <dialog>)", () => {
+    expect(galleryKeyAction("Escape", 4)).toBeNull()
+    expect(galleryKeyAction("Enter", 4)).toBeNull()
   })
 })

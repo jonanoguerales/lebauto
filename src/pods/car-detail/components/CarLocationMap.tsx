@@ -1,5 +1,3 @@
-"use client";
-
 interface CarLocationMapProps {
   addressQuery?: string; 
   latitude?: number;

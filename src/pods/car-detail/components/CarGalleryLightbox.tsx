@@ -1,115 +1,102 @@
-import Image from "next/image";
 import { ChevronLeft, ChevronRight, X as XIcon } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/common/components/ui/button";
-import { Skeleton } from "@/common/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/common/components/ui/dialog";
-import { gallerySrc, slideVariants } from "../car-detail.gallery";
+import { cn } from "@/common/helpers/cn";
+import type { SlideState } from "../car-detail.gallery";
+import { CarGallerySlides } from "./CarGallerySlides";
 
-// Visor a pantalla completa (diálogo de Radix) con flechas y contador. Solo pinta: el estado y el teclado
-// viven en `useCarGallery` y llegan por props.
+// Visor a pantalla completa como <dialog> modal nativo (antes diálogo de Radix): fondo inerte, foco dentro,
+// Escape y gesto «atrás» del navegador, y el foco vuelve al botón que lo abrió. Entra y sale con un fundido
+// y un zoom del 95 % (`@starting-style` + `allow-discrete` para `display`/`overlay`); el zoom solo con
+// `motion-safe`. Donde el navegador no anima la salida del top layer (Firefox, Safari), `closeTopLayer` marca
+// `data-closing` y espera al fundido antes de `close()`: por eso el estado abierto se escribe con
+// `not-data-closing`. Con movimiento reducido el fundido dura 100 ms. El scroll de la página no se encadena
+// gracias a `overscroll-behavior` en diálogo y fondo.
+const DIALOG = cn(
+  "m-0 size-full max-h-none max-w-none overflow-hidden overscroll-contain border-0 p-1 sm:p-2 bg-black/90 backdrop-blur-lg",
+  "open:flex flex-col items-center justify-center",
+  "opacity-0 open:not-data-closing:opacity-100 starting:open:opacity-0",
+  "motion-safe:scale-95 motion-safe:open:not-data-closing:scale-100 motion-safe:starting:open:scale-95",
+  "transition-[opacity,scale,display,overlay] transition-discrete duration-200 motion-reduce:duration-100",
+  "backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/80",
+  "backdrop:opacity-0 open:not-data-closing:backdrop:opacity-100 starting:open:backdrop:opacity-0",
+  "backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 motion-reduce:backdrop:duration-100",
+);
+const ARROW = "absolute top-1/2 -translate-y-1/2 z-50 size-11 sm:size-12 p-0 rounded-full bg-black/20 text-white hover:bg-black/40 active:bg-black/50 focus-visible:bg-black/40";
+
 interface CarGalleryLightboxProps {
+  ref: React.Ref<HTMLDialogElement>;
   images: string[];
   altPrefix: string;
   total: number;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onClose: () => void;
-  index: number;
-  direction: number;
-  isLoading: boolean;
-  onLoad: () => void;
-  onError: () => void;
+  /** El contenido se pinta tras la primera apertura: así sus imágenes no se descargan con la página. */
+  mounted: boolean;
+  slide: SlideState;
+  onSettled: (index: number) => void;
   onPrevious: () => void;
   onNext: () => void;
+  onKeyDown: (event: React.KeyboardEvent) => void;
+  onCancel: (event: React.SyntheticEvent<HTMLDialogElement>) => void;
+  onCloseRequest: () => void;
 }
 
 export function CarGalleryLightbox({
-  images, altPrefix, total, open, onOpenChange, onClose, index, direction, isLoading, onLoad, onError, onPrevious, onNext,
+  ref, images, altPrefix, total, mounted, slide, onSettled, onPrevious, onNext, onKeyDown, onCancel, onCloseRequest,
 }: CarGalleryLightboxProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="p-1 sm:p-2 max-w-none w-screen h-svh bg-black/90 backdrop-blur-lg flex flex-col items-center justify-center border-0 rounded-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
-        onPointerDownOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={onClose}
-      >
-        <DialogHeader className="sr-only">
-          <DialogTitle>Visor de Imágenes del Vehículo</DialogTitle>
-          <DialogDescription>
-            Navega por las imágenes del vehículo en tamaño completo. Imagen actual {index + 1} de {total}.
-          </DialogDescription>
-        </DialogHeader>
+    <dialog
+      ref={ref}
+      aria-labelledby="car-lightbox-title"
+      aria-describedby="car-lightbox-description"
+      className={DIALOG}
+      onKeyDown={onKeyDown}
+      onCancel={onCancel}
+    >
+      <h2 id="car-lightbox-title" className="sr-only">Visor de imágenes del vehículo</h2>
+      <p id="car-lightbox-description" className="sr-only">
+        Navega por las imágenes del vehículo en tamaño completo con las flechas. Imagen actual {slide.index + 1} de {total}.
+      </p>
 
-        <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-          <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="absolute top-3 right-3 md:top-4 md:right-4 z-60 text-white bg-black/40 hover:bg-black/60 active:bg-black/70 rounded-full w-10 h-10"
-              aria-label="Cerrar galería"
-          >
-              <XIcon className="w-5 h-5" />
-          </Button>
+      <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+        {/* Primer elemento enfocable: showModal() le da el foco al abrir. */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onCloseRequest}
+          className="absolute top-3 right-3 md:top-4 md:right-4 z-60 size-11 rounded-full bg-black/40 text-white hover:bg-black/60 active:bg-black/70"
+          aria-label="Cerrar galería"
+        >
+          <XIcon className="w-5 h-5" />
+        </Button>
 
-          <AnimatePresence initial={false} custom={direction} mode="popLayout">
-              <motion.div
-                  key={`lightbox-${index}`}
-                  custom={direction}
-                  variants={slideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="relative w-full h-full max-w-[100vw] max-h-screen sm:max-w-[90vw] sm:max-h-[90vh] flex items-center justify-center"
-              >
-                  {isLoading && (
-                      <Skeleton className="absolute inset-0 w-full h-full bg-gray-700/50" />
-                  )}
-                  <Image
-                      src={gallerySrc(images[index])}
-                      alt={`${altPrefix} ${index + 1} de ${total} (ampliada)`}
-                      fill
-                      className={`object-contain transition-opacity duration-150 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
-                      onLoad={onLoad}
-                      onError={onError}
-                      sizes="(max-width: 768px) 100vw, 90vw"
-                  />
-              </motion.div>
-          </AnimatePresence>
-
-          {total > 1 && (
-            <>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={(e) => {e.stopPropagation(); onPrevious();}}
-                className="absolute left-1 xs:left-2 sm:left-4 top-1/2 -translate-y-1/2 z-50 bg-black/20 hover:bg-black/40 active:bg-black/50 focus-visible:bg-black/40 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0"
-                aria-label="Imagen anterior en galería"
-              >
-                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={(e) => {e.stopPropagation(); onNext();}}
-                className="absolute right-1 xs:right-2 sm:right-4 top-1/2 -translate-y-1/2 z-50 bg-black/20 hover:bg-black/40 active:bg-black/50 focus-visible:bg-black/40 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0"
-                aria-label="Imagen siguiente en galería"
-              >
-                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
-              </Button>
-              <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white px-3 py-1.5 rounded-full text-xs sm:text-sm z-50">
-                {index + 1} / {total}
-              </div>
-            </>
+        <div className="relative w-full h-full max-w-[100vw] max-h-screen sm:max-w-[90vw] sm:max-h-[90vh]">
+          {mounted && (
+            <CarGallerySlides
+              images={images}
+              slide={slide}
+              alt={(index) => `${altPrefix} ${index + 1} de ${total} (ampliada)`}
+              sizes="(max-width: 768px) 100vw, 90vw"
+              fit="contain"
+              skeletonClassName="bg-gray-700/50"
+              onSettled={onSettled}
+            />
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+
+        {total > 1 && (
+          <>
+            <Button type="button" variant="ghost" size="icon" onClick={onPrevious} className={cn(ARROW, "left-1 xs:left-2 sm:left-4")} aria-label="Imagen anterior en galería">
+              <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
+            </Button>
+            <Button type="button" variant="ghost" size="icon" onClick={onNext} className={cn(ARROW, "right-1 xs:right-2 sm:right-4")} aria-label="Imagen siguiente en galería">
+              <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
+            </Button>
+            <div aria-hidden="true" className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white px-3 py-1.5 rounded-full text-xs sm:text-sm z-50">
+              {slide.index + 1} / {total}
+            </div>
+          </>
+        )}
+      </div>
+    </dialog>
   );
 }

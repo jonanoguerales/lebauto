@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/common/components/ui/button";
@@ -15,7 +13,8 @@ export default function SellCarBanner() {
                 <Image 
                   src="/icons/sell-car-exchange.svg"
                   alt="Icono de venta e intercambio de coches"
-                  layout="fill"
+                  fill
+                  sizes="96px"
                   className="object-contain"
                 />
               </div>

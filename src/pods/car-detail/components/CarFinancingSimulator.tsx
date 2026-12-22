@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { Button } from "@/common/components/ui/button";
-import type { CarDetail } from "../car-detail.vm";
 import { formatPrice } from "@/common/helpers/format-price";
 import Link from "next/link";
 import { calculateMonthlyPayment } from "../car-detail.finance";
 
+// Isla de cliente (el plazo elegido cambia la cuota y la TAE de la nota). Recibe solo los dos precios que usa
+// para no serializar la ficha entera en el payload de la página.
 interface CarFinancingSimulatorProps {
-  car: CarDetail;
+  price: number;
+  financePrice?: number;
 }
 
 const financingPeriods = [
@@ -19,10 +21,10 @@ const financingPeriods = [
 ];
 
 
-export default function CarFinancingSimulator({ car }: CarFinancingSimulatorProps) {
+export default function CarFinancingSimulator({ price, financePrice }: CarFinancingSimulatorProps) {
   const [selectedPeriod, setSelectedPeriod] = useState(financingPeriods.find(p => p.months === 108) || financingPeriods[financingPeriods.length -1]); 
-  const priceToFinance = car.financePrice || car.price; 
-  const financingDiscount = car.price - (car.financePrice || car.price);
+  const priceToFinance = financePrice || price;
+  const financingDiscount = price - priceToFinance;
   // Estado derivado: la cuota se calcula en render a partir del plazo elegido y del precio.
   const monthlyPayment = calculateMonthlyPayment(priceToFinance, selectedPeriod.interestRate, selectedPeriod.months);
 
@@ -60,7 +62,7 @@ export default function CarFinancingSimulator({ car }: CarFinancingSimulatorProp
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span>Precio al contado</span>
-                <span>{formatPrice(car.price)} €</span>
+                <span>{formatPrice(price)} €</span>
               </div>
               {financingDiscount > 0 && (
                 <div className="flex justify-between text-green-600">

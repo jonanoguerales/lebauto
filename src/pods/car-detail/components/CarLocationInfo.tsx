@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@/common/components/ui/button";
 import { Phone } from "lucide-react";
 import type { CarDetail } from "../car-detail.vm";
@@ -20,16 +18,12 @@ export default function CarLocationInfo({ car }: CarLocationInfoProps) {
     ? `${car.latitude},${car.longitude}` 
     : address;
   
-  const handleCall = () => {
-    window.location.href = `tel:${phone.replace(/\s/g, '')}`;
-  };
-
-  const handleGetDirections = () => {
-    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`, "_blank");
-  };
+  // Enlaces nativos (tel: y Google Maps en otra pestaña) en lugar de manejadores de clic: sin JS de cliente.
+  const telHref = `tel:${phone.replace(/\s/g, '')}`;
+  const directionsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
 
   return (
-    <div className="flex flex-col items-center h-[300px] bg-white p-6 rounded-lg border shadow-md">
+    <div className="flex flex-col items-center min-h-[300px] bg-white p-6 rounded-lg border shadow-md">
       <h3 className="text-xl font-semibold mb-1">{dealershipName}</h3>
       <p className="text-sm text-muted-foreground mb-4">{address}</p>
 
@@ -40,11 +34,15 @@ export default function CarLocationInfo({ car }: CarLocationInfoProps) {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2">
-        <Button variant="outline" className="flex-1" onClick={handleCall} aria-label={`Llamar a ${dealershipName}`}>
-          <Phone className="mr-2 h-4 w-4" /> Llamar
+        <Button variant="outline" className="min-h-11 sm:flex-1" asChild>
+          <a href={telHref} aria-label={`Llamar a ${dealershipName}`}>
+            <Phone className="mr-2 h-4 w-4" /> Llamar
+          </a>
         </Button>
-        <Button className="flex-1" onClick={handleGetDirections} aria-label={`Obtener cómo llegar a ${dealershipName}`}>
-          Cómo llegar
+        <Button className="min-h-11 sm:flex-1" asChild>
+          <a href={directionsHref} target="_blank" rel="noopener noreferrer" aria-label={`Obtener cómo llegar a ${dealershipName}`}>
+            Cómo llegar
+          </a>
         </Button>
       </div>
     </div>

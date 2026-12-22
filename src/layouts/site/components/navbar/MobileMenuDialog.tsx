@@ -5,7 +5,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { NAV_ITEMS } from "./nav-items";
 import { isOutsideClick } from "./outside-click";
-import { waitForTransitions } from "./wait-for-transitions";
+import { waitForTransitions } from "@/common/helpers/wait-for-transitions";
 
 /** `closing`: el panel sigue abierto (modal) mientras corre la animación de salida. */
 export type MenuState = "closed" | "open" | "closing";

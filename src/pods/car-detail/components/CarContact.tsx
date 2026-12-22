@@ -1,5 +1,3 @@
-"use client";
-
 import { formatPrice } from "@/common/helpers/format-price";
 import type { CarDetail } from "../car-detail.vm";
 import { Button } from "@/common/components/ui/button";

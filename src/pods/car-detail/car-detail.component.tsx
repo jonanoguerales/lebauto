@@ -22,7 +22,7 @@ export function CarDetailView({ car }: CarDetailViewProps) {
         <CarInfo car={car} />
         <CarFeatures features={car.features} />
         <CarDimensionsPerformance car={car} />
-        <CarFinancingSimulator car={car} />
+        <CarFinancingSimulator price={car.price} financePrice={car.financePrice} />
         <div className="space-y-6 pt-6 border-t">
           <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8 text-slate-800">
             Visítanos y pruébalo

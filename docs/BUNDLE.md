@@ -201,3 +201,63 @@ ratón encima del botón 1,5 s antes, tarda 810 ms.
 
 Siguientes candidatos: framer-motion en la galería de la ficha (~108 KiB, T-20d), embla en la portada (~17 KiB) y
 `zod` + `react-hook-form` en contacto (T-21).
+
+## Después de T-20d (2026-12-22)
+
+Cambios en la ficha (`pods/car-detail`): la galería deja framer-motion y el diálogo de Radix. El deslizamiento de la
+imagen (principal y visor) es una transición CSS: la capa que entra parte de `@starting-style` (desplazada 100 % hacia
+el lado de la dirección, transparente y al 98 %) y la que sale transiciona al lado contrario y se retira en
+`transitionend`; todo bajo `motion-safe`. El visor es un `<dialog>` modal nativo con fundido y zoom del 95 % (zoom solo
+con `motion-safe`) mediante `@starting-style` y `transition-behavior: allow-discrete` para `display`/`overlay`, y
+`overscroll-behavior` en el diálogo y su `::backdrop` en lugar de bloquear el `overflow` del `body`. La imagen
+principal inicial se prerenderiza visible con `fetchpriority="high"` y `loading="eager"` (antes salía con `opacity-0`
+hasta hidratar). Pasan a servidor `CarFeatures`, `CarContact`, `CarInfo` (las pestañas siguen siendo la isla de
+shadcn), `CarDimensionsPerformance`, `CarLocationInfo` (llamar y «Cómo llegar» son enlaces), `CarLocationMap` (iframe
+con `loading="lazy"`, sin librería de mapas) y `SellCarBanner`. Quedan dos islas: `CarGallery` y
+`CarFinancingSimulator` (que ahora recibe solo los dos precios). `framer-motion` se desinstala: ya no lo importa nadie.
+
+Línea base: el snapshot `t20d-before` (commit e648515) da las cifras de `t20c-after` (±0,1 KiB) y la transferencia real
+de partida coincide con «Después de T-20c».
+
+### Analizador (snapshot `t20d-after`)
+
+| Ruta | Chunks | Descomprimido | Comprimido atribuido | Diferencia (desc./comp.) | Paquetes más pesados |
+|---|---:|---:|---:|---:|---|
+| `/` | 16 | 656.4 | 260.0 | 0 / +0.1 | sin cambios |
+| `/coches-segunda-mano` | 19 | 751.4 | 295.3 | +0.2 / +0.1 | sin cambios (un chunk más por el reparto de módulos compartidos) |
+| `/coches-segunda-mano/[slug]` | 15 | 622.4 | 246.1 | **−164.6 / −76.7** | next 470.7/181.2, tailwind-merge 23.6/7.4, pods/car-detail 16.9/7.9, layouts/site 8.6/4.1, common/components 7.8/3.2, lucide-react 5.0/3.2, @floating-ui/core 7.4/3.1 |
+| `/contacto` | 18 | 797.6 | 299.8 | 0 / +0.1 | sin cambios |
+| `/gestion-de-venta` | 17 | 680.7 | 263.4 | −0.1 / +0.1 | sin cambios |
+| `/renting` | 15 | 603.1 | 236.5 | 0 / +0.1 | sin cambios |
+| `/cargadores` | 14 | 586.2 | 230.0 | −0.1 / +0.1 | sin cambios |
+| `/sign-in` | 11 | 607.1 | 225.3 | 0 / 0 | sin cambios |
+| `/_not-found` | 8 | 454.5 | 171.8 | 0 / 0 | sin cambios |
+| `/dashboard` | 12 | 951.7 | 387.2 | −0.1 / 0 | sin cambios |
+| `/dashboard/vehiculos` | 20 | 1152.7 | 412.9 | +0.1 / 0 | sin cambios |
+
+En la ficha desaparecen de la primera carga `framer-motion` (72.6/32.6), `motion-dom` (34.1/18.3), `motion-utils`
+(1.6/1.2), `@radix-ui/react-dialog` (5.4/1.9), `react-remove-scroll` + `react-remove-scroll-bar` (7.5/3.4),
+`aria-hidden`, `use-sidecar`, `react-style-singleton` y `@radix-ui/react-focus-guards`; `pods/car-detail` pasa de
+45.3/19.2 a 16.9/7.9 KiB. Comprobación con el mismo export: ningún registro del export contiene `framer-motion` (ni en
+primera carga ni en grupos `async`) en ninguna ruta, pública o del dashboard.
+
+### Transferencia real (`next start`, gzip)
+
+| Ruta | Scripts | Transferido (gzip) | Descomprimido | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/` | 16 | 244.3 | 759.7 | −0.1 / 0 |
+| `/coches-segunda-mano` | 19 | 270.9 | 854.6 | +0.6 / +0.1 |
+| ficha de coche | 15 | 230.9 | 725.9 | **−55.0 / −164.7** |
+| `/contacto` | 18 | 282.4 | 901.7 | −0.1 / 0 |
+| `/gestion-de-venta` | 17 | 248.1 | 784.0 | −0.2 / −0.1 |
+| `/renting` | 15 | 224.2 | 706.5 | −0.2 / 0 |
+| `/cargadores` | 14 | 218.4 | 689.7 | −0.1 / 0 |
+| `/sign-in` | 11 | 218.5 | 711.5 | +0.1 / 0 |
+
+Comprobado con Playwright sobre `next start` (ficha con 7 imágenes, a 375 y 1280 px, con y sin movimiento reducido): la
+imagen principal está en el HTML inicial con `fetchpriority="high"` y es el elemento LCP; botones, miniaturas y flechas
+del teclado cambian la imagen; el visor abre como modal con el foco en «Cerrar galería», navega con flechas y botones,
+se cierra con Escape y el foco vuelve a «Expandir imagen»; con movimiento reducido no hay transiciones de
+`translate`/`scale`; el mapa aparece (caja de 300 px); el simulador recalcula la cuota; CLS de la ficha 0.
+
+Siguientes candidatos: embla en la portada (~17 KiB) y `zod` + `react-hook-form` en contacto (T-21).
