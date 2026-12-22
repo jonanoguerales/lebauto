@@ -362,4 +362,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 ## T-20a · Medición del bundle, islas de la portada y Toaster solo donde se usa
 - Spec: specs/001-lebauto.md (AC-1, AC-2, AC-15, AC-16, AC-19, AC-30; sin cambios de comportamiento)
 - Vuelta 1 · Develop: línea base y resultado en `docs/BUNDLE.md` (analizador de Next 16.4 + transferencia real, repetible con `scripts/bundle-firstload.mjs`); fuera `'use client'` de 4 banners y `CarCardSkeleton`; testimonios en servidor con isla `TestimonialsCarousel`; `<Toaster />` fuera del layout raíz, en dashboard, contacto, venta y catálogo; portada −45,5 KiB descomprimidos (−12,6 KiB gzip), ficha/renting/cargadores/sign-in −36–40 KiB; tabla de rutas idéntica · Testing: PASS (cifras y método repetidos; cada `toast()` con su Toaster; observaciones de accesibilidad del carrusel heredadas a PENDIENTES)
-- Commit: pendiente
+- Commit: 23b7b28
