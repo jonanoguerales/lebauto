@@ -369,3 +369,8 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: Navbar Server Component con islas `NavbarShell`, `NavbarLink` y `MobileMenuDialog` (`<dialog>` modal); panel, curva SVG, escalonado y punto con transiciones CSS (`@starting-style`, `allow-discrete`, `overlay`) y fundido con reduced motion; `<a>` dentro de `<button>` corregido; framer-motion fuera de todas las rutas públicas salvo la ficha (−116,8 KiB descomprimidos, −39 KiB gzip); ~414 líneas nuevas por 448 borradas (exceso aceptado) · Testing: FAIL (AC-30/D-23: el doble toque en «Abrir menú» cerraba el menú durante la entrada)
 - Vuelta 2 · Develop: `enteredRef` + `isOutsideClick` puro con tests; el clic fuera y «Cerrar menú» esperan a que acabe la entrada; `display`/`overlay` a 0s en `closing` · Testing: PASS (guarda del botón también para teclado → PENDIENTES)
 - Commit: f60d70b
+
+## T-20c · Chatbot cargado bajo demanda
+- Spec: specs/001-lebauto.md (AC-19, AC-20)
+- Vuelta 1 · Develop: `GlobalChatButton` como isla mínima con `next/dynamic` (`ssr: false`) y precarga por intención (`pointerenter`/`focus`/`pointerdown`); popup como `<dialog>` modal (Escape, foco, sin bloquear `body`), skeleton con la misma caja y aviso si falla el chunk; store conservado al reabrir; `pods/chatbot` en primera carga de 14,8 a 2,2 KiB comprimidos (≈ −10 KiB gzip por ruta pública); tabla de rutas idéntica · Testing: PASS (el popup ya era modal para ratón; ahora también para teclado y lector: mejora aceptada; observaciones de accesibilidad heredadas a PENDIENTES)
+- Commit: pendiente

@@ -199,7 +199,7 @@ Al terminar cada fase:
 - [ ] T-20 Reducir islas de cliente + bundle optimizer
   - [x] T-20a Medición (`docs/BUNDLE.md`), islas de la portada y `common/`, Toaster solo donde se usa
   - [x] T-20b Navbar y menú móvil sin framer-motion
-  - [ ] T-20c Chatbot cargado bajo demanda
+  - [x] T-20c Chatbot cargado bajo demanda
   - [ ] T-20d Ficha de coche y catálogo
 - [ ] T-21 Formularios React 19 (useActionState, sin JS)
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes

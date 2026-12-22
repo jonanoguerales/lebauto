@@ -146,3 +146,58 @@ salidas de primera carga suman 0 KiB en todas las rutas salvo `/coches-segunda-m
 
 Siguientes candidatos: el chatbot (~40 KiB en todas las públicas, T-20c), framer-motion en la galería de la ficha
 (~108 KiB, T-20d), embla en la portada (~17 KiB) y `zod` + `react-hook-form` en contacto (T-21).
+
+## Después de T-20c (2026-12-22)
+
+Cambios: el chatbot se carga bajo demanda. En la primera carga solo va la isla `GlobalChatButton` (botón flotante,
+tooltip y el skeleton del popup). `ChatBotPopupWrapper`, `ChatBot`, el store (zustand) y los flujos (con las
+referencias a sus Server Actions) van en un chunk aparte que se pide con `next/dynamic` (`ssr: false`) por intención
+(`pointerenter`, `focus` o `pointerdown` sobre el botón) y, como muy tarde, al abrir. Mientras llega se ve un skeleton
+con la misma caja que el popup. El popup pasa a ser un `<dialog>` modal (Escape, foco y fondo inerte nativos).
+El tooltip de Radix sigue en la primera carga porque también lo usa el navbar.
+
+Línea base: el snapshot `t20c-before` (commit 04dc197) da las mismas cifras que `t20b-after` (±0,4 KiB), y la
+transferencia real de partida es la de «Después de T-20b» (±0,3 KiB).
+
+### Analizador (snapshot `t20c-after`)
+
+| Ruta | Chunks | Descomprimido | Comprimido atribuido | Diferencia (desc./comp.) | Paquetes más pesados |
+|---|---:|---:|---:|---:|---|
+| `/` | 16 | 656.4 | 259.9 | **−31.6 / −10.9** | next 471.0/181.3, tailwind-merge 23.6/7.4, embla-carousel 16.3/6.6, pods/home 14.0/6.3, common/components 15.2/6.2 |
+| `/coches-segunda-mano` | 18 | 751.2 | 295.2 | **−31.7 / −10.9** | next, pods/car-catalog 49.7/20.8, common/components 24.1/10.4, sonner 34.4/9.2, tailwind-merge |
+| `/coches-segunda-mano/[slug]` | 17 | 787.0 | 322.8 | **−32.8 / −11.7** | next, framer-motion 72.6/32.6, pods/car-detail 45.3/19.2, motion-dom 34.1/18.3, tailwind-merge |
+| `/contacto` | 18 | 797.6 | 299.7 | **−32.2 / −11.3** | next, zod 104.7/33.5, react-hook-form 39.9/13.4, sonner 34.4/9.2, tailwind-merge |
+| `/gestion-de-venta` | 17 | 680.8 | 263.3 | **−32.2 / −11.4** | next, sonner 34.4/9.2, tailwind-merge, @radix-ui/react-select 19.8/6.7, common/components 13.3/5.5 |
+| `/renting` | 15 | 603.1 | 236.4 | **−33.6 / −12.2** | next, tailwind-merge, layouts/site 8.6/4.1, @floating-ui/core 7.4/3.1, @radix-ui/react-tooltip 8.1/3.0 |
+| `/cargadores` | 14 | 586.3 | 229.9 | **−33.6 / −12.2** | next, tailwind-merge, layouts/site 8.6/4.1, @floating-ui/core 7.4/3.1, @radix-ui/react-tooltip 8.1/3.0 |
+| `/sign-in` | 11 | 607.1 | 225.3 | 0 / 0 | sin cambios (no usa el layout público) |
+| `/_not-found` | 8 | 454.5 | 171.8 | 0 / 0 | sin cambios |
+| `/dashboard` | 12 | 951.8 | 387.2 | 0 / 0 | sin cambios |
+| `/dashboard/vehiculos` | 20 | 1152.6 | 412.9 | 0 / 0 | sin cambios |
+
+Comprobación con el mismo export: en las salidas de primera carga de las rutas públicas, `src/pods/chatbot` pasa de
+39.5/14.8 KiB a 2.2 KiB comprimidos (`GlobalChatButton`, `ChatPopupPlaceholder` y `chatbot.popup.ts`). `ChatBot.tsx`,
+`ChatBotPopupWrapper.tsx`, `chatbot.store.ts`, `chatbot.flow.ts`, `flows/*` y las referencias a
+`api/chatbot.actions.ts` solo aparecen en salidas del grupo `async` (~14 KiB comprimidos). `next` sube 4.4 KiB
+descomprimidos por el código de `next/dynamic` (antes no se usaba en las rutas públicas).
+
+### Transferencia real (`next start`, gzip)
+
+| Ruta | Scripts | Transferido (gzip) | Descomprimido | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/` | 16 | 244.4 | 759.7 | **−9.6 / −32.0** |
+| `/coches-segunda-mano` | 18 | 270.3 | 854.5 | **−9.5 / −31.9** |
+| ficha de coche | 17 | 285.9 | 890.6 | **−9.9 / −33.1** |
+| `/contacto` | 18 | 282.5 | 901.7 | **−9.8 / −32.5** |
+| `/gestion-de-venta` | 17 | 248.3 | 784.1 | **−9.8 / −32.4** |
+| `/renting` | 15 | 224.4 | 706.5 | **−10.1 / −33.9** |
+| `/cargadores` | 14 | 218.5 | 689.7 | **−10.2 / −33.9** |
+| `/sign-in` | 11 | 218.4 | 711.5 | 0 / 0 |
+
+Comprobado con Playwright sobre `next start`: en la primera carga de `/`, `/renting` y `/contacto` ningún script contiene
+el código del chat. Al abrir se descarga un chunk y el chat aparece, y al reabrir no se descarga nada. Con la red
+limitada (latencia de 560 ms y 1,6 Mbit/s), si no hay precarga el chat tarda 1333 ms en verse desde el clic. Con el
+ratón encima del botón 1,5 s antes, tarda 810 ms.
+
+Siguientes candidatos: framer-motion en la galería de la ficha (~108 KiB, T-20d), embla en la portada (~17 KiB) y
+`zod` + `react-hook-form` en contacto (T-21).
