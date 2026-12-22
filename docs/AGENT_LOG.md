@@ -405,3 +405,8 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-31, AC-32) · directrices D-20, D-22, D-23, D-24, D-26, D-29
 - Vuelta 1 · Develop: `animate-spin`/`pulse`/`ping` propios (pulse solo sin preferencia, spin a 6 s con reduce según MWG `spinner`); regla global sin capa que reduce tw-animate-css a fundido de 100 ms con reduce sin anular la animación (Radix sigue recibiendo `animationend`); pulgar del scrollbar 1,47:1 → 4,83:1; enlace «Saltar al contenido» de 44 px en los layouts público y dashboard con `<main id="contenido" tabindex="-1">`; fuera el fundido de la ficha (LCP = FCP, antes ~170 ms después); tabla de rutas idéntica · Testing: PASS
 - Commit: a8b4520
+
+## T-22b · Portada: carruseles sin JS y sin salto, testimonios accesibles e imágenes
+- Spec: specs/001-lebauto.md (AC-1, AC-31, AC-32) · directrices D-22, D-23, D-24, D-26, D-29, D-37
+- Vuelta 1 · Develop: isla `ScrollCarousel` (scroll nativo + scroll-snap; flechas, puntos y `role="status"` como mejora progresiva) para coches, cargadores y centros; cuadrícula de escritorio decidida por CSS (sin salto al hidratar); fuera Embla de `/` y el store zustand de la portada; testimonios con pausa visible, parados con reduced motion, ratón o foco, puntos de 44 px con `aria-current` y anuncio solo en cambios del usuario; avatares con `next/image`; hero con `getImageProps` (PNG 772 KiB → WebP 8 KiB a 375 px); −7 KiB gzip de JS en `/`. Tamaño ~440 líneas aceptado por el Orquestador (los tres carruseles se sustituyen a la vez) · Testing: PASS (observaciones a PENDIENTES)
+- Commit: pendiente

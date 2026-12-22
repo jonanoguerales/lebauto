@@ -15,15 +15,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   typedRoutes: true,
   images: {
-    remotePatterns: supabaseHostname
-      ? [
-          {
-            protocol: 'https',
-            hostname: supabaseHostname,
-            pathname: '/storage/v1/object/public/**',
-          },
-        ]
-      : [],
+    remotePatterns: [
+      ...(supabaseHostname
+        ? [{ protocol: 'https' as const, hostname: supabaseHostname, pathname: '/storage/v1/object/public/**' }]
+        : []),
+      // Fotos de los testimonios de la portada (solo los retratos, sin query string).
+      { protocol: 'https', hostname: 'randomuser.me', pathname: '/api/portraits/**', search: '' },
+    ],
   },
 };
 

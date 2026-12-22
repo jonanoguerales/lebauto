@@ -1,4 +1,5 @@
 import { ebGaramond, montserrat } from "@/utils/fonts";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import type { HomeHeroHighlight, HomeHeroLink } from "../home.vm";
 
@@ -7,27 +8,32 @@ interface HeroSectionProps {
   highlights: HomeHeroHighlight[];
 }
 
+// Imagen de fondo del hero con dirección de arte (móvil, escritorio y panorámica) optimizada por next/image con
+// getImageProps. Es decorativa (el h1 y el lema dan el sentido), así que alt vacío. Es la imagen LCP: prioridad
+// alta y carga inmediata, sin `preload` (la documentación de next/image desaconseja combinarlo con fetchPriority).
+const heroCommon = { alt: "", sizes: "100vw", fetchPriority: "high", loading: "eager" } as const;
+const { srcSet: heroMobile } = getImageProps({
+  ...heroCommon,
+  src: "/imgHome-mobile2.png",
+  width: 1350,
+  height: 1873,
+}).props;
+const { srcSet: heroUltrawide } = getImageProps({
+  ...heroCommon,
+  src: "/imgHome-ultrawide2.png",
+  width: 3440,
+  height: 1025,
+}).props;
+const { props: heroDesktop } = getImageProps({ ...heroCommon, src: "/imgHome2.png", width: 2461, height: 1200 });
+
 export function HeroSection({ links, highlights }: HeroSectionProps) {
   return (
     <section className="relative h-svh flex overflow-hidden" role="banner">
       <div className="absolute inset-0 z-0">
         <picture>
-          <source
-            media="(max-width: 1024px)"
-            srcSet="/imgHome-mobile2.png"
-            type="image/png"
-          />
-          <source
-            media="(min-width: 1980px) and (max-width: 3440px)"
-            srcSet="/imgHome-ultrawide2.png"
-            type="image/png"
-          />
-          <img
-            src="/imgHome2.png"
-            alt="Luxury Car"
-            className="object-cover w-full h-full"
-            loading="eager"
-          />
+          <source media="(max-width: 1024px)" srcSet={heroMobile} sizes="100vw" />
+          <source media="(min-width: 1980px) and (max-width: 3440px)" srcSet={heroUltrawide} sizes="100vw" />
+          <img {...heroDesktop} alt="" className="object-cover w-full h-full" />
         </picture>
         <div className="absolute inset-0 bg-linear-to-t from-black/10 via-black/10 to-black/50" />
       </div>

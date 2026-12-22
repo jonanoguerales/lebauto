@@ -207,7 +207,7 @@ Al terminar cada fase:
   - [x] T-21b Vender tu coche
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
   - [x] T-22a Movimiento global: spinners y skeletons, reduced motion, scrollbar, «Saltar al contenido», fundido de la ficha
-  - [ ] T-22b Portada: testimonios, carrusel sin JS y sin salto, imágenes
+  - [x] T-22b Portada: testimonios, carrusel sin JS y sin salto, imágenes
   - [ ] T-22c Navbar y footer: CLS al hacer scroll, teclado del menú, enlaces sociales, indicador de navegación
   - [ ] T-22d Catálogo: accesibilidad de filtros, una sola tarjeta por vista, CLS con respuestas lentas
   - [ ] T-22e Ficha, chatbot y páginas de contenido: restos de accesibilidad

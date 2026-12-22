@@ -1,34 +1,21 @@
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/common/components/ui/carousel"
 import { Card, CardContent } from "@/common/components/ui/card"
 import { MapPin, Phone, Clock } from "lucide-react"
 import type { HomeLocation } from "../home.vm"
+import { ScrollCarousel } from "./ScrollCarousel"
 
-
+// Server Component: las tarjetas de los centros van en el HTML; solo el carrusel (flechas y puntos) es isla.
 export function LocationsSection({ locations }: { locations: HomeLocation[] }) {
   return (
     <section className="pb-20">
       <div className="container mx-auto">
         <h2 className="text-2xl md:text-3xl font-bold mb-8 text-center">Encuentra tu centro Lebauto</h2>
-          <div className="relative overflow-hidden flex justify-center items-center">
-            <Carousel
-              className="w-full md:max-w-[88%] lg:max-w-[91%] static"
-              opts={{
-                align: "start",
-                loop: true,
-                containScroll: false,
-              }}
-            >
-              <CarouselContent>
-                {locations.map((location) => (
-                  <CarouselItem key={location.id} className="md:basis-[48%] lg:basis-[32%] sm:basis-[65%] basis-[85%]">
-                    <LocationCard location={location} />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious className="hidden md:flex left-2 z-10" />
-              <CarouselNext className="hidden md:flex right-2 z-10" />
-            </Carousel>
-          </div>
+        <ScrollCarousel
+          label="Centros Lebauto"
+          arrowsClassName="hidden md:flex"
+          trackClassName="md:mx-auto md:max-w-[86%] lg:max-w-[91%]"
+          slideClassName="basis-[85%] sm:basis-[65%] md:basis-[48%] lg:basis-[32%]"
+          items={locations.map((location) => ({ id: location.id, content: <LocationCard location={location} /> }))}
+        />
       </div>
     </section>
   )

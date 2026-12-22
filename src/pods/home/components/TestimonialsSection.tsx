@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { HomeTestimonial } from "../home.vm";
 import { TestimonialsCarousel } from "./TestimonialsCarousel";
 
@@ -13,6 +14,7 @@ export function TestimonialsSection({ testimonials }: { testimonials: HomeTestim
         <TestimonialsCarousel
           slides={testimonials.map((testimonial) => ({
             id: testimonial.id,
+            name: testimonial.name,
             card: <TestimonialCard testimonial={testimonial} />,
           }))}
         />
@@ -23,22 +25,30 @@ export function TestimonialsSection({ testimonials }: { testimonials: HomeTestim
 
 function TestimonialCard({ testimonial }: { testimonial: HomeTestimonial }) {
   return (
-    <div className="bg-white p-8 rounded-xl overflow-hidden shadow-lg border border-gray-100">
+    <div className="h-full bg-white p-8 rounded-xl overflow-hidden shadow-lg border border-gray-100">
       <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
         <div className="shrink-0">
-          <img
+          {/* Decorativa: el nombre va justo al lado, así que alt vacío para no leerlo dos veces. */}
+          <Image
             src={testimonial.avatar}
-            alt={testimonial.name}
-            className="w-20 h-20 rounded-full object-cover border-4 border-lebauto-accent"
+            alt=""
+            width={80}
+            height={80}
+            sizes="80px"
+            className="w-20 h-20 rounded-full object-cover border-4"
           />
         </div>
         <div className="grow text-center md:text-left">
-          <p className="text-lg italic mb-4 text-gray-400">{`"${testimonial.quote}"`}</p>
-          <div className="flex items-center justify-center md:justify-start mb-2">
+          <p className="text-lg italic mb-4 text-muted-foreground">{`"${testimonial.quote}"`}</p>
+          <div
+            role="img"
+            aria-label={`Valoración: ${testimonial.rating} de 5 estrellas`}
+            className="flex items-center justify-center md:justify-start mb-2"
+          >
             <Stars rating={testimonial.rating} />
           </div>
-          <p className="font-bold text-lebauto-primary">{testimonial.name}</p>
-          <p className="text-sm text-lebauto-gray">{testimonial.position}</p>
+          <p className="font-bold">{testimonial.name}</p>
+          <p className="text-sm">{testimonial.position}</p>
         </div>
       </div>
     </div>
@@ -49,6 +59,7 @@ function Stars({ rating }: { rating: number }) {
   return Array.from({ length: 5 }, (_, index) => (
     <svg
       key={index}
+      aria-hidden="true"
       className={`w-5 h-5 ${index < rating ? "text-yellow-400" : "text-gray-300"}`}
       fill="currentColor"
       viewBox="0 0 20 20"

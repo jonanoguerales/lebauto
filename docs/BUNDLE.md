@@ -396,3 +396,47 @@ y el correo simulado. La ruta sigue siendo estática (○).
 
 Siguientes candidatos: embla en la portada (~17 KiB). `react-hook-form` y `@hookform/resolvers` ya solo se usan en los
 formularios del dashboard y en `ui/form.tsx`.
+
+## Después de T-22b (2026-12-22)
+
+Cambios en la portada (`pods/home`): los carruseles de coches, cargadores y centros dejan Embla y usan scroll
+horizontal nativo con `scroll-snap` (`ScrollCarousel`), con flechas y puntos como mejora progresiva; la cuadrícula de
+escritorio de coches y cargadores la decide el CSS (`lg:grid`) en lugar de `useMediaQuery`, así que el primer HTML ya
+es la cuadrícula. Sale el store de zustand de la portada (zustand sigue en el chatbot). Testimonios con pausa, puntos
+de 44 px y avatares con `next/image`; hero con `getImageProps` (WebP/AVIF por anchura en vez de PNG de 0.8–1.3 MB).
+
+### Analizador (snapshots `t22b-before`, sobre 2886d6c, y `t22b-after`)
+
+| Ruta | Chunks | Descomprimido | Comprimido atribuido | Diferencia (desc./comp.) | Paquetes más pesados |
+|---|---:|---:|---:|---:|---|
+| `/` (antes) | 16 | 657.1 | 260.4 | — | next 470.7/181.2, tailwind-merge 23.6/7.4, embla-carousel 16.3/6.6, pods/home 14.0/6.3, common/components 15.2/6.3, layouts/site 8.4/3.9, @radix-ui/react-slider 10.0/3.9 |
+| `/` (después) | 16 | 639.5 | 253.3 | **−17.6 / −7.1** | next 470.7/181.2, pods/home 19.1/8.4, tailwind-merge 23.6/7.4, common/components 10.2/4.3, lucide-react 6.1/4.0, layouts/site 8.4/3.9, @radix-ui/react-slider 10.0/3.9 |
+
+Salen de la primera carga de `/` `embla-carousel` (16.3/6.6), `embla-carousel-reactive-utils`, `ui/carousel.tsx` y zustand (0.6/0.4); `pods/home`
+crece 5.1/2.1 KiB (las dos islas de carrusel). El resto de rutas no cambia (±0.1 KiB). `embla-carousel-react` ya no
+lo importa ninguna ruta: solo `ui/carousel.tsx`.
+
+### Transferencia real (`next start -p 3205`, gzip)
+
+| Ruta | Scripts | Transferido (gzip) | Descomprimido | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/` (antes, 2886d6c) | 16 | 244.7 | 760.5 | — |
+| `/` (después) | 16 | 237.9 | 742.9 | **−6.8 / −17.6** |
+
+### Imagen del hero y Web Vitals (Playwright, `next start`)
+
+Red simulada de 1.6 Mbit/s y 150 ms de latencia y CPU ×4. La LCP de Chrome es el lema del hero (texto), no la foto:
+Chrome no la cuenta porque ocupa toda la ventana y queda detrás del degradado.
+
+| Medida | 375 px antes | 375 px después | 1280 px antes | 1280 px después |
+|---|---:|---:|---:|---:|
+| Imagen del hero (KiB transferidos) | 772 (PNG) | 8 (WebP 750w) | 1272 (PNG) | 18 (WebP 1920w) |
+| Fin de descarga de la imagen del hero | 7872 ms | 1077 ms | 10477 ms | 1334 ms |
+| LCP | 1196 ms | 1136 ms | 1204 ms | 1144 ms |
+| CLS de carga (ventana visible) | 0.0014 | 0.0014 | 0.0018 | 0.0018 |
+
+El CLS restante es de las fuentes del hero, igual que antes. Altura de las secciones sin y con JavaScript a 1280 px:
+antes coches 757 → 787 px y cargadores 854 → 958 px (el carrusel del HTML se cambiaba por la cuadrícula al hidratar);
+después 787/787 y 958/958. Con una ventana tan alta como la página y CPU ×6, CLS 0 a 375 y 1280 px, con y sin
+`prefers-reduced-motion`. Ya no hay `<link rel="preload">` de los avatares de randomuser.me ni de las imágenes de
+renting, dudas y venta (bajo el pliegue: tenían `priority`).

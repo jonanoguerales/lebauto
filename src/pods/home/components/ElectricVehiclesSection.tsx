@@ -3,13 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import CarCardGrid from "@/common/components/CarCardGrid";
 import type { HomeElectricVehicle } from "../home.vm";
-import { HomeCardsCarousel } from "./HomeCardsCarousel";
+import { ScrollCarousel } from "./ScrollCarousel";
 
 interface ElectricVehiclesSectionProps {
   vehicles: HomeElectricVehicle[];
 }
 
-// Server Component: los coches llegan en el HTML; solo el carrusel/cuadrícula responsive es isla de cliente.
+// Server Component: los coches llegan en el HTML; solo el carrusel (flechas y puntos) es isla de cliente.
 export function ElectricVehiclesSection({ vehicles }: ElectricVehiclesSectionProps) {
   return (
     <section className="py-20">
@@ -34,10 +34,11 @@ export function ElectricVehiclesSection({ vehicles }: ElectricVehiclesSectionPro
             No hay vehículos eléctricos destacados en este momento.
           </p>
         ) : (
-          <HomeCardsCarousel
-            carouselId="electricVehiclesSectionCarousel"
+          <ScrollCarousel
+            desktopGrid
             label="Vehículos eléctricos destacados"
-            controlsClassName="hidden sm:flex"
+            arrowsClassName="hidden sm:flex"
+            slideClassName="basis-[85%] sm:basis-[65%] md:basis-[48%]"
             items={vehicles.map((vehicle) => ({ id: vehicle.id, content: <CarCardGrid car={vehicle} /> }))}
           />
         )}

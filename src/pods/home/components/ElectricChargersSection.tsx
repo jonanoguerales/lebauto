@@ -4,13 +4,13 @@ import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import ChargerCard from "@/common/components/ChargerCard";
 import type { HomeCharger } from "../home.vm";
-import { HomeCardsCarousel } from "./HomeCardsCarousel";
+import { ScrollCarousel } from "./ScrollCarousel";
 
 interface ElectricChargersSectionProps {
   chargers: HomeCharger[];
 }
 
-// Server Component: los cargadores llegan en el HTML; solo el carrusel/cuadrícula responsive es isla de cliente.
+// Server Component: los cargadores llegan en el HTML; solo el carrusel (flechas y puntos) es isla de cliente.
 export function ElectricChargersSection({ chargers }: ElectricChargersSectionProps) {
   return (
     <section className="py-20" role="region" aria-labelledby="electric-chargers-title">
@@ -36,10 +36,11 @@ export function ElectricChargersSection({ chargers }: ElectricChargersSectionPro
         {chargers.length === 0 ? (
           <p className="text-center text-muted-foreground">No hay cargadores destacados en este momento.</p>
         ) : (
-          <HomeCardsCarousel
-            carouselId="homeChargersSectionCarousel"
+          <ScrollCarousel
+            desktopGrid
             label="Cargadores destacados"
-            controlsClassName="hidden md:flex"
+            arrowsClassName="hidden md:flex"
+            slideClassName="basis-[85%] sm:basis-[65%] md:basis-[48%]"
             items={chargers.map((charger) => ({ id: charger.id, content: <ChargerCard charger={charger} /> }))}
           />
         )}

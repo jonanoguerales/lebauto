@@ -35,7 +35,6 @@ export function RentingBanner() {
                 width={400}
                 height={300}
                 className="object-contain"
-                priority
               />
             </div>
           </div>

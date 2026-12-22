@@ -38,9 +38,9 @@ export function SellYourCarSection({ benefits }: { benefits: string[] }) {
             <Image 
               src="/seccion-gestion-coche.webp" 
               alt="Imagen de la gestión de venta de coches" 
-              fill 
-              className="object-cover" 
-              priority 
+              fill
+              sizes="(min-width: 768px) 512px, 320px"
+              className="object-cover"
             />
           </div>
           <div className="absolute -bottom-22 md:-bottom-6 -right-2 md:left-auto md:right-6 bg-primary text-white p-4 rounded-lg shadow-lg text-center w-48 md:w-auto">
