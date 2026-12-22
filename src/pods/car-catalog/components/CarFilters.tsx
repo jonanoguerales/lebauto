@@ -5,6 +5,13 @@ import { Accordion } from "@/common/components/ui/accordion";
 import { useCatalogFilters } from "../car-catalog.hooks";
 import { getActiveFilters, getFilterRemovals } from "../car-catalog.filters";
 import type { CatalogFacets } from "../car-catalog.vm";
+import {
+  rangeAnnouncement,
+  withRangeError,
+  type RangeErrors,
+  type RangeFieldError,
+  type RangeFilterName,
+} from "./carFilterRanges";
 import { ActiveFilters } from "./filters/ActiveFilters";
 import { BrandModelFilter } from "./filters/BrandModelFilter";
 import { RangeFilter } from "./filters/RangeFilter";
@@ -15,28 +22,33 @@ import { LocationFilter } from "./filters/LocationFilter";
 import { ConditionFilter } from "./filters/ConditionFilter";
 
 // Compone el panel de filtros. Cada filtro lee y escribe la URL por su cuenta (useCatalogFilters); aquí quedan
-// «Tu búsqueda», el reinicio del buscador de marcas al limpiar y la región viva que anuncia los errores de rango
-// (una por panel, guía accessible-error-announcement). Los rangos vuelven solos al valor de la URL.
+// «Tu búsqueda», el reinicio del buscador de marcas al limpiar y los errores de rango, de los que se deriva la región
+// viva del panel (una por panel, guía accessible-error-announcement): si la URL cambia, también desde fuera del
+// panel, el error deja de verse y el anuncio se vacía solo.
 export default function CarFilters({ facets }: { facets: CatalogFacets }) {
   const { filters, removeFilters, clearFilters } = useCatalogFilters();
   const [brandSearchKey, setBrandSearchKey] = useState(0);
-  const [announcement, setAnnouncement] = useState("");
+  const [rangeErrors, setRangeErrors] = useState<RangeErrors>({});
 
   const { brands, modelsByBrand } = facets;
-  const activeFilters = getActiveFilters(filters, modelsByBrand, new Date().getFullYear());
+  const currentYear = new Date().getFullYear();
+  const activeFilters = getActiveFilters(filters, modelsByBrand, currentYear);
+  const announcement = rangeAnnouncement(rangeErrors, filters, currentYear);
 
-  // Quitar un filtro o limpiar puede devolver un rango corregido a otro valor: su error deja de verse
-  // (visibleRangeError) y la región viva no debe conservar el texto viejo.
   const handleClearFilters = () => {
     clearFilters();
-    setAnnouncement("");
     setBrandSearchKey((key) => key + 1);
   };
 
   const handleRemoveFilter = (type: string, value: string) => {
     removeFilters(getFilterRemovals(type, value, filters, brands, modelsByBrand));
-    setAnnouncement("");
   };
+
+  const rangeProps = (name: RangeFilterName) => ({
+    name,
+    error: rangeErrors[name] ?? null,
+    onErrorChange: (error: RangeFieldError | null) => setRangeErrors((prev) => withRangeError(prev, name, error)),
+  });
 
   return (
     <div className="space-y-6 pl-4 pr-[1.8rem] py-2">
@@ -46,20 +58,20 @@ export default function CarFilters({ facets }: { facets: CatalogFacets }) {
 
         <ConditionFilter facets={facets} />
 
-        <RangeFilter name="price" announce={setAnnouncement} />
+        <RangeFilter {...rangeProps("price")} />
 
-        <RangeFilter name="year" announce={setAnnouncement} />
+        <RangeFilter {...rangeProps("year")} />
 
         <BodyFilter />
         <MotorFilter />
 
-        <RangeFilter name="km" announce={setAnnouncement} />
+        <RangeFilter {...rangeProps("km")} />
 
         <ColorFilter facets={facets} />
 
         <LocationFilter facets={facets} />
       </Accordion>
-      <p aria-live="polite" className="sr-only">
+      <p role="status" className="sr-only">
         {announcement}
       </p>
     </div>

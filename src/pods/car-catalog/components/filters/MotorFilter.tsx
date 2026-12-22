@@ -1,21 +1,11 @@
 "use client";
 
-import {
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/common/components/ui/accordion";
-import { Checkbox } from "@/common/components/ui/checkbox";
-import { Label } from "@/common/components/ui/label";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/common/components/ui/select";
-import { useCatalogFilters } from "../../car-catalog.hooks";
+import Image from "next/image";
 import { Wrench } from "lucide-react";
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/common/components/ui/accordion";
+import { useCatalogFilters } from "../../car-catalog.hooks";
+import type { NumberFilterKey } from "../../car-catalog.vm";
+import { FilterCheckboxGroup, FilterSelectRange, type FilterOption, type SelectBound } from "./FilterFields";
 import {
   displacementOptions,
   drivetrains,
@@ -27,217 +17,62 @@ import {
   transmissions,
 } from "./motor-filter.options";
 
+const asOptions = (values: string[]): FilterOption[] => values.map((value) => ({ value, label: value }));
+
+// El distintivo es decorativo: la etiqueta ya dice «Etiqueta ECO» (antes el alt repetía el mismo texto).
+const envTagOptions: FilterOption[] = envTags.map((tag) => ({
+  value: tag.value,
+  label: (
+    <>
+      <Image src={tag.icon} alt="" width={24} height={24} className="w-6 h-6" />
+      {tag.label}
+    </>
+  ),
+}));
+
+const powerSelectOptions = powerOptions.map((opt) => ({ value: String(opt.cv), label: formatPowerOption(opt) }));
+const displacementSelectOptions = displacementOptions.map((opt) => ({
+  value: String(opt.cc),
+  label: formatDisplacementOption(opt),
+}));
+
 export function MotorFilter() {
   const { filters, setFilter, removeFilter } = useCatalogFilters();
 
-  const handleCheckboxChange = (
-    key: "transmission" | "fuel" | "environmentalTag" | "drivetrain",
-    value: string,
-    checked: boolean
-  ) => {
-    if (checked) {
-      setFilter(key, value);
-    } else {
-      removeFilter(key, value);
-    }
-  };
-
-  const isChecked = (
-    key: "transmission" | "fuel" | "environmentalTag" | "drivetrain",
-    value: string
-  ) => {
-    return filters[key]?.includes(value) ?? false;
-  };
-
-  const handleRangeSelect = (
-    key:
-      | "minPower"
-      | "maxPower"
-      | "minEngineDisplacement"
-      | "maxEngineDisplacement",
-    value: string
-  ) => {
-    if (value === "none") {
-      removeFilter(key);
-    } else {
-      setFilter(key, Number(value));
-    }
-  };
+  // «none» = sin límite: quita el parámetro de la URL.
+  const bound = (key: NumberFilterKey): SelectBound => ({
+    value: filters[key] ? String(filters[key]) : "none",
+    onChange: (value) => (value === "none" ? removeFilter(key) : setFilter(key, Number(value))),
+  });
 
   return (
     <AccordionItem value="motor">
       <AccordionTrigger className="py-3">
         <div className="flex items-center gap-2">
-          <Wrench className="h-5 w-5" />
+          <Wrench className="h-5 w-5" aria-hidden="true" />
           <span>Motor</span>
         </div>
       </AccordionTrigger>
 
       <AccordionContent className="space-y-4 mt-4">
-        {/* Cambio */}
-        <div>
-          <h4 className="font-semibold mb-2">Cambio</h4>
-          {transmissions.map((t) => (
-            <div key={t} className="flex items-center space-x-2 mb-2">
-              <Checkbox
-                id={`trans-${t}`}
-                checked={isChecked("transmission", t)}
-                onCheckedChange={(checked) =>
-                  handleCheckboxChange("transmission", t, checked === true)
-                }
-              />
-              <Label htmlFor={`trans-${t}`}>{t}</Label>
-            </div>
-          ))}
-        </div>
-
-        {/* Combustible */}
-        <div>
-          <h4 className="font-semibold mb-2">Combustible</h4>
-          {fuels.map((f) => (
-            <div key={f} className="flex items-center space-x-2 mb-2">
-              <Checkbox
-                id={`fuel-${f}`}
-                checked={isChecked("fuel", f)}
-                onCheckedChange={(checked) =>
-                  handleCheckboxChange("fuel", f, checked === true)
-                }
-              />
-              <Label htmlFor={`fuel-${f}`}>{f}</Label>
-            </div>
-          ))}
-        </div>
-
-        {/* Etiqueta medioambiental */}
-        <div>
-          <h4 className="font-semibold mb-2">Etiqueta medioambiental</h4>
-          {envTags.map((tag) => (
-            <div key={tag.value} className="flex items-center space-x-2 mb-2">
-              <Checkbox
-                id={`env-${tag.value}`}
-                checked={isChecked("environmentalTag", tag.value)}
-                onCheckedChange={(checked) =>
-                  handleCheckboxChange(
-                    "environmentalTag",
-                    tag.value,
-                    checked === true
-                  )
-                }
-              />
-              <img src={tag.icon} alt={tag.label} className="w-6 h-6" />
-              <Label htmlFor={`env-${tag.value}`}>{tag.label}</Label>
-            </div>
-          ))}
-        </div>
-
-        {/* Tracción */}
-        <div>
-          <h4 className="font-semibold mb-2">Tracción</h4>
-          {drivetrains.map((drive) => (
-            <div key={drive} className="flex items-center space-x-2 mb-2">
-              <Checkbox
-                id={`drive-${drive}`}
-                checked={isChecked("drivetrain", drive)}
-                onCheckedChange={(checked) =>
-                  handleCheckboxChange("drivetrain", drive, checked === true)
-                }
-              />
-              <Label htmlFor={`drive-${drive}`}>{drive}</Label>
-            </div>
-          ))}
-        </div>
-
-        {/* Potencia */}
-        <div>
-          <h4 className="font-semibold mb-2">Potencia (CV)</h4>
-          <div className="flex gap-2">
-            <Select
-              onValueChange={(val) => handleRangeSelect("minPower", val)}
-              value={filters.minPower ? String(filters.minPower) : "none"}
-            >
-              <SelectTrigger className="w-[120px]">
-                <SelectValue placeholder="Desde" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Desde</SelectItem>
-                {powerOptions.map((opt) => (
-                  <SelectItem key={opt.cv} value={String(opt.cv)}>
-                    {formatPowerOption(opt)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select
-              onValueChange={(val) => handleRangeSelect("maxPower", val)}
-              value={filters.maxPower ? String(filters.maxPower) : "none"}
-            >
-              <SelectTrigger className="w-[120px]">
-                <SelectValue placeholder="Hasta" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Hasta</SelectItem>
-                {powerOptions.map((opt) => (
-                  <SelectItem key={opt.cv} value={String(opt.cv)}>
-                    {formatPowerOption(opt)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        {/* Cilindrada */}
-        <div>
-          <h4 className="font-semibold mb-2">Cilindrada (cc)</h4>
-          <div className="flex gap-2">
-            <Select
-              onValueChange={(val) =>
-                handleRangeSelect("minEngineDisplacement", val)
-              }
-              value={
-                filters.minEngineDisplacement
-                  ? String(filters.minEngineDisplacement)
-                  : "none"
-              }
-            >
-              <SelectTrigger className="w-[120px]">
-                <SelectValue placeholder="Desde" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Desde</SelectItem>
-                {displacementOptions.map((opt) => (
-                  <SelectItem key={opt.cc} value={String(opt.cc)}>
-                    {formatDisplacementOption(opt)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select
-              onValueChange={(val) =>
-                handleRangeSelect("maxEngineDisplacement", val)
-              }
-              value={
-                filters.maxEngineDisplacement
-                  ? String(filters.maxEngineDisplacement)
-                  : "none"
-              }
-            >
-              <SelectTrigger className="w-[120px]">
-                <SelectValue placeholder="Hasta" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Hasta</SelectItem>
-                {displacementOptions.map((opt) => (
-                  <SelectItem key={opt.cc} value={String(opt.cc)}>
-                    {formatDisplacementOption(opt)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        <FilterCheckboxGroup filterKey="transmission" legend="Cambio" options={asOptions(transmissions)} />
+        <FilterCheckboxGroup filterKey="fuel" legend="Combustible" options={asOptions(fuels)} />
+        <FilterCheckboxGroup filterKey="environmentalTag" legend="Etiqueta medioambiental" options={envTagOptions} />
+        <FilterCheckboxGroup filterKey="drivetrain" legend="Tracción" options={asOptions(drivetrains)} />
+        <FilterSelectRange
+          legend="Potencia (CV)"
+          optional
+          from={bound("minPower")}
+          to={bound("maxPower")}
+          options={powerSelectOptions}
+        />
+        <FilterSelectRange
+          legend="Cilindrada (cc)"
+          optional
+          from={bound("minEngineDisplacement")}
+          to={bound("maxEngineDisplacement")}
+          options={displacementSelectOptions}
+        />
       </AccordionContent>
     </AccordionItem>
   );

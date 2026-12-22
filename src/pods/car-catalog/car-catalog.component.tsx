@@ -46,12 +46,17 @@ export function CarCatalog({ cars, total, page, filters, sort, facets }: CarCata
     ) : null;
 
   return (
-    <CatalogShell facets={facets} total={total}>
-      <section id="resultados" className="flex-1 scroll-mt-24">
-        <header className="mb-8">
+    <CatalogShell
+      facets={facets}
+      total={total}
+      heading={
+        // Los enlaces de página bajan aquí, al principio de los resultados (como antes, con el h1 a la vista).
+        <div id="resultados" className="scroll-mt-24">
           <h1 className="text-2xl lg:text-3xl font-bold">Concesionario de coches de segunda mano, ocasión y km 0</h1>
-        </header>
-
+        </div>
+      }
+    >
+      <section className="flex-1 lg:col-start-2">
         {/* La barra se pega justo debajo de la navbar: 50 px en móvil y 80 px desde 768 px. */}
         <div className="sticky top-[50px] md:top-20 bg-background py-4 mb-8 z-20">
           <div className="flex flex-col-reverse sm:flex-row gap-4 justify-between items-center">

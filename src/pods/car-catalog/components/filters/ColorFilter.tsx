@@ -1,15 +1,9 @@
 "use client";
 
-import {
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/common/components/ui/accordion";
-import { Checkbox } from "@/common/components/ui/checkbox";
-import { Label } from "@/common/components/ui/label";
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/common/components/ui/accordion";
 import { Palette } from "lucide-react";
-import { useCatalogFilters } from "../../car-catalog.hooks";
 import type { CatalogFacets } from "../../car-catalog.vm";
+import { FilterCheckboxGroup } from "./FilterFields";
 
 const colorMap: Record<string, string> = {
   Amarillo: "#FFD700",
@@ -28,42 +22,36 @@ const colorMap: Record<string, string> = {
 };
 
 export function ColorFilter({ facets }: { facets: CatalogFacets }) {
-  const { filters, setFilter, removeFilter } = useCatalogFilters();
-  const uniqueColors = facets.colors;
-
-  const handleColorChange = (color: string, checked: boolean) => {
-    if (checked) setFilter("color", color);
-    else removeFilter("color", color);
-  };
-
   return (
     <AccordionItem value="color">
-    <AccordionTrigger className="py-3">
-      <div className="flex items-center gap-2">
-        <Palette className="h-5 w-5" />
-        <span>Color</span>
-      </div>
-    </AccordionTrigger>
-    <AccordionContent>
-      <div className="space-y-2 py-2">
-        {uniqueColors.map((color) => (
-          <div key={color} className="flex items-center space-x-2">
-            <Checkbox
-              id={`color-${color}`}
-              checked={filters.color?.includes(color) || false}
-              onCheckedChange={(checked) =>
-                handleColorChange(color, checked === true)
-              }
-            />
-            <div
-                className="w-4 h-4 rounded-full border border-gray-300"
-                style={{ backgroundColor: colorMap[color] ?? "#ccc" }}
-              />
-            <Label htmlFor={`color-${color}`}>{color}</Label>
-          </div>
-        ))}
-      </div>
-    </AccordionContent>
-  </AccordionItem>
+      <AccordionTrigger className="py-3">
+        <div className="flex items-center gap-2">
+          <Palette className="h-5 w-5" aria-hidden="true" />
+          <span>Color</span>
+        </div>
+      </AccordionTrigger>
+      <AccordionContent>
+        <FilterCheckboxGroup
+          filterKey="color"
+          legend="Color"
+          hideLegend
+          className="py-2"
+          options={facets.colors.map((color) => ({
+            value: color,
+            label: (
+              <>
+                {/* Muestra decorativa: el nombre del color ya está en la etiqueta. */}
+                <span
+                  aria-hidden="true"
+                  className="w-4 h-4 shrink-0 rounded-full border border-gray-300"
+                  style={{ backgroundColor: colorMap[color] ?? "#ccc" }}
+                />
+                {color}
+              </>
+            ),
+          }))}
+        />
+      </AccordionContent>
+    </AccordionItem>
   );
 }

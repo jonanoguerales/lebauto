@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { applyRangeBound } from "@/common/hooks/useDebouncedRange";
 import {
   getRangeFilters,
+  rangeAnnouncement,
   rangeFilterHandlers,
+  rangeUrlValues,
   visibleRangeError,
+  withRangeError,
   type RangeFieldError,
   type RangeFilterName,
 } from "./carFilterRanges";
@@ -116,5 +119,61 @@ describe("visibleRangeError (AC-4)", () => {
   it("AC-4: desaparece al editar el campo o cuando la URL lo devuelve a otro valor (limpiar filtros)", () => {
     expect(visibleRangeError(error, { min: "20005", max: "2000" })).toBeNull();
     expect(visibleRangeError(error, { min: "0", max: "1000000" })).toBeNull();
+  });
+});
+
+// T-22d1 · AC-4: la región viva del panel se deriva de los errores y de la URL; nunca conserva un texto viejo.
+describe("rangeAnnouncement (AC-4)", () => {
+  const priceError: RangeFieldError = {
+    bound: "min",
+    value: "20000",
+    message: "El precio mínimo no puede ser mayor que el precio máximo.",
+  };
+  const kmError: RangeFieldError = {
+    bound: "max",
+    value: "1000",
+    message: "Los kilómetros máximos no pueden ser menores que los kilómetros mínimos.",
+  };
+
+  it("AC-4: sin errores, la región viva está vacía", () => {
+    expect(rangeAnnouncement({}, { minPrice: 20000 }, CURRENT_YEAR)).toBe("");
+  });
+
+  it("AC-4: anuncia el error mientras la URL conserva el valor corregido", () => {
+    expect(rangeAnnouncement({ price: priceError }, { minPrice: 20000, maxPrice: 20000 }, CURRENT_YEAR)).toBe(
+      priceError.message,
+    );
+  });
+
+  it("AC-4: se vacía cuando la URL cambia desde fuera del panel («Limpiar filtros», enlace del menú)", () => {
+    expect(rangeAnnouncement({ price: priceError }, {}, CURRENT_YEAR)).toBe("");
+    expect(rangeAnnouncement({ price: priceError }, { minPrice: 5000 }, CURRENT_YEAR)).toBe("");
+  });
+
+  it("AC-4: con varios errores visibles anuncia solo el más reciente; si deja de verse, el anterior que siga visible", () => {
+    const errors = withRangeError(withRangeError({}, "km", kmError), "price", priceError);
+    const filters = { minPrice: 20000, minKm: 1000, maxKm: 1000 };
+    expect(rangeAnnouncement(errors, filters, CURRENT_YEAR)).toBe(priceError.message);
+    expect(rangeAnnouncement(errors, { minKm: 1000, maxKm: 1000 }, CURRENT_YEAR)).toBe(kmError.message);
+  });
+
+  it("AC-4: withRangeError deja el error nuevo el último y borra con null", () => {
+    const errors = withRangeError(withRangeError({ price: priceError }, "km", kmError), "price", priceError);
+    expect(Object.keys(errors)).toEqual(["km", "price"]);
+    expect(withRangeError(errors, "km", null)).toEqual({ price: priceError });
+  });
+
+  it("AC-4: el valor corregido se guarda normalizado, como queda en la URL", () => {
+    const onInvalid = vi.fn();
+    const handlers = rangeFilterHandlers(getRangeFilters(CURRENT_YEAR).price, { min: "30000", max: "020000" }, vi.fn(), onInvalid);
+    handlers.onInvalid("min");
+    expect(onInvalid).toHaveBeenCalledWith(expect.objectContaining({ bound: "min", value: "20000" }));
+  });
+
+  it("AC-4: los campos muestran el valor de la URL o, si falta, el de por defecto", () => {
+    expect(rangeUrlValues(getRangeFilters(CURRENT_YEAR).year, { minYear: 2015 })).toEqual({
+      min: "2015",
+      max: String(CURRENT_YEAR),
+    });
   });
 });

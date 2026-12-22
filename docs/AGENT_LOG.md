@@ -415,3 +415,8 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-30, AC-31) · directrices D-20, D-22, D-23, D-24, D-26, D-29
 - Vuelta 1 · Develop: hueco del logo siempre reservado y enlaces con `ml-auto` (CLS al hacer scroll 0,012 → 0); «Cerrar menú» cierra siempre con teclado y la guarda del doble toque queda solo para puntero (`canCloseFromButton`); el menú abre y cierra sin JS con Invoker Commands (`command`/`commandfor`); foco de vuelta a «Abrir menú» tras navegar; indicador `useLinkStatus` con retardo de 200 ms y estático con reduce; logo sin preload; WhatsApp avisa de la pestaña nueva; footer con `h2` y objetivos de 44 px (iconos sociales con `href="#"` por decisión del humano); +0,5 KiB gzip · Testing: PASS
 - Commit: f44a329
+
+## T-22d1 · Accesibilidad de los filtros del catálogo
+- Spec: specs/001-lebauto.md (AC-4, AC-7, AC-34) · directrices D-20, D-21, D-23, D-26
+- Vuelta 1 · Develop: piezas comunes `FilterCheckbox`/`FilterCheckboxGroup`/`FilterSelectRange` (−59 líneas netas); 20 `fieldset`/`legend`; casillas dentro de su `label` en filas de 44 px; selects con etiqueta; marcas con `aria-expanded`/`aria-controls`; h1 primero en el DOM y encabezados sin saltos; etiquetas activas como botón «Quitar filtro: X» de 44 px; error de rango con anuncio derivado del estado (se vacía si la URL cambia desde fuera), `useId()` y hueco reservado (desplazamiento 56 px → 0); objetivos < 44 px de 62/71 a 0/80; mismo filtrado · Testing: PASS
+- Commit: pendiente

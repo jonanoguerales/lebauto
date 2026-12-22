@@ -10,31 +10,39 @@ import { parseSort } from "../car-catalog.sort";
 
 // Islas de la barra de resultados (el contador es HTML de servidor). Leen el estado de CatalogShell.
 
-/** Conmutador lista / cuadrícula (solo en escritorio). */
+/** Conmutador lista / cuadrícula (solo en escritorio): botones de 44 px con `aria-pressed` en el activo. */
 export function ViewToggle() {
   const { view, setView } = useCatalogUi();
   return (
     <div className="hidden lg:flex gap-2">
       <Button
         variant={view === "grid" ? "default" : "outline"}
-        size="icon"
+        size="icon-lg"
         onClick={() => setView("grid")}
         aria-label="Ver resultados en cuadrícula"
+        aria-pressed={view === "grid"}
         title="Vista en cuadrícula"
       >
-        <Grid className="h-4 w-4" />
+        <Grid aria-hidden="true" className="h-4 w-4" />
       </Button>
       <Button
         variant={view === "list" ? "default" : "outline"}
-        size="icon"
+        size="icon-lg"
         onClick={() => setView("list")}
         aria-label="Ver resultados en lista"
+        aria-pressed={view === "list"}
         title="Vista en lista"
       >
-        <List className="h-4 w-4" />
+        <List aria-hidden="true" className="h-4 w-4" />
       </Button>
     </div>
   );
+}
+
+/** Nombre accesible del botón: incluye cuántos filtros hay activos (la insignia es solo visual). */
+export function filtersButtonLabel(count: number): string {
+  if (count === 0) return "Abrir filtros";
+  return `Abrir filtros (${count} ${count === 1 ? "activo" : "activos"})`;
 }
 
 /** Abre el panel de filtros del móvil; la insignia cuenta los filtros de la URL pedida (al momento). */
@@ -45,19 +53,18 @@ export function FiltersButton() {
   return (
     <Button
       variant="outline"
-      size="icon"
+      size="icon-lg"
       onClick={() => setFiltersOpen(true)}
-      aria-label="Abrir filtros"
+      aria-label={filtersButtonLabel(activeFiltersCount)}
       title="Abrir filtros"
       className="lg:hidden relative"
     >
-      <Filter className="h-4 w-4" />
+      <Filter aria-hidden="true" className="h-4 w-4" />
       {activeFiltersCount > 0 && (
         <Badge
           variant="destructive"
+          aria-hidden="true"
           className="absolute top-[-10px] right-[-13px] px-1.5 py-0.5 text-xs min-w-[20px] h-5 flex items-center justify-center"
-          aria-label="Filtros activos"
-          title="Filtros activos"
         >
           {activeFiltersCount}
         </Badge>
@@ -71,7 +78,7 @@ export function SortSelect() {
   const { sort, setSort } = useCatalogFilters();
   return (
     <Select value={sort} onValueChange={(value) => setSort(parseSort(value))}>
-      <SelectTrigger aria-label="Ordenar vehículos por">
+      <SelectTrigger aria-label="Ordenar vehículos por" className="data-[size=default]:h-11">
         <SelectValue placeholder="Ordenar resultados" />
       </SelectTrigger>
       <SelectContent>

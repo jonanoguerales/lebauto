@@ -9,7 +9,10 @@ interface ActiveFiltersProps {
   onClear: () => void;
 }
 
-/** «Tu búsqueda»: etiquetas de los filtros activos, cada una con su botón para quitarla, y «Eliminar filtros». */
+/**
+ * «Tu búsqueda»: etiquetas de los filtros activos y «Eliminar filtros». Cada etiqueta es entera un botón de 44 px
+ * de alto que quita su filtro; su nombre accesible empieza por la acción y contiene el texto visible.
+ */
 export function ActiveFilters({ activeFilters, onRemove, onClear }: ActiveFiltersProps) {
   if (activeFilters.length === 0) return null;
 
@@ -17,23 +20,26 @@ export function ActiveFilters({ activeFilters, onRemove, onClear }: ActiveFilter
     <div className="mt-4">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-medium">Tu búsqueda</h3>
-        <Button variant="link" className="text-sm h-auto p-0" onClick={onClear}>
+        <Button variant="link" className="text-sm h-11 px-0" onClick={onClear}>
           Eliminar filtros
         </Button>
       </div>
-      <div className="flex flex-wrap gap-2 mb-6">
-        {activeFilters.map((filter, index) => (
-          <Badge key={index} variant="secondary" className="flex items-center gap-1">
-            {filter.value}
-            <button
-              onClick={() => onRemove(filter.type, filter.value)}
-              className="ml-1 rounded-full hover:bg-muted p-0.5"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </Badge>
+      <ul className="flex flex-wrap gap-2 mb-6">
+        {activeFilters.map((filter) => (
+          <li key={`${filter.type}-${filter.value}`}>
+            <Badge asChild variant="secondary" className="min-h-11 gap-1 cursor-pointer">
+              <button
+                type="button"
+                aria-label={`Quitar filtro: ${filter.value}`}
+                onClick={() => onRemove(filter.type, filter.value)}
+              >
+                {filter.value}
+                <X aria-hidden="true" className="h-3 w-3" />
+              </button>
+            </Badge>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

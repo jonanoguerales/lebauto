@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Calendar1, DollarSign, Gauge } from "lucide-react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/common/components/ui/accordion";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
+import { cn } from "@/common/helpers/cn";
 import { useDebouncedRange, type RangeBound } from "@/common/hooks/useDebouncedRange";
 import { useDraftState } from "@/common/hooks/useDraftState";
 import { useCatalogFilters } from "../../car-catalog.hooks";
 import {
   getRangeFilters,
   rangeFilterHandlers,
+  rangeUrlValues,
   visibleRangeError,
   type RangeFieldError,
   type RangeFilterName,
@@ -34,42 +36,39 @@ const BOUNDS: RangeBound[] = ["min", "max"];
 
 interface RangeFilterProps {
   name: RangeFilterName;
-  /** Anuncia el error en la región viva del panel de filtros (una por panel); "" la vacía. */
-  announce: (message: string) => void;
+  /** Error del rango: vive en CarFilters, que deriva de él la región viva del panel (una por panel). */
+  error: RangeFieldError | null;
+  onErrorChange: (error: RangeFieldError | null) => void;
 }
 
 // Filtro de rango (precio, año o km, AC-4). Los campos son un borrador de la URL: arrancan con su valor y vuelven
 // a él cuando cambia. Si un extremo cruza al otro, se corrige y el error queda junto al campo (aria-invalid y
-// aria-describedby solo mientras se ve), sin toast.
-export function RangeFilter({ name, announce }: RangeFilterProps) {
+// aria-describedby solo mientras se ve), sin toast. El hueco del mensaje está reservado: al aparecer no mueve nada.
+export function RangeFilter({ name, error, onErrorChange }: RangeFilterProps) {
   const { filters, setFilter } = useCatalogFilters();
   const currentYear = new Date().getFullYear();
   const config = getRangeFilters(currentYear)[name];
   const ui = UI[name];
-  const [min, setMin] = useDraftState(String(filters[config.keys.min] || config.fallback.min));
-  const [max, setMax] = useDraftState(String(filters[config.keys.max] || config.fallback.max));
-  const [error, setError] = useState<RangeFieldError | null>(null);
+  const urlValues = rangeUrlValues(config, filters);
+  const [min, setMin] = useDraftState(urlValues.min);
+  const [max, setMax] = useDraftState(urlValues.max);
   const draft = { min, max };
-  const shownError = visibleRangeError(error, draft);
-  const errorId = `${name}-range-error`;
+  const shownError = visibleRangeError(error, urlValues);
+  // Ids propios de cada panel: el lateral y el panel móvil montan a la vez su copia de los filtros.
+  const id = useId();
+  const errorId = `${id}-error`;
 
   const validate = useDebouncedRange({
     min,
     max,
     setMin,
     setMax,
-    ...rangeFilterHandlers(config, draft, setFilter, (next) => {
-      setError(next);
-      announce(next.message);
-    }),
+    ...rangeFilterHandlers(config, draft, setFilter, onErrorChange),
   });
 
   const handleChange = (bound: RangeBound, value: string) => {
     (bound === "min" ? setMin : setMax)(value);
-    if (error) {
-      setError(null);
-      announce("");
-    }
+    if (error) onErrorChange(null);
     (bound === "min" ? validate.validateMin : validate.validateMax)(value);
   };
 
@@ -82,16 +81,17 @@ export function RangeFilter({ name, announce }: RangeFilterProps) {
         </div>
       </AccordionTrigger>
       <AccordionContent>
-        <div className="space-y-4 py-2">
+        <fieldset className="pt-2">
+          <legend className="sr-only">{ui.title}</legend>
           <div className="grid grid-cols-2 gap-4 p-1">
             {BOUNDS.map((bound) => {
-              const id = `${bound}-${name}`;
+              const inputId = `${id}-${bound}`;
               const invalid = shownError?.bound === bound;
               return (
                 <div key={bound}>
-                  <Label htmlFor={id}>{ui.labels[bound]}</Label>
+                  <Label htmlFor={inputId}>{ui.labels[bound]}</Label>
                   <Input
-                    id={id}
+                    id={inputId}
                     type="number"
                     max={name === "year" && bound === "min" ? currentYear : undefined}
                     value={draft[bound]}
@@ -99,18 +99,17 @@ export function RangeFilter({ name, announce }: RangeFilterProps) {
                     aria-describedby={invalid ? errorId : undefined}
                     onFocus={(e) => e.target.select()}
                     onChange={(e) => handleChange(bound, e.target.value)}
-                    className={ui.inputClassName}
+                    className={cn("h-11", ui.inputClassName)}
                   />
                 </div>
               );
             })}
           </div>
-          {shownError && (
-            <p id={errorId} className="px-1 text-sm text-destructive-text">
-              {shownError.message}
-            </p>
-          )}
-        </div>
+          {/* Siempre en el DOM con el alto de dos líneas reservado; el anuncio lo hace la región viva del panel. */}
+          <p id={errorId} className="mt-2 min-h-10 px-1 text-sm text-destructive-text">
+            {shownError?.message}
+          </p>
+        </fieldset>
       </AccordionContent>
     </AccordionItem>
   );
