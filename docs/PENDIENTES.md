@@ -43,7 +43,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Decisión | Origen |
 |---|---|---|
-| [ ] | Vender tu coche: el año pasó de desplegable (últimos 30 años) a campo numérico (1950 – año actual + 1, validado en el servidor). ¿Se mantiene o se vuelve a un `<select>` nativo con los años? Validar también el nuevo mensaje de éxito («Hemos recibido tu solicitud de valoración…»). | T-21b |
+| [x] | Vender tu coche: el año pasó de desplegable (últimos 30 años) a campo numérico (1950 – año actual + 1, validado en el servidor). ¿Se mantiene o se vuelve a un `<select>` nativo con los años? Validar también el nuevo mensaje de éxito («Hemos recibido tu solicitud de valoración…»).  Decisión del humano (2026-12-22): se mantiene el campo numérico. | T-21b |
 | [ ] | Textos de cierre de los flujos de renting y soporte del chatbot (o que los proponga el Orquestador). | T-11d |
 | [ ] | ¿Los coches **Reservados/Vendidos** deben seguir saliendo en el catálogo? (hoy salen; no son opción del filtro «Estado»). | T-07d |
 | [ ] | Frase de ayudas «te guiará en todo el proceso de solicitud… el máximo beneficio posible»: ¿el concesionario tramita las ayudas? Si no, suavizarla. | T-10e |
