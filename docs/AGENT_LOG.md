@@ -399,4 +399,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-15, AC-17, AC-18)
 - Vuelta 1 · Develop: mismo patrón que contacto (vm sin imports, mapper, action `(prevState, formData)` que devuelve antes del `try` con inválidos, `z.flattenError`); esquema en español con un solo criterio (año 1950 – actual + 1, km entero que admite «120.000», combustible `z.enum`); año como campo numérico y combustible como `<select>` nativo (`key` para conservar el valor al reiniciar); `fieldset`/`legend`; resultado persistente en `role="status"` y fuera toast/Toaster; −25,2 KiB gzip; `/gestion-de-venta` sigue ○ · Testing: PASS (año y mensaje de éxito a decisión del humano; teléfono por caracteres → PENDIENTES)
 - Con esto T-21 queda completa (T-21a y T-21b).
-- Commit: pendiente
+- Commit: 2fa02c2
