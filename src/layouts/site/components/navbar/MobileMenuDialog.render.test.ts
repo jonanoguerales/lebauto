@@ -15,6 +15,7 @@ const render = (pathname: string) =>
       returnFocusTo: { current: null },
       onRequestClose: () => {},
       onClosed: () => {},
+      onOpenedWithoutScript: () => {},
     }),
   );
 
@@ -32,6 +33,18 @@ describe("MobileMenuDialog (AC-30, D-20)", () => {
   it("enlaza las mismas rutas que el navbar", () => {
     const hrefs = [...render("/").matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1]);
     expect(hrefs).toEqual(["/", "/coches-segunda-mano", "/cargadores", "/gestion-de-venta", "/renting", "/contacto"]);
+  });
+
+  // T-22c · AC-30: sin JavaScript el botón de cerrar usa Invoker Commands sobre el propio <dialog>.
+  it("el botón de cerrar lleva command=\"close\" sobre el diálogo", () => {
+    expect(render("/")).toMatch(/<button type="button" command="close" commandfor="mobile-menu" autofocus="" aria-label="Cerrar menú"/);
+  });
+
+  // T-22c · AC-30: cada enlace lleva el indicador de navegación en curso, oculto y decorativo hasta que se pulsa.
+  it("cada enlace lleva un indicador de navegación oculto", () => {
+    const html = render("/");
+    const hints = html.match(/<a [^>]*>[^<]*<span aria-hidden="true" class="[^"]*invisible[^"]*"/g) ?? [];
+    expect(hints).toHaveLength(6);
   });
 
   it("marca solo la página actual con aria-current", () => {

@@ -4,35 +4,40 @@ import { cacheLife } from "next/cache";
 import { FacebookIcon, InstagramIcon, TwitterIcon } from "./SocialIcons";
 import { JSX } from "react";
 
+// Objetivo táctil de 44 px de alto en los enlaces de texto (D-23); con `inline-flex` el ancho sigue siendo el del texto.
+const TEXT_LINK = "inline-flex min-h-11 items-center text-gray-400 hover:text-white";
+
+// Textos en gray-400 sobre gray-900: contraste 6,8:1 (AA). Encabezados en `h2`: son las secciones de primer nivel
+// del pie, que va después del contenido de la página.
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white" role="contentinfo">
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:justify-items-start">
           <FooterSection title="Concesionario">
-            <p className="text-gray-400 mb-4">
+            <p className="text-gray-400 mb-1.5">
               Tu concesionario de confianza para vehículos nuevos y de segunda mano.
             </p>
             <SocialLinks />
           </FooterSection>
           <FooterSection title="Servicios">
-            <ul className="space-y-2 flex flex-col">
+            <ul className="-mt-2.5 flex flex-col">
               <FooterLink href="/gestion-de-venta" label="Tasación" />
               <FooterLink href="/contacto" label="Financiación" />
               <FooterLink href="/contacto" label="Garantía" />
             </ul>
           </FooterSection>
           <FooterSection title="Contacto">
-            <address className="not-italic text-gray-400 flex flex-col space-y-2">
-              <p>Avenida de los Coches, 123</p>
+            <address className="not-italic text-gray-400 flex flex-col">
+              <p className="mb-2">Avenida de los Coches, 123</p>
               <p>28001 Madrid, España</p>
               <p>
-                <a href="tel:+34912345678" className="hover:text-white">
+                <a href="tel:+34912345678" className={TEXT_LINK}>
                   +34 91 234 56 78
                 </a>
               </p>
               <p>
-                <a href="mailto:info@concesionario.com" className="hover:text-white">
+                <a href="mailto:info@concesionario.com" className={TEXT_LINK}>
                   info@concesionario.com
                 </a>
               </p>
@@ -48,7 +53,7 @@ export default function Footer() {
 function FooterSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="text-xl font-bold mb-4">{title}</h3>
+      <h2 className="text-xl font-bold mb-4">{title}</h2>
       {children}
     </div>
   );
@@ -57,7 +62,7 @@ function FooterSection({ title, children }: { title: string; children: React.Rea
 function FooterLink({ href, label }: { href: Route; label: string }) {
   return (
     <li>
-      <Link href={href} className="text-gray-400 hover:text-white">
+      <Link href={href} className={TEXT_LINK}>
         {label}
       </Link>
     </li>
@@ -66,7 +71,8 @@ function FooterLink({ href, label }: { href: Route; label: string }) {
 
 function SocialLinks() {
   return (
-    <div className="flex gap-4">
+    // Iconos de 24 px en objetivos de 44 px; el margen negativo alinea el primer icono con el texto de encima.
+    <div className="-ml-2.5 flex gap-1">
       <SocialButton href="#" icon={<FacebookIcon />} label="Facebook" />
       <SocialButton href="#" icon={<InstagramIcon />} label="Instagram" />
       <SocialButton href="#" icon={<TwitterIcon />} label="Twitter" />
@@ -76,7 +82,11 @@ function SocialLinks() {
 
 function SocialButton({ href, icon, label }: { href: string; icon: JSX.Element; label: string }) {
   return (
-    <a href={href} className="text-gray-400 hover:text-white" aria-label={label}>
+    <a
+      href={href}
+      className="inline-flex size-11 items-center justify-center rounded-md text-gray-400 hover:text-white"
+      aria-label={label}
+    >
       {icon}
     </a>
   );

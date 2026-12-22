@@ -208,7 +208,7 @@ Al terminar cada fase:
 - [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
   - [x] T-22a Movimiento global: spinners y skeletons, reduced motion, scrollbar, «Saltar al contenido», fundido de la ficha
   - [x] T-22b Portada: testimonios, carrusel sin JS y sin salto, imágenes
-  - [ ] T-22c Navbar y footer: CLS al hacer scroll, teclado del menú, enlaces sociales, indicador de navegación
+  - [x] T-22c Navbar y footer: CLS al hacer scroll, teclado del menú, enlaces sociales, indicador de navegación
   - [ ] T-22d Catálogo: accesibilidad de filtros, una sola tarjeta por vista, CLS con respuestas lentas
   - [ ] T-22e Ficha, chatbot y páginas de contenido: restos de accesibilidad
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard

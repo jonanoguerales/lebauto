@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { NAV_ITEMS } from "./nav-items";
-import { isOutsideClick } from "./outside-click";
+import { LinkPendingHint } from "./LinkPendingHint";
+import { canCloseFromButton, isOutsideClick } from "./outside-click";
 import { waitForTransitions } from "@/common/helpers/wait-for-transitions";
 
 /** `closing`: el panel sigue abierto (modal) mientras corre la animación de salida. */
@@ -13,16 +14,19 @@ export type MenuState = "closed" | "open" | "closing";
 // Curva de las animaciones originales (framer-motion `ease: [0.76, 0, 0.24, 1]`).
 const EASE = "motion-safe:ease-[cubic-bezier(0.76,0,0.24,1)]";
 
+// «Mostrado» = el <dialog> está abierto (`[open]`) y no está saliendo (`data-state="closing"`). Se mira el atributo
+// `open` y no el estado de React para que el panel también se vea cuando lo abre el navegador sin JavaScript.
+// Los `starting:` llevan el mismo selector que el estado mostrado: con menos especificidad no se aplicarían.
 // Panel: entra desde la derecha (traslación del ancho del panel + la curva). Con movimiento reducido no se
 // desplaza: aparece con un fundido corto. `display` y `overlay` con allow-discrete para salir del top layer.
 const DIALOG_CLASSES = [
   "group/menu fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-auto max-w-none overflow-hidden overscroll-contain border-0 bg-transparent p-0 open:flex",
   "backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-transparent",
-  "motion-safe:translate-x-full motion-safe:data-[state=open]:translate-x-0 motion-safe:starting:data-[state=open]:translate-x-full",
+  "motion-safe:translate-x-full motion-safe:open:not-data-[state=closing]:translate-x-0 motion-safe:starting:open:not-data-[state=closing]:translate-x-full",
   "motion-safe:transition-[translate,display,overlay] motion-safe:duration-800",
   // Al cerrar, `display`/`overlay` sin retardo: close() se llama cuando ya ha terminado la salida.
   "motion-safe:data-[state=closing]:[transition-duration:800ms,0s,0s]",
-  "motion-reduce:opacity-0 motion-reduce:data-[state=open]:opacity-100 motion-reduce:starting:data-[state=open]:opacity-0",
+  "motion-reduce:opacity-0 motion-reduce:open:not-data-[state=closing]:opacity-100 motion-reduce:starting:open:not-data-[state=closing]:opacity-0",
   "motion-reduce:transition-[opacity,display,overlay] motion-reduce:duration-150",
   "motion-reduce:data-[state=closing]:[transition-duration:150ms,0s,0s]",
   "transition-discrete",
@@ -32,15 +36,15 @@ const DIALOG_CLASSES = [
 // Curva blanca del borde izquierdo: se aplana al abrir (1 s) y vuelve a curvarse al cerrar (0,8 s).
 const CURVE_CLASSES = [
   "-mr-px h-full w-[100px] shrink-0 origin-right fill-white motion-reduce:invisible",
-  "group-data-[state=open]/menu:scale-x-0 motion-safe:starting:group-data-[state=open]/menu:scale-x-100",
-  "motion-safe:transition-[scale] motion-safe:duration-800 motion-safe:group-data-[state=open]/menu:duration-1000",
+  "group-open/menu:group-not-data-[state=closing]/menu:scale-x-0 motion-safe:starting:group-open/menu:group-not-data-[state=closing]/menu:scale-x-100",
+  "motion-safe:transition-[scale] motion-safe:duration-800 motion-safe:group-open/menu:group-not-data-[state=closing]/menu:duration-1000",
   EASE,
 ].join(" ");
 
 // Cada enlace entra desde 80 px a la derecha, escalonado 70 ms por posición (`--i`).
 const ITEM_CLASSES = [
   "group/item relative flex items-center",
-  "motion-safe:translate-x-20 motion-safe:group-data-[state=open]/menu:translate-x-0 motion-safe:starting:group-data-[state=open]/menu:translate-x-20",
+  "motion-safe:translate-x-20 motion-safe:group-open/menu:group-not-data-[state=closing]/menu:translate-x-0 motion-safe:starting:group-open/menu:group-not-data-[state=closing]/menu:translate-x-20",
   "motion-safe:transition-[translate] motion-safe:duration-800 motion-safe:[transition-delay:calc(var(--i)*70ms)]",
   EASE,
 ].join(" ");
@@ -60,6 +64,8 @@ interface MobileMenuDialogProps {
   returnFocusTo: React.RefObject<HTMLButtonElement | null>;
   onRequestClose: () => void;
   onClosed: () => void;
+  /** El navegador abrió el panel sin JavaScript (Invoker Commands) antes de hidratar: React pasa a «open». */
+  onOpenedWithoutScript: () => void;
 }
 
 // Menú móvil como <dialog> modal: el resto de la página queda inerte, Escape lo cierra y el foco vuelve al
@@ -72,6 +78,7 @@ export function MobileMenuDialog({
   returnFocusTo,
   onRequestClose,
   onClosed,
+  onOpenedWithoutScript,
 }: MobileMenuDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -79,6 +86,7 @@ export function MobileMenuDialog({
   // `true` cuando el panel ha terminado de entrar: hasta entonces se ignoran el clic fuera y el botón de cerrar
   // (el segundo toque de un doble toque al abrir cae en el fondo o, sin movimiento, sobre el botón de cerrar).
   const enteredRef = useRef(false);
+  const syncOpenedWithoutScript = useEffectEvent(onOpenedWithoutScript);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -101,6 +109,11 @@ export function MobileMenuDialog({
     }
 
     if (state === "closed") {
+      // Abierto por el navegador antes de hidratar: el estado de React se pone al día (mismo panel, sin reabrir).
+      if (dialog.open) {
+        syncOpenedWithoutScript();
+        return;
+      }
       // Si el navegador no pudo devolver el foco (el botón estaba oculto), se devuelve aquí.
       if (restoreFocusRef.current) returnFocusTo.current?.focus();
       restoreFocusRef.current = false;
@@ -126,7 +139,7 @@ export function MobileMenuDialog({
       className={DIALOG_CLASSES}
       onCancel={(event) => {
         // Escape: se cierra con la animación de salida (si el navegador deja cancelar el cierre inmediato).
-        if (!event.cancelable) return;
+        if (!event.cancelable || state === "closed") return;
         event.preventDefault();
         onRequestClose();
       }}
@@ -147,11 +160,19 @@ export function MobileMenuDialog({
         <div className="flex flex-col gap-2.5 px-3 text-[30px] sm:gap-3 sm:text-[38px]">
           <div className="mb-6 flex items-center justify-between">
             {logo}
+            {/* Sin JavaScript cierra con `command="close"`; con JavaScript se cancela la acción nativa y se cierra con
+                la animación de salida. Con puntero se ignora mientras el panel entra (doble toque); con teclado no.
+                Es el primer control: recibe el foco al abrir (`autoFocus`, que el HTML del servidor conserva). */}
             <button
               ref={closeButtonRef}
               type="button"
-              onClick={() => {
-                if (enteredRef.current) onRequestClose();
+              command="close"
+              commandfor={id}
+              autoFocus
+              onClick={(event) => {
+                if (state === "closed") return;
+                event.preventDefault();
+                if (canCloseFromButton(event.detail, enteredRef.current)) onRequestClose();
               }}
               aria-label="Cerrar menú"
               className="flex size-11 items-center justify-center rounded-md"
@@ -160,22 +181,25 @@ export function MobileMenuDialog({
             </button>
           </div>
 
-          <p id={`${id}-title`} className="mt-8 mb-2 border-b border-gray-300 text-[11px] text-gray-400 uppercase sm:mb-4">
+          <p id={`${id}-title`} className="mt-8 mb-2 border-b border-gray-300 text-[11px] text-gray-600 uppercase sm:mb-4">
             Navegación
           </p>
           <ul className="group/list flex flex-col gap-2.5 sm:gap-3">
             {NAV_ITEMS.map((item, index) => {
               const active = pathname === item.href;
+              // El menú sigue abierto mientras carga la página de destino (con el punto latiendo junto al enlace) y
+              // se cierra al cambiar la ruta (NavbarShell). Si el enlace es la página actual, se cierra ya.
               return (
                 <li key={item.href} className={ITEM_CLASSES} style={{ "--i": index } as React.CSSProperties}>
                   <span aria-hidden="true" className={`${DOT_BASE} ${active ? DOT_ACTIVE : DOT_INACTIVE}`} />
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    onClick={onRequestClose}
+                    onClick={active ? onRequestClose : undefined}
                     className="block w-full text-black hover:text-gray-500 motion-safe:transition-colors"
                   >
                     {item.title}
+                    <LinkPendingHint className="top-1/2 -left-5 size-2.5 -translate-y-1/2 text-black sm:-left-[30px]" />
                   </Link>
                 </li>
               );

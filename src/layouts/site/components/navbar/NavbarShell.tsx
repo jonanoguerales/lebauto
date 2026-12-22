@@ -50,12 +50,19 @@ export function NavbarShell({ logo, children }: { logo: React.ReactNode; childre
           scrolled && "shadow-md",
         )}
       >
-        <div className="container mx-auto flex h-[50px] items-center justify-end group-data-scrolled/nav:justify-between md:h-20">
+        <div className="container mx-auto flex h-[50px] items-center md:h-20">
           {children}
+          {/* Sin JavaScript (o antes de hidratar) el botón abre el <dialog> con Invoker Commands; con JavaScript se
+              cancela esa acción nativa y manda el estado de React, que añade las animaciones. */}
           <button
             ref={menuButtonRef}
             type="button"
-            onClick={() => setMenu("open")}
+            command="show-modal"
+            commandfor={MENU_ID}
+            onClick={(event) => {
+              event.preventDefault();
+              setMenu("open");
+            }}
             aria-label="Abrir menú"
             aria-haspopup="dialog"
             aria-expanded={menu === "open"}
@@ -75,6 +82,7 @@ export function NavbarShell({ logo, children }: { logo: React.ReactNode; childre
         returnFocusTo={menuButtonRef}
         onRequestClose={requestClose}
         onClosed={() => setMenu("closed")}
+        onOpenedWithoutScript={() => setMenu("open")}
       />
     </>
   );

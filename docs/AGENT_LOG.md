@@ -410,3 +410,8 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-1, AC-31, AC-32) · directrices D-22, D-23, D-24, D-26, D-29, D-37
 - Vuelta 1 · Develop: isla `ScrollCarousel` (scroll nativo + scroll-snap; flechas, puntos y `role="status"` como mejora progresiva) para coches, cargadores y centros; cuadrícula de escritorio decidida por CSS (sin salto al hidratar); fuera Embla de `/` y el store zustand de la portada; testimonios con pausa visible, parados con reduced motion, ratón o foco, puntos de 44 px con `aria-current` y anuncio solo en cambios del usuario; avatares con `next/image`; hero con `getImageProps` (PNG 772 KiB → WebP 8 KiB a 375 px); −7 KiB gzip de JS en `/`. Tamaño ~440 líneas aceptado por el Orquestador (los tres carruseles se sustituyen a la vez) · Testing: PASS (observaciones a PENDIENTES)
 - Commit: 6c52316
+
+## T-22c · Navbar y footer: CLS al hacer scroll, menú móvil con teclado y sin JS, indicador de navegación
+- Spec: specs/001-lebauto.md (AC-30, AC-31) · directrices D-20, D-22, D-23, D-24, D-26, D-29
+- Vuelta 1 · Develop: hueco del logo siempre reservado y enlaces con `ml-auto` (CLS al hacer scroll 0,012 → 0); «Cerrar menú» cierra siempre con teclado y la guarda del doble toque queda solo para puntero (`canCloseFromButton`); el menú abre y cierra sin JS con Invoker Commands (`command`/`commandfor`); foco de vuelta a «Abrir menú» tras navegar; indicador `useLinkStatus` con retardo de 200 ms y estático con reduce; logo sin preload; WhatsApp avisa de la pestaña nueva; footer con `h2` y objetivos de 44 px (iconos sociales con `href="#"` por decisión del humano); +0,5 KiB gzip · Testing: PASS
+- Commit: pendiente

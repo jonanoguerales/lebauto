@@ -440,3 +440,19 @@ antes coches 757 → 787 px y cargadores 854 → 958 px (el carrusel del HTML se
 después 787/787 y 958/958. Con una ventana tan alta como la página y CPU ×6, CLS 0 a 375 y 1280 px, con y sin
 `prefers-reduced-motion`. Ya no hay `<link rel="preload">` de los avatares de randomuser.me ni de las imágenes de
 renting, dudas y venta (bajo el pliegue: tenían `priority`).
+
+## Después de T-22c (2026-12-22)
+
+Navbar y footer: indicador de navegación con `useLinkStatus` (isla `LinkPendingHint` dentro de los enlaces del navbar
+y del menú móvil), Invoker Commands en el menú y sin `<link rel="preload">` del logo.
+
+### Transferencia real (`next start -p 3207`, gzip)
+
+| Ruta | Scripts | Antes (cd3441b) gzip / desc. | Después gzip / desc. | Diferencia (gzip / desc.) |
+|---|---:|---:|---:|---:|
+| `/` | 16 | 237.9 / 742.9 | 238.4 / 744.3 | +0.5 / +1.4 |
+| `/renting` | 15 | 224.6 / 707.2 | 225.1 / 708.6 | +0.5 / +1.4 |
+| `/coches-segunda-mano` | 18 | 256.7 / 800.3 | 257.2 / 801.7 | +0.5 / +1.4 |
+
+Mismo número de scripts; el aumento es el componente del indicador y la lógica de Invoker Commands del menú, que
+van en el chunk del layout público (igual en todas las rutas).
