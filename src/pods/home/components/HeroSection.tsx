@@ -28,7 +28,7 @@ const { props: heroDesktop } = getImageProps({ ...heroCommon, src: "/imgHome2.pn
 
 export function HeroSection({ links, highlights }: HeroSectionProps) {
   return (
-    <section className="relative h-svh flex overflow-hidden" role="banner">
+    <section className="relative h-svh flex overflow-hidden">
       <div className="absolute inset-0 z-0">
         <picture>
           <source media="(max-width: 1024px)" srcSet={heroMobile} sizes="100vw" />
@@ -57,7 +57,7 @@ export function HeroSection({ links, highlights }: HeroSectionProps) {
               <Link
                 key={index}
                 href={btn.href}
-                className="bg-white text-black font-semibold px-4 py-2 text-base md:text-lg rounded-[0.5rem] hover:opacity-80 w-[100px] text-center"
+                className="inline-flex min-h-11 items-center justify-center bg-white text-black font-semibold px-4 py-2 text-base md:text-lg rounded-[0.5rem] hover:opacity-80 w-[100px] text-center"
                 aria-label={btn.ariaLabel}
               >
                 {btn.label}

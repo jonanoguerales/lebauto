@@ -32,7 +32,7 @@ export default function SellCarBanner() {
             <div className="flex justify-center md:justify-start">
               <Button
                 size="lg"
-                className="bg-sky-700 hover:bg-sky-800 text-white font-semibold px-6 md:px-8 py-3 text-base md:text-lg rounded-lg w-full sm:w-auto"
+                className="bg-sky-700 hover:bg-sky-800 text-white font-semibold px-6 md:px-8 py-3 text-base md:text-lg rounded-lg w-full sm:w-auto max-sm:h-auto max-sm:min-h-11 max-sm:py-2 max-sm:whitespace-normal max-sm:text-center"
                 asChild
               >
                 <Link href="/gestion-de-venta">

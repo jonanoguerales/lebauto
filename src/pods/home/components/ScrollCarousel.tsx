@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { cn } from "@/common/helpers/cn";
+import { useMediaQuery } from "@/common/hooks/useMediaQuery";
 import { nearestSlideIndex, targetSlideIndex, type CarouselDirection } from "../home.carousel";
 
 export interface ScrollCarouselItem {
@@ -25,6 +26,8 @@ interface ScrollCarouselProps {
   desktopGrid?: boolean;
 }
 
+/** Por debajo del breakpoint `lg` de Tailwind (misma unidad). */
+const BELOW_DESKTOP = "(width < 64rem)";
 const EDGE_TOLERANCE = 2;
 /** Sin JavaScript las flechas y los puntos no hacen nada: se ocultan y queda el scroll nativo. */
 const HIDE_WITHOUT_JS = "[@media(scripting:none)]:hidden!";
@@ -45,6 +48,10 @@ export function ScrollCarousel({
   const [current, setCurrent] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const count = items.length;
+  // Como cuadrícula no es un carrusel: es una lista con las tarjetas a la vista (las demás están en «Ver todos»). En el
+  // servidor no se sabe el ancho, así que `desktopGrid` sale como lista y pasa a carrusel al hidratar por debajo de `lg`.
+  const belowDesktop = useMediaQuery(BELOW_DESKTOP);
+  const isCarousel = !desktopGrid || belowDesktop;
 
   useEffect(() => {
     const track = trackRef.current;
@@ -109,7 +116,7 @@ export function ScrollCarousel({
   };
 
   return (
-    <section aria-roledescription="carrusel" aria-label={label}>
+    <section aria-roledescription={isCarousel ? "carrusel" : undefined} aria-label={label}>
       <div className="relative">
         {count > 1 && (
           <div
@@ -126,9 +133,9 @@ export function ScrollCarousel({
         )}
         <div
           ref={trackRef}
-          role="group"
-          aria-label="Diapositivas"
-          tabIndex={desktopGrid ? undefined : 0}
+          role={isCarousel ? "group" : "list"}
+          aria-label={isCarousel ? "Diapositivas" : undefined}
+          tabIndex={isCarousel ? 0 : undefined}
           className={cn(
             "relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3 touch-manipulation",
             "rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:scroll-smooth",
@@ -139,9 +146,9 @@ export function ScrollCarousel({
           {items.map((item, index) => (
             <div
               key={item.id}
-              role="group"
-              aria-roledescription="diapositiva"
-              aria-label={`${index + 1} de ${count}`}
+              role={isCarousel ? "group" : "listitem"}
+              aria-roledescription={isCarousel ? "diapositiva" : undefined}
+              aria-label={isCarousel ? `${index + 1} de ${count}` : undefined}
               className={cn("shrink-0 snap-start *:h-full", slideClassName, desktopGrid && index >= 4 && "lg:hidden")}
             >
               {item.content}

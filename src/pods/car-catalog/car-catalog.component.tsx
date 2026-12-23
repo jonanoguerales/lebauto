@@ -74,8 +74,9 @@ export function CarCatalog({ cars, total, page, filters, sort, facets }: CarCata
           </div>
         </div>
 
-        {/* Una sola tarjeta por coche para las dos vistas; la paginación va dentro para recargarse con el listado. */}
+        {/* Una sola tarjeta por coche para las dos vistas. */}
         <CatalogResults
+          pagination={<Pagination currentPage={page} totalPages={Math.ceil(total / CATALOG_PAGE_SIZE)} pageHref={pageHref} />}
           skeleton={<div className={RESULTS}>{SKELETONS.map((i) => <CatalogCarCardSkeleton key={i} />)}</div>}
         >
           {empty ?? (
@@ -86,7 +87,6 @@ export function CarCatalog({ cars, total, page, filters, sort, facets }: CarCata
             </div>
           )}
           <FinancingNote cars={cars} />
-          <Pagination currentPage={page} totalPages={Math.ceil(total / CATALOG_PAGE_SIZE)} pageHref={pageHref} />
         </CatalogResults>
       </section>
     </CatalogShell>

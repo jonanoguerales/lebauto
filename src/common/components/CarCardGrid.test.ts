@@ -16,7 +16,7 @@ describe("CarCardGrid (AC-1)", () => {
   it("es un enlace con su nombre que envuelve un <article>, con todos los datos", () => {
     const html = render();
     expect(html).toMatch(/^<a [^>]*aria-label="Ver detalles del Tesla Model 3"[^>]*><article>/);
-    for (const part of ["440 CV", "31.900\u00a0€", "393\u00a0€/mes*", "IVA deducible", 'alt="Distintivo ambiental CERO"']) {
+    for (const part of ["440 CV", "38.500 km", "31.900\u00a0€", "393\u00a0€/mes*", "IVA deducible", 'alt="Distintivo ambiental CERO"']) {
       expect(html).toContain(part);
     }
   });

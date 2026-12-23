@@ -13,7 +13,7 @@ export function CarDescriptionTabs({ car }: { car: CarDetail }) {
   if (car.description && hasDetails) {
     return (
       <Tabs defaultValue="descripcion">
-        <TabsList className="w-full grid grid-cols-2">
+        <TabsList aria-label="Información del vehículo" className="w-full grid grid-cols-2">
           <TabsTrigger value="descripcion" className="text-slate-600">Descripción</TabsTrigger>
           <TabsTrigger value="detalles" className="text-slate-600">Detalles técnicos</TabsTrigger>
         </TabsList>

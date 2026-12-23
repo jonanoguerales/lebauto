@@ -19,7 +19,8 @@ ayude a seguir lo que pasa, nunca al revés. Para APIs concretas, consulta adem�
 - Accesibilidad (guía `accessibility` de Modern Web Guidance, §8): el skeleton **no es una región viva**: todo él
   va con `aria-hidden="true"`, sin `role="status"` ni texto «Cargando…» (las regiones vivas para estados
   intermedios «solo crean ruido»). Lo que se anuncia es el **resultado** (p. ej. «24 coches encontrados»), en **una única**
-  región `role="status"` por página que siempre está en el DOM. Nada de `aria-busy` en `div` genéricos.
+  región `role="status"` por página que siempre está en el DOM. `aria-busy` solo en el contenedor
+  que se está actualizando (guía MWG `skeleton`), nunca en cada bloque decorativo ni en un `div` suelto.
   (Corregido tras la revisión de Testing en T-05: antes esta skill pedía `role="status"` en el skeleton.)
 - Brillo del skeleton solo con `@media (prefers-reduced-motion: no-preference)`; si no, bloque estático.
 - Spinner solo para esperas cortas sin forma conocida (un botón enviando). Para una región con

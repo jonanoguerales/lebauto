@@ -6,7 +6,7 @@ import { Button } from "@/common/components/ui/button";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { Zap, Settings, ShieldCheck, Package, Home, Building2, Tag, CalendarDays, Palette } from "lucide-react";
 import { formatMeasure } from "@/common/helpers/format-measure";
-import { formatPrice } from "@/common/helpers/format-price";
+import { formatEuros } from "@/common/helpers/format-price";
 
 interface ChargerDetailViewProps {
   charger: ChargerDetail;
@@ -59,12 +59,12 @@ export function ChargerDetailView({ charger }: ChargerDetailViewProps) {
               <div className="flex flex-col sm:flex-row justify-between items-baseline mb-2">
                 <div>
                   <p className="text-sm text-muted-foreground">Precio del equipo</p>
-                  <p className="text-4xl font-bold text-primary">{formatPrice(charger.priceEur)} €</p>
+                  <p className="text-4xl font-bold text-primary">{formatEuros(charger.priceEur)}</p>
                 </div>
                 {charger.installationCostEur !== undefined && charger.installationCostEur > 0 && (
                   <div className="text-right mt-2 sm:mt-0">
                     <p className="text-sm text-muted-foreground">Instalación desde</p>
-                    <p className="text-xl font-semibold">{formatPrice(charger.installationCostEur)} €</p>
+                    <p className="text-xl font-semibold">{formatEuros(charger.installationCostEur)}</p>
                   </div>
                 )}
               </div>

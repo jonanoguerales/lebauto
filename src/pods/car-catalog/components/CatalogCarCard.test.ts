@@ -17,7 +17,7 @@ describe("CatalogCarCard (AC-6)", () => {
     const html = render();
     expect(html).toMatch(/^<a [^>]*aria-label="Ver detalles del BMW i4"[^>]*><article /);
     expect(html.match(/769\u00a0€\/mes\*/g)).toHaveLength(2); // cuadrícula y lista: el CSS enseña una
-    for (const part of ["544 CV", "60.400\u00a0€", "IVA deducible", 'alt="Distintivo ambiental ECO"']) expect(html).toContain(part);
+    for (const part of ["544 CV", "18.200 km", "60.400\u00a0€", "IVA deducible", 'alt="Distintivo ambiental ECO"']) expect(html).toContain(part);
   });
 
   it("sin potencia, cuota, precio financiado ni distintivo no enseña rellenos", () => {

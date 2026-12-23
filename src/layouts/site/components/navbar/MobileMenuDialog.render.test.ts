@@ -26,7 +26,7 @@ describe("MobileMenuDialog (AC-30, D-20)", () => {
     // Atributos de la etiqueta de apertura sin sus valores: no lleva `open` (el panel se abre con showModal()).
     const attributes = html.slice(0, html.indexOf(">")).replace(/="[^"]*"/g, "").split(/\s+/);
     expect(attributes).not.toContain("open");
-    expect(html).toContain('id="mobile-menu-title"');
+    expect(html).toMatch(/<h1 id="mobile-menu-title"[^>]*>Navegación<\/h1>/);
     expect(html).toContain('aria-label="Cerrar menú"');
   });
 
@@ -45,6 +45,13 @@ describe("MobileMenuDialog (AC-30, D-20)", () => {
     const html = render("/");
     const hints = html.match(/<a [^>]*>[^<]*<span aria-hidden="true" class="[^"]*invisible[^"]*"/g) ?? [];
     expect(hints).toHaveLength(6);
+  });
+
+  // T-22f4 · AC-30 y D-24: «cargando» es una barra bajo el enlace y la página actual, un punto: se distinguen sin movimiento.
+  it("el indicador de navegación no tiene la forma del punto de la página actual", () => {
+    const html = render("/renting");
+    expect(html.match(/invisible absolute[^"]*inset-x-0[^"]*h-0\.5/g)).toHaveLength(6);
+    expect(html).not.toMatch(/invisible absolute[^"]*size-2\.5/);
   });
 
   it("marca solo la página actual con aria-current", () => {

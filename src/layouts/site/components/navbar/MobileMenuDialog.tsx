@@ -181,14 +181,17 @@ export function MobileMenuDialog({
             </button>
           </div>
 
-          <p id={`${id}-title`} className="mt-8 mb-2 border-b border-gray-300 text-[11px] text-gray-600 uppercase sm:mb-4">
+          {/* h1: el modal deja inerte la página, así que es el primer encabezado de su ámbito (guía `dialog`). Cerrado
+              no se pinta ni está en el árbol de accesibilidad: solo hay un h1 visible en cada momento. */}
+          <h1 id={`${id}-title`} className="mt-8 mb-2 border-b border-gray-300 text-[11px] text-gray-600 uppercase sm:mb-4">
             Navegación
-          </p>
+          </h1>
           <ul className="group/list flex flex-col gap-2.5 sm:gap-3">
             {NAV_ITEMS.map((item, index) => {
               const active = pathname === item.href;
-              // El menú sigue abierto mientras carga la página de destino (con el punto latiendo junto al enlace) y
-              // se cierra al cambiar la ruta (NavbarShell). Si el enlace es la página actual, se cierra ya.
+              // El menú sigue abierto mientras carga la página de destino, con una barra bajo el enlace: otra forma que el
+              // punto de la página actual, para que se distinga también sin movimiento. Se cierra al cambiar la ruta
+              // (NavbarShell); si el enlace es la página actual, se cierra ya.
               return (
                 <li key={item.href} className={ITEM_CLASSES} style={{ "--i": index } as React.CSSProperties}>
                   <span aria-hidden="true" className={`${DOT_BASE} ${active ? DOT_ACTIVE : DOT_INACTIVE}`} />
@@ -199,7 +202,7 @@ export function MobileMenuDialog({
                     className="block w-full text-black hover:text-gray-500 motion-safe:transition-colors"
                   >
                     {item.title}
-                    <LinkPendingHint className="top-1/2 -left-5 size-2.5 -translate-y-1/2 text-black sm:-left-[30px]" />
+                    <LinkPendingHint className="inset-x-0 -bottom-0.5 h-0.5 text-black" />
                   </Link>
                 </li>
               );

@@ -67,7 +67,7 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
           <div className="bg-white p-6 md:p-8 rounded-lg shadow-md border">
             <h3 className="text-xl font-semibold mb-6">Tu financiación orientativa</h3>
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4 gap-4">
+              <div className="flex justify-between gap-4">
                 <span>Precio al contado</span>
                 <span>{formatEuros(price)}</span>
               </div>
@@ -91,7 +91,7 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
                 Pregúntanos
               </Link>
             </div>
-            <Button size="lg" className="w-full mt-6 bg-yellow-400 text-black hover:bg-yellow-500 font-semibold" asChild>
+            <Button size="lg" className="w-full h-auto min-h-11 py-2 whitespace-normal text-center mt-6 bg-yellow-400 text-black hover:bg-yellow-500 font-semibold" asChild>
               <ContactReasonLink reason="financing">QUIERO ESTA FINANCIACIÓN</ContactReasonLink>
             </Button>
           </div>

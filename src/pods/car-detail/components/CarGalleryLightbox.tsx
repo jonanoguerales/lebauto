@@ -9,8 +9,9 @@ import { CarGallerySlides } from "./CarGallerySlides";
 // y un zoom del 95 % (`@starting-style` + `allow-discrete` para `display`/`overlay`); el zoom solo con
 // `motion-safe`. Donde el navegador no anima la salida del top layer (Firefox, Safari), `closeTopLayer` marca
 // `data-closing` y espera al fundido antes de `close()`: por eso el estado abierto se escribe con
-// `not-data-closing`, también en `starting:` (con menos especificidad la entrada no se animaría). Con movimiento reducido el fundido dura 100 ms. El scroll de la página no se encadena
-// gracias a `overscroll-behavior` en diálogo y fondo. `m-0!`: el `space-y-*` de la ficha le pondría margen arriba.
+// `not-data-closing`, también en `starting:` (con menos especificidad la entrada no se animaría). Con movimiento reducido el fundido
+// dura 100 ms. El scroll de la página no se encadena gracias a `overscroll-behavior` en diálogo y fondo.
+// `m-0!`: el `space-y-*` de la ficha le pondría margen arriba.
 const DIALOG = cn(
   "m-0! size-full max-h-none max-w-none overflow-hidden overscroll-contain border-0 p-1 sm:p-2 bg-black/90 backdrop-blur-lg",
   "open:flex flex-col items-center justify-center",

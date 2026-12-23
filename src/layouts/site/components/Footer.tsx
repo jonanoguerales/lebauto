@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { FacebookIcon, InstagramIcon, TwitterIcon } from "./SocialIcons";
 import { JSX } from "react";
+import { NoScriptNav } from "./navbar/NoScriptNav";
 
 // Objetivo táctil de 44 px de alto en los enlaces de texto (D-23); con `inline-flex` el ancho sigue siendo el del texto.
 const TEXT_LINK = "inline-flex min-h-11 items-center text-gray-400 hover:text-white";
@@ -13,6 +14,7 @@ export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white" role="contentinfo">
       <div className="container mx-auto px-4 py-12">
+        <NoScriptNav linkClassName={TEXT_LINK} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:justify-items-start">
           <FooterSection title="Concesionario">
             <p className="text-gray-400 mb-1.5">

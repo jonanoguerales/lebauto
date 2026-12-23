@@ -26,6 +26,12 @@ describe("ChargerDetailView (AC-12)", () => {
     expect(render({ warrantyYears: 3 })).toContain("3 años");
   });
 
+  it("precio e instalación con el «€» unido al número", () => {
+    const html = render({ priceEur: 1299, installationCostEur: 12500 });
+    expect(html).toContain("1299\u00a0€");
+    expect(html).toContain("12.500\u00a0€");
+  });
+
   it("un 0 guardado oculta la fila en vez de pintar «0»", () => {
     const html = render({ efficiency: 0, weightKg: 0, warrantyYears: 0 });
     expect(html).not.toMatch(/Eficiencia|Peso|Garantía/);

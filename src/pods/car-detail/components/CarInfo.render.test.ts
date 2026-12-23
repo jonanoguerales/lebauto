@@ -32,6 +32,7 @@ describe("CarInfo (AC-9)", () => {
   it("con descripción y detalles hay dos pestañas y se abre la descripción", () => {
     const html = render();
     expect(html.match(/role="tab"/g)).toHaveLength(2);
+    expect(html).toMatch(/<div(?=[^>]*role="tablist")[^>]*aria-label="Información del vehículo"/);
     expect(html).toMatch(/aria-selected="true"[^>]*>Descripción</);
   });
 

@@ -146,7 +146,7 @@ describe("buildCarDetailMetadata", () => {
 
   it("AC-10: kilómetros y precio en formato español, sea cual sea el idioma del servidor", () => {
     const car = { ...mapCarDetailRowToVm(row), mileage: 45000, price: 32500 };
-    expect(buildCarDetailMetadata(car).description).toContain("con 45.000 km, disponible por 32.500€.");
+    expect(buildCarDetailMetadata(car).description).toContain("con 45.000 km, disponible por 32.500 €.");
   });
 
   it("AC-10: sin imágenes usa el placeholder como imagen OG", () => {

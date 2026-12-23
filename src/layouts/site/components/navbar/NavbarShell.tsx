@@ -53,7 +53,8 @@ export function NavbarShell({ logo, children }: { logo: React.ReactNode; childre
         <div className="container mx-auto flex h-[50px] items-center md:h-20">
           {children}
           {/* Sin JavaScript (o antes de hidratar) el botón abre el <dialog> con Invoker Commands; con JavaScript se
-              cancela esa acción nativa y manda el estado de React, que añade las animaciones. */}
+              cancela esa acción nativa y manda el estado de React, que añade las animaciones. Sin JavaScript y sin Invoker
+              Commands no hace nada: los mismos enlaces están en el pie (NoScriptNav). */}
           <button
             ref={menuButtonRef}
             type="button"
@@ -67,7 +68,7 @@ export function NavbarShell({ logo, children }: { logo: React.ReactNode; childre
             aria-haspopup="dialog"
             aria-expanded={menu === "open"}
             aria-controls={MENU_ID}
-            className="ml-2 flex size-11 items-center justify-center rounded-md hover:bg-gray-200 group-data-transparent/nav:hover:bg-white/10 md:hidden motion-safe:transition-colors"
+            className="ml-2 flex size-11 items-center justify-center rounded-md hover:bg-gray-200 group-data-transparent/nav:hover:bg-white/10 lg:hidden motion-safe:transition-colors"
           >
             <Menu aria-hidden="true" className="size-6" />
           </button>

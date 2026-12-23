@@ -4,7 +4,8 @@ import { Badge } from "@/common/components/ui/badge";
 import { EnvironmentalBadge } from "@/common/components/EnvironmentalBadge";
 import { LinkPendingHint } from "@/common/components/LinkPendingHint";
 import { getFinancedAmount } from "@/common/helpers/financing";
-import { formatEuros, formatPrice } from "@/common/helpers/format-price";
+import { formatMeasure } from "@/common/helpers/format-measure";
+import { formatEuros } from "@/common/helpers/format-price";
 import type { CatalogCar } from "../car-catalog.vm";
 
 interface CatalogCarCardProps {
@@ -79,7 +80,7 @@ export default function CatalogCarCard({ car, priority = false }: CatalogCarCard
             <InfoItem label="Combustible" value={car.fuel} />
             <InfoItem
               label="Kilómetros"
-              value={formatPrice(car.mileage || 0)}
+              value={formatMeasure(car.mileage || 0, "km")}
               className="col-start-2 row-start-2 lg:@lg:col-start-auto lg:@lg:row-start-auto"
             />
             <InfoItem label="Año" value={car.year.toString()} />

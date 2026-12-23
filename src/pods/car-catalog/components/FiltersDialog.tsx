@@ -30,7 +30,7 @@ export function FiltersDialog({ open, onClose, total, pending, children }: Filte
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="filters-dialog-title"
+      aria-labelledby={open ? "filters-dialog-title" : undefined}
       onClose={onClose}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain border-0 bg-white p-0 text-foreground open:flex flex-col backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-transparent"
     >

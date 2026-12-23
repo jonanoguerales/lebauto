@@ -1,3 +1,4 @@
+import { formatEuros } from "@/common/helpers/format-price";
 import type { ArrayFilterKey, CatalogFacetSource, FilterKey, FiltersData } from "./car-catalog.vm";
 
 // Lógica pura de los filtros del catálogo: opciones disponibles, etiquetas de «Tu búsqueda», qué quitar al
@@ -96,7 +97,7 @@ export function getActiveFilters(
   pushEach(active, "fuel", filters.fuel);
   pushEach(active, "location", filters.location);
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-    active.push({ type: "price", value: `Precio: ${filters.minPrice || PRICE_RANGE_DEFAULT.min}€ - ${filters.maxPrice || PRICE_RANGE_DEFAULT.max}€` });
+    active.push({ type: "price", value: `Precio: ${formatEuros(filters.minPrice || PRICE_RANGE_DEFAULT.min)} - ${formatEuros(filters.maxPrice || PRICE_RANGE_DEFAULT.max)}` });
   }
   if (filters.minYear !== undefined || filters.maxYear !== undefined) {
     active.push({ type: "year", value: `Año: ${filters.minYear || 1990} - ${filters.maxYear || currentYear}` });

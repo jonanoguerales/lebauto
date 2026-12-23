@@ -88,7 +88,7 @@ describe("getActiveFilters", () => {
         2026
       ).map((f) => f.value)
     ).toEqual([
-      "Precio: 0€ - 20000€",
+      "Precio: 0\u00a0€ - 20.000\u00a0€",
       "Año: 2015 - 2026",
       "Km: 1000 - 500000",
       "Puertas: 2 - 3",

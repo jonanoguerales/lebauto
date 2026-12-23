@@ -92,7 +92,7 @@ describe("precio máximo por defecto", () => {
     expect(PRICE_RANGE_DEFAULT).toEqual({ min: 0, max: 1_000_000 });
     expect(getRangeFilters(CURRENT_YEAR).price.fallback).toEqual(PRICE_RANGE_DEFAULT);
     expect(getActiveFilters({ minPrice: 5000 }, {}, CURRENT_YEAR)).toEqual([
-      { type: "price", value: "Precio: 5000€ - 1000000€" },
+      { type: "price", value: "Precio: 5000\u00a0€ - 1.000.000\u00a0€" },
     ]);
   });
 

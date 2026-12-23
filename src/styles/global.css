@@ -3,6 +3,8 @@
 @import "tw-animate-css";
 /* Ajustes para que la v4 se vea como la v3 (bordes, cursor de botones, space-*). */
 @import "./tailwind-v3-compat.css";
+/* Negrita de la fuente de reserva (evita el salto al cargar Inter). */
+@import "./fonts.css";
 /* Animaciones propias (con prefers-reduced-motion). */
 @import "./animations.css";
 

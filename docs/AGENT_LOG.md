@@ -494,3 +494,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `FinancingNote` (una por listado), `EnvironmentalBadge` con `alt` concreto y sin peticiones rotas, `formatEuros` con espacio de no separación, `<article>` en las tarjetas, `LinkPendingHint` común en tarjetas y menú, pestañas solo si hay contenido, visor que anima la entrada y deja la galería en la foto vista · Testing: PASS
 - Decidido por el Orquestador: cuatro cifras sin punto («1250 €»), como el resto de la web
 - Commit: 59c62f1
+
+## T-22f4 · Páginas públicas: menú móvil, catálogo, portada, skeletons y ficha a 320 px
+- Spec: specs/001-lebauto.md (AC-1, AC-6 a AC-9, AC-31, AC-32) · directrices D-20 a D-24, D-26, D-28, D-29
+- Vuelta 1 · Develop: menú de escritorio desde `lg`, título `h1`, barra de «cargando», enlaces en el pie sin JS; paginación fuera del skeleton, reserva negrita de la fuente (CLS 0,0156 → 0,0002), `aria-busy` y contraste forzado; un solo banner; cuadrícula de portada como lista; ficha sin scroll a 320 px; y recuperación del catálogo sin red interceptando la navegación · Testing: FAIL (D-33, D-21, D-22: la recuperación deja el listado bloqueado tras un enlace `#` o si se hace otra cosa mientras comprueba el servidor)
+- Decisión del Orquestador: retirar la intercepción (dependía de interioridades de Next) y aceptar la página de error del navegador
+- Vuelta 2 · Develop: `CatalogResults` reinicia su espera al cambiar de búsqueda o de vista y al salir de la página; foco conservado al paginar · Testing: PASS
+- Commit: pendiente

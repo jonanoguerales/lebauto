@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Badge } from "@/common/components/ui/badge";
 import { EnvironmentalBadge } from "@/common/components/EnvironmentalBadge";
 import { LinkPendingHint } from "@/common/components/LinkPendingHint";
-import { formatEuros, formatPrice } from "@/common/helpers/format-price";
+import { formatMeasure } from "@/common/helpers/format-measure";
+import { formatEuros } from "@/common/helpers/format-price";
 
 // Tarjeta de coche en cuadrícula de la portada, con su propio contrato de datos (cualquier VM con estos campos
 // sirve). El catálogo usa la suya (pods/car-catalog CatalogCarCard), que cambia entre cuadrícula y lista con CSS.
@@ -81,7 +82,7 @@ export default function CarCardGrid({ car }: CarCardGridProps) {
             <InfoItem label="Combustible" value={car.fuel} />
             <InfoItem label="Año" value={car.year.toString()} />
             {!!car.power && <InfoItem label="Potencia" value={`${car.power} CV`} />}
-            <InfoItem label="Kilómetros" value={formatPrice(car.mileage || 0)} />
+            <InfoItem label="Kilómetros" value={formatMeasure(car.mileage || 0, "km")} />
           </div>
 
           <div className="flex flex-wrap gap-2 mb-4">

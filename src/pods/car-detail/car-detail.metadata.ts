@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { formatMeasure } from "@/common/helpers/format-measure";
+import { formatEuros } from "@/common/helpers/format-price";
 import type { CarDetail } from "./car-detail.vm";
 
 // Metadatos SEO de la ficha (AC-10). Función pura: getCarDetailMetadata (container) le pasa el VM ya cacheado.
@@ -14,7 +16,7 @@ export function buildCarDetailMetadata(car: CarDetail | null): Metadata {
     title: `${car.brand} ${car.model} - Lebauto`,
     description: `Descubre el ${car.brand} ${car.model} del año ${
       car.year
-    } con ${car.mileage.toLocaleString("es-ES")} km, disponible por ${car.price.toLocaleString("es-ES")}€.`,
+    } con ${formatMeasure(car.mileage, "km")}, disponible por ${formatEuros(car.price)}.`,
     openGraph: {
       images: car.images[0] || "/placeholder.svg",
     },

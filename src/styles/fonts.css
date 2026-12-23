@@ -1,0 +1,13 @@
+/* Negrita de la fuente de reserva de Inter. next/font solo genera la normal («Inter Fallback» con Arial), así que mientras
+   carga Inter los títulos salían un 2 % más estrechos y a algunos anchos (1280 px en el catálogo) pasaban de una línea a
+   dos al llegar la fuente (CLS). Mismo nombre de familia: se suma a la suya. Medidas de Inter Bold frente a Arial Bold;
+   ascent y descent son los de Inter (96,875 % y 24,12 %) divididos entre size-adjust. */
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 102%;
+  ascent-override: 94.98%;
+  descent-override: 23.65%;
+  line-gap-override: 0%;
+}

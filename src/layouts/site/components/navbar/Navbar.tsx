@@ -24,14 +24,14 @@ export function Navbar() {
         <Logo />
       </Link>
 
-      {/* Menú de escritorio */}
-      <div className="ml-auto hidden items-center gap-x-4 text-sm md:flex lg:gap-x-6">
+      {/* Menú de escritorio desde 1024 px: a 768 px los seis enlaces no caben en una línea junto al logo. */}
+      <div className="ml-auto hidden items-center gap-x-6 text-sm lg:flex">
         {NAV_ITEMS.map((item) => (
           <NavbarLink key={item.href} item={item} underline={item.href !== "/"} />
         ))}
       </div>
 
-      <div className="ml-auto flex items-center gap-x-2 md:ml-4">
+      <div className="ml-auto flex items-center gap-x-2 lg:ml-4">
         <TooltipProvider delayDuration={0}>
           <ContactButton href="tel:+34600000000" label="Llamar ahora">
             <Phone aria-hidden="true" className="h-5 w-5" />
