@@ -1,9 +1,27 @@
-// `Car` y `Feature` se quedan en `@/lib/definitions` porque también los usan la parte pública, supabase.ts,
-// los mappers y los otros pods del dashboard; aquí solo se reexportan para el pod.
-import type { Car, Feature } from "@/lib/definitions";
+// El `Car` común y `Feature` se quedan en `@/lib/definitions` porque también los usan la parte pública, supabase.ts,
+// los mappers y los otros pods del dashboard; aquí se reexporta `Feature` y se amplía `Car`.
+import type { Car as BaseCar, Feature } from "@/lib/definitions";
 import type { SortState } from "@/common/helpers/sort";
 
-export type { Car, Feature };
+export type { Feature };
+
+export const CONSUMPTION_CYCLES = ["WLTP", "NEDC", "EPA"] as const;
+export type ConsumptionCycle = (typeof CONSUMPTION_CYCLES)[number];
+
+/** Coche del dashboard: el común más los datos técnicos de la ficha (AC-9). Sin definir = dato que no se conoce. */
+export interface Car extends BaseCar {
+  lengthMm?: number;
+  widthMm?: number;
+  heightMm?: number;
+  weightKg?: number;
+  trunkLiters?: number;
+  fuelTankLiters?: number;
+  topSpeedKmh?: number;
+  acceleration0To100?: number;
+  consumptionCombined?: number;
+  co2GKm?: number;
+  consumptionCycle?: ConsumptionCycle;
+}
 
 export type VehicleSortField = keyof Car;
 export type VehicleSort = SortState<VehicleSortField>;

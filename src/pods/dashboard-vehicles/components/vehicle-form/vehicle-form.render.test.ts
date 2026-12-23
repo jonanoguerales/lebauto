@@ -11,6 +11,7 @@ import { DescriptionSection } from "./DescriptionSection";
 import { DetailsSection } from "./DetailsSection";
 import { ElectricSection } from "./ElectricSection";
 import { PricingSection } from "./PricingSection";
+import { SpecsSection } from "./SpecsSection";
 import { TechnicalSection } from "./TechnicalSection";
 
 // T-12e · AC-24 (specs/001-lebauto.md): el formulario de vehículos partido en secciones pinta los mismos
@@ -29,6 +30,7 @@ function renderForm(vehicle: Car | null) {
       createElement(DetailsSection, { control }),
       createElement(TechnicalSection, { control }),
       hasElectricFields(form.watch("fuel")) && createElement(ElectricSection, { control }),
+      createElement(SpecsSection, { control }),
       createElement(PricingSection, { control }),
       createElement(DescriptionSection, { control }),
     );
@@ -53,7 +55,10 @@ const LABELS_IN_ORDER = [
   "Color", "Puertas", "Plazas", "Ubicación", "Tipo de carrocería", "Etiqueta medioambiental",
   "Combustible", "Transmisión", "Tracción", "Potencia (CV)", "Cilindrada (cc)",
   ...ELECTRIC_LABELS,
-  "Precio (€)", "Precio financiado (€)", "Cuota mensual (€)", "IVA deducible",
+  "Longitud (mm)", "Anchura sin retrovisores (mm)", "Altura (mm)", "Peso en orden de marcha, con conductor (kg)",
+  "Maletero (l)", "Velocidad máxima (km/h)", "De 0 a 100 km/h (s)", "Consumo combinado (kWh/100 km)",
+  "Emisiones de CO₂ (g/km)", "Ciclo de homologación",
+  "Precio (€)", "Precio financiado (€)", "Cuota mensual", "IVA deducible",
   "Descripción",
 ];
 
@@ -77,6 +82,10 @@ const car: Car = {
   electricRange: 612,
   images: [],
   monthlyPrice: 455,
+  lengthMm: 4694,
+  acceleration0To100: 4.4,
+  co2GKm: 0,
+  consumptionCycle: "WLTP",
   description: "Impecable",
 };
 
@@ -96,9 +105,34 @@ describe("formulario de vehículos por secciones (T-12e AC-24)", () => {
 
   it("al editar, rellena los campos con los datos del coche", () => {
     const html = renderForm(car);
-    for (const value of ["Tesla", "Model 3", "Long Range", "2022", "15000", "Madrid", "612", "39900", "455"]) {
+    for (const value of ["Tesla", "Model 3", "Long Range", "2022", "15000", "Madrid", "612", "39900", "4694", "4,4"]) {
       expect(html).toContain(`value="${value}"`);
     }
     expect(html).toContain(">Impecable</textarea>");
+  });
+
+  it("la unidad del consumo y el depósito dependen del combustible (AC-9, T-22g4)", () => {
+    expect(renderForm(car)).not.toContain(">Depósito (l)<");
+    const petrol = renderForm({ ...car, fuel: "Gasolina" });
+    expect(petrol).toContain(">Depósito (l)<");
+    expect(petrol).toContain(">Consumo combinado (l/100 km)<");
+    expect(renderForm({ ...car, fuel: "Gas natural (GNC)" })).toContain(">Consumo combinado (kg/100 km)<");
+  });
+
+  it("el CO2 a 0 se ve, y el ciclo se puede dejar vacío (AC-9, T-22g4)", () => {
+    const html = renderForm(car);
+    expect(html).toMatch(/<input[^>]*name="co2_g_km"[^>]*value="0"/);
+    expect(html).toContain('<option value="WLTP" selected="">WLTP</option>');
+    expect(renderForm(null)).toContain('<option value="" selected="">Sin indicar</option>');
+  });
+
+  it("la cuota se muestra calculada en un <output>, con plazo y TAE, y no hay campo para escribirla (AC-9, T-22g4)", () => {
+    const html = renderForm({ ...car, financePrice: 30900 });
+    expect(html).toMatch(/<output[^>]*>393 €<\/output>/);
+    expect(html).toContain("120 meses");
+    expect(html).toContain("9,5\u00a0%");
+    expect(html).not.toContain('name="monthly_price"');
+    expect(html).not.toContain('value="455"');
+    expect(renderForm(null)).toMatch(/<output[^>]*>--- €<\/output>/);
   });
 });

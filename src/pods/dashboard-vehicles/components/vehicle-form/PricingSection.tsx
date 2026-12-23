@@ -8,9 +8,10 @@ import {
 } from "@/common/components/ui/form";
 import { Input } from "@/common/components/ui/input";
 import { Checkbox } from "@/common/components/ui/checkbox";
+import { MonthlyPaymentOutput } from "./MonthlyPaymentOutput";
 import type { VehicleFormSectionProps } from "./vehicle-form.types";
 
-// Precio, precio financiado, cuota mensual e IVA deducible (pestaña Precios).
+// Precio, precio financiado, cuota mensual calculada e IVA deducible (pestaña Precios).
 export function PricingSection({ control }: VehicleFormSectionProps) {
   return (
     <>
@@ -41,19 +42,7 @@ export function PricingSection({ control }: VehicleFormSectionProps) {
             </FormItem>
           )}
         />
-        <FormField
-          control={control}
-          name="monthly_price"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Cuota mensual (€)</FormLabel>
-              <FormControl>
-                <Input type="number" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <MonthlyPaymentOutput control={control} />
       </div>
 
       <FormField

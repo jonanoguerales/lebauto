@@ -96,6 +96,12 @@ describe("AC-9 · concesionario", () => {
     expect(markup).not.toContain("Cómo llegar");
   });
 
+  it("con nombre pero sin dirección, ciudad ni coordenadas: tarjeta sin mapa ni «Cómo llegar»", () => {
+    const markup = html(CarLocation, { ...bare, dealershipName: "Lebauto Centro" });
+    expect(textOf(markup)).toContain("Lebauto Centro");
+    expect(markup).not.toMatch(/<iframe|google\.com|Cómo llegar/);
+  });
+
   it("solo con la ciudad: mapa de la ciudad, sin tarjeta; sin ningún dato, ni la sección", () => {
     const city = html(CarLocation, { ...bare, location: "Bilbao" });
     expect(city).toContain("maps?q=Bilbao&amp;");

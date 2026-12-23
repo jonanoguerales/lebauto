@@ -22,6 +22,11 @@ describe("AC-9 · datos técnicos de la ficha", () => {
     expect(specs.fuelTank).toBeUndefined();
   });
 
+  it("gas natural (GNC): el consumo va en kg/100 km; el GLP, en litros", () => {
+    expect(text(getCarSpecs({ fuel: "Gas natural (GNC)", consumptionCombined: 3.6 }).consumption)).toBe("3,6 kg/100 km");
+    expect(text(getCarSpecs({ fuel: "Gas licuado (GLP)", consumptionCombined: 7 }).consumption)).toBe("7,0 l/100 km");
+  });
+
   it("aceleración y consumo llevan siempre un decimal; el depósito, solo si lo tiene", () => {
     const specs = getCarSpecs({ fuel: "Gasolina", acceleration0To100: 4, consumptionCombined: 12, fuelTankLiters: 79.9 });
     expect(text(specs.acceleration)).toBe("4,0 s");

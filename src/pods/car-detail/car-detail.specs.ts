@@ -1,3 +1,4 @@
+import { getConsumptionUnit } from "@/common/helpers/consumption-unit";
 import type { CarDetail, ConsumptionCycle } from "./car-detail.vm";
 
 // Datos técnicos de la ficha en formato español (AC-9, T-22g3). «Dimensiones y prestaciones» y «Detalles técnicos» salen
@@ -31,7 +32,7 @@ export function getCarSpecs(car: TechnicalData) {
     fuelTank: toSpec(car.fuelTankLiters, "l"),
     topSpeed: toSpec(car.topSpeedKmh, "km/h"),
     acceleration: toSpec(car.acceleration0To100, "s", 1),
-    consumption: toSpec(car.consumptionCombined, car.fuel === "Eléctrico" ? "kWh/100 km" : "l/100 km", 1),
+    consumption: toSpec(car.consumptionCombined, getConsumptionUnit(car.fuel), 1),
     co2: toSpec(car.co2GKm, "g/km"),
   };
 }

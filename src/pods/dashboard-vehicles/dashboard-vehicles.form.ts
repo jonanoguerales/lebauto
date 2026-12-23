@@ -1,3 +1,8 @@
+import {
+  calculateMonthlyPayment,
+  CARD_FINANCING_MONTHS,
+  getFinancedAmount,
+} from "@/common/helpers/financing";
 import type { VehicleFormInput, VehicleFormValues } from "./dashboard-vehicles.schema";
 import type { Car } from "./dashboard-vehicles.vm";
 
@@ -29,11 +34,24 @@ function getEmptyVehicleFormValues(): VehicleFormInput {
     fast_charge: false,
     charging_port: "",
     iva_deductible: false,
-    monthly_price: 0,
     finance_price: 0,
     description: "",
+    length_mm: "",
+    width_mm: "",
+    height_mm: "",
+    weight_kg: "",
+    trunk_liters: "",
+    fuel_tank_liters: "",
+    top_speed_kmh: "",
+    acceleration_0_100: "",
+    consumption_combined: "",
+    co2_g_km: "",
+    consumption_cycle: "",
   };
 }
+
+// Los datos técnicos se escriben en campos de texto: coma decimal, y vacío (no 0) si no hay dato.
+const toText = (value: number | undefined) => (value === undefined ? "" : String(value).replace(".", ","));
 
 /** Valores con los que se monta el formulario: los del coche que se edita o los de uno nuevo. */
 export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
@@ -64,10 +82,29 @@ export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
     fast_charge: vehicle.fastCharge || false,
     charging_port: vehicle.chargingPort || "",
     iva_deductible: vehicle.ivaDeductible || false,
-    monthly_price: vehicle.monthlyPrice || 0,
     finance_price: vehicle.financePrice || 0,
     description: vehicle.description || "",
+    length_mm: toText(vehicle.lengthMm),
+    width_mm: toText(vehicle.widthMm),
+    height_mm: toText(vehicle.heightMm),
+    weight_kg: toText(vehicle.weightKg),
+    trunk_liters: toText(vehicle.trunkLiters),
+    fuel_tank_liters: toText(vehicle.fuelTankLiters),
+    top_speed_kmh: toText(vehicle.topSpeedKmh),
+    acceleration_0_100: toText(vehicle.acceleration0To100),
+    consumption_combined: toText(vehicle.consumptionCombined),
+    co2_g_km: toText(vehicle.co2GKm),
+    consumption_cycle: vehicle.consumptionCycle ?? "",
   };
+}
+
+/**
+ * Cuota mensual (AC-9) con la fórmula de la ficha: sobre el precio financiado o, si es 0 o falta, el precio. La guardan las
+ * acciones y la enseña el formulario mientras se escribe, así que admite también el texto de los campos a medias.
+ */
+export function getMonthlyPayment(prices: { price: unknown; finance_price?: unknown }): number {
+  const amount = getFinancedAmount({ price: Number(prices.price) || 0, financePrice: Number(prices.finance_price) || 0 });
+  return calculateMonthlyPayment(amount, CARD_FINANCING_MONTHS);
 }
 
 /**
@@ -102,9 +139,20 @@ export function toOptimisticVehicle(data: VehicleFormValues, id: string, previou
     fastCharge: data.fast_charge,
     chargingPort: data.charging_port,
     ivaDeductible: data.iva_deductible,
-    monthlyPrice: data.monthly_price,
+    monthlyPrice: getMonthlyPayment(data),
     financePrice: data.finance_price,
     description: data.description,
+    lengthMm: data.length_mm ?? undefined,
+    widthMm: data.width_mm ?? undefined,
+    heightMm: data.height_mm ?? undefined,
+    weightKg: data.weight_kg ?? undefined,
+    trunkLiters: data.trunk_liters ?? undefined,
+    fuelTankLiters: data.fuel_tank_liters ?? undefined,
+    topSpeedKmh: data.top_speed_kmh ?? undefined,
+    acceleration0To100: data.acceleration_0_100 ?? undefined,
+    consumptionCombined: data.consumption_combined ?? undefined,
+    co2GKm: data.co2_g_km ?? undefined,
+    consumptionCycle: data.consumption_cycle ?? undefined,
     images: previous?.images ?? [],
     features: previous?.features ?? [],
   };
@@ -115,7 +163,10 @@ const FIELD_TABS: Partial<Record<keyof VehicleFormInput, VehicleFormTab>> = {
   fuel: "technical", transmission: "technical", drivetrain: "technical", power: "technical",
   engine_displacement: "technical", electric_range: "technical", battery_capacity: "technical",
   charging_time: "technical", charging_port: "technical", fast_charge: "technical",
-  price: "pricing", finance_price: "pricing", monthly_price: "pricing", iva_deductible: "pricing",
+  length_mm: "technical", width_mm: "technical", height_mm: "technical", weight_kg: "technical",
+  trunk_liters: "technical", fuel_tank_liters: "technical", top_speed_kmh: "technical", acceleration_0_100: "technical",
+  consumption_combined: "technical", co2_g_km: "technical", consumption_cycle: "technical",
+  price: "pricing", finance_price: "pricing", iva_deductible: "pricing",
   description: "description",
 };
 export const VEHICLE_FORM_TABS = ["general", "technical", "pricing", "description"] as const;

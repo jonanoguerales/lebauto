@@ -30,6 +30,17 @@ export const DASHBOARD_CAR_COLUMNS = [
   "monthly_price",
   "finance_price",
   "description",
+  "length_mm",
+  "width_mm",
+  "height_mm",
+  "weight_kg",
+  "trunk_liters",
+  "fuel_tank_liters",
+  "top_speed_kmh",
+  "acceleration_0_100",
+  "consumption_combined",
+  "co2_g_km",
+  "consumption_cycle",
   "slug",
 ] as const;
 

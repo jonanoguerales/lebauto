@@ -28,6 +28,7 @@ import { DetailsSection } from "./DetailsSection";
 import { TechnicalSection } from "./TechnicalSection";
 import { ElectricSection } from "./ElectricSection";
 import { PricingSection } from "./PricingSection";
+import { SpecsSection } from "./SpecsSection";
 import { DescriptionSection } from "./DescriptionSection";
 
 interface VehicleFormDialogProps {
@@ -101,6 +102,8 @@ export function VehicleFormDialog({
                 <TechnicalSection control={form.control} />
 
                 {showElectricFields && <ElectricSection control={form.control} />}
+
+                <SpecsSection control={form.control} />
               </TabsContent>
 
               {/* Pestaña de precios */}

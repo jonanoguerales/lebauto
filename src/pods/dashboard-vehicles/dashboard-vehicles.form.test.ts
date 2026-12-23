@@ -3,6 +3,7 @@ import type { Car } from "./dashboard-vehicles.vm";
 import { vehicleSchema } from "./dashboard-vehicles.schema";
 import {
   firstInvalidField,
+  getMonthlyPayment,
   getVehicleFormDefaults,
   hasElectricFields,
   toOptimisticVehicle,
@@ -35,8 +36,13 @@ const car: Car = {
   chargingPort: "CCS",
   images: ["a.jpg"],
   ivaDeductible: true,
-  monthlyPrice: 450,
+  monthlyPrice: 482,
   financePrice: 37900,
+  lengthMm: 4694,
+  acceleration0To100: 4.4,
+  consumptionCombined: 14.7,
+  co2GKm: 0,
+  consumptionCycle: "WLTP",
   features: ["f1"],
   description: "Impecable",
 };
@@ -80,6 +86,44 @@ describe("valores del formulario de vehículos (T-12e AC-24)", () => {
     expect(firstInvalidField(["description", "brand"])).toEqual({ tab: "general", field: "brand" });
     expect(firstInvalidField(["price"])).toEqual({ tab: "pricing", field: "price" });
     expect(firstInvalidField([])).toBeNull();
+  });
+
+  it("los datos técnicos y su foco de errores están en la pestaña Técnico (AC-9, T-22g4)", () => {
+    for (const field of ["length_mm", "width_mm", "height_mm", "weight_kg", "trunk_liters", "fuel_tank_liters", "top_speed_kmh",
+      "acceleration_0_100", "consumption_combined", "co2_g_km", "consumption_cycle"]) {
+      expect(firstInvalidField(["price", field])).toEqual({ tab: "technical", field });
+    }
+  });
+
+  it("los datos técnicos salen en formato español, el 0 se ve y el que falta queda vacío (AC-9, T-22g4)", () => {
+    expect(getVehicleFormDefaults(car)).toMatchObject({
+      length_mm: "4694", acceleration_0_100: "4,4", consumption_combined: "14,7", co2_g_km: "0", consumption_cycle: "WLTP",
+      width_mm: "", weight_kg: "", fuel_tank_liters: "",
+    });
+    expect(getVehicleFormDefaults(null)).toMatchObject({ length_mm: "", co2_g_km: "", consumption_cycle: "" });
+  });
+
+  it("guardar sin tocar nada no cambia los datos técnicos; vaciar uno lo borra (AC-9, T-22g4)", () => {
+    const defaults = getVehicleFormDefaults(car);
+    expect(vehicleSchema.parse(defaults)).toMatchObject({
+      length_mm: 4694, width_mm: null, acceleration_0_100: 4.4, consumption_combined: 14.7, co2_g_km: 0, consumption_cycle: "WLTP",
+    });
+    const cleared = toOptimisticVehicle(vehicleSchema.parse({ ...defaults, length_mm: "", consumption_cycle: "" }), "v1", car);
+    expect(cleared.lengthMm).toBeUndefined();
+    expect(cleared.consumptionCycle).toBeUndefined();
+    expect(cleared.co2GKm).toBe(0);
+  });
+
+  it("la cuota sale del precio financiado o, si es 0 o falta, del precio; también con lo escrito a medias (AC-9, T-22g4)", () => {
+    expect(getMonthlyPayment({ price: 31900, finance_price: 30900 })).toBe(393);
+    expect(getMonthlyPayment({ price: "30900", finance_price: "0" })).toBe(393);
+    expect(getMonthlyPayment({ price: 30900 })).toBe(393);
+    for (const price of ["", "-", undefined]) expect(getMonthlyPayment({ price, finance_price: "" })).toBe(0);
+  });
+
+  it("la fila optimista lleva la cuota calculada, no la que tenía el coche (AC-9, T-22g4)", () => {
+    const data = vehicleSchema.parse({ ...getVehicleFormDefaults(car), finance_price: 30900 });
+    expect(toOptimisticVehicle(data, "v1", car).monthlyPrice).toBe(393);
   });
 
   it("solo eléctricos e híbridos enchufables muestran los campos de batería y carga", () => {

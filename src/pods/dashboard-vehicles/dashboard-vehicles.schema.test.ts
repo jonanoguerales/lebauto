@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getVehicleFormDefaults } from "./dashboard-vehicles.form";
-import { carFeaturesSchema, carImagesSchema, carImageUploadSchema, updateVehicleSchema, vehicleSchema } from "./dashboard-vehicles.schema";
+import { getMonthlyPayment, getVehicleFormDefaults } from "./dashboard-vehicles.form";
+import {
+  carFeaturesSchema,
+  carImagesSchema,
+  carImageUploadSchema,
+  updateVehicleSchema,
+  vehicleSchema,
+  type VehicleFormInput,
+} from "./dashboard-vehicles.schema";
 
 // T-12e/T-15c1b · AC-24 (specs/001-lebauto.md): el mismo esquema valida en el diálogo y en las Server Actions
 // (D-12), con los límites de los CHECK de `cars` (0001_schema.sql).
@@ -58,16 +65,16 @@ describe("vehicleSchema (AC-24)", () => {
     ["body_type", 40], ["transmission", 40], ["environmental_tag", 40], ["drivetrain", 40], ["charging_port", 40],
     ["description", 5000],
   ])("%s admite hasta %i caracteres (T-15c1b)", (field, max) => {
-    expect(errorsOf({ ...valid, [field]: "a".repeat(max) })).toEqual({});
-    expect(errorsOf({ ...valid, [field]: "a".repeat(max + 1) })).toEqual({ [field]: `Máximo ${max} caracteres` });
+    expect(errorsOf({ ...valid, fuel: "Eléctrico", [field]: "a".repeat(max) })).toEqual({});
+    expect(errorsOf({ ...valid, fuel: "Eléctrico", [field]: "a".repeat(max + 1) })).toEqual({ [field]: `Máximo ${max} caracteres` });
   });
 
   it("las cantidades no pueden ser negativas, ni decimales en columnas enteras, ni desbordar la columna (T-15c1b)", () => {
-    expect(errorsOf({ ...valid, power: -1, battery_capacity: 10_000, mileage: 1.5, monthly_price: 100_000_000 })).toEqual({
+    expect(errorsOf({ ...valid, fuel: "Eléctrico", power: -1, battery_capacity: 10_000, mileage: 1.5, finance_price: 1_000_000_000 })).toEqual({
       power: "No puede ser negativo",
       battery_capacity: "El valor es demasiado alto",
       mileage: "Debe ser un número entero",
-      monthly_price: "El valor es demasiado alto",
+      finance_price: "El valor es demasiado alto",
     });
   });
 
@@ -95,6 +102,93 @@ describe("vehicleSchema (AC-24)", () => {
   it("la edición exige un id uuid", () => {
     expect(updateVehicleSchema.safeParse({ ...valid, id: "1" }).success).toBe(false);
     expect(updateVehicleSchema.safeParse({ ...valid, id: "3f1c7a52-8a43-4b8e-9d2f-0c6b1e2a4d5f" }).success).toBe(true);
+  });
+});
+
+// T-22g4 · AC-9 (Dashboard): vacío = sin dato (null), nunca 0; límites de los CHECK de la migración 0007.
+describe("datos técnicos del vehículo (AC-9, T-22g4)", () => {
+  const SPECS = [
+    ["length_mm", 1500, 10000], ["width_mm", 1000, 3000], ["height_mm", 800, 4000], ["weight_kg", 300, 10000],
+    ["trunk_liters", 0, 20000], ["fuel_tank_liters", 0.1, 300], ["top_speed_kmh", 20, 600],
+    ["acceleration_0_100", 0.1, 99.9], ["consumption_combined", 0, 100], ["co2_g_km", 0, 1000],
+  ] as const;
+  const parse = (input: Partial<VehicleFormInput>) => vehicleSchema.parse({ ...valid, ...input });
+
+  it.each(SPECS)("%s: vacío, espacios o null se guardan como null, nunca como 0", (field) => {
+    for (const empty of ["", "  ", null]) expect(parse({ [field]: empty })[field]).toBeNull();
+  });
+
+  it.each(SPECS)("%s admite de %d a %d, como su CHECK", (field, min, max) => {
+    const step = Number.isInteger(min) && !["consumption_combined"].includes(field) ? 1 : 0.1;
+    expect(parse({ [field]: String(min) })[field]).toBe(min);
+    expect(parse({ [field]: max })[field]).toBe(max);
+    for (const value of [min - step, max + step]) {
+      expect(errorsOf({ ...valid, [field]: Number(value.toFixed(1)) })[field]).toMatch(/^Debe estar entre /);
+    }
+  });
+
+  it("un 0 escrito es un dato: el CO2 de un eléctrico", () => {
+    expect(parse({ co2_g_km: "0", trunk_liters: 0 })).toMatchObject({ co2_g_km: 0, trunk_liters: 0 });
+  });
+
+  it("los decimales se escriben con coma o con punto, y solo uno (la columna redondearía)", () => {
+    expect(parse({ acceleration_0_100: "4,4", consumption_combined: " 14.7 ", fuel_tank_liters: "79,9" })).toMatchObject({
+      acceleration_0_100: 4.4, consumption_combined: 14.7, fuel_tank_liters: 79.9,
+    });
+    expect(errorsOf({ ...valid, acceleration_0_100: "4,45", length_mm: "4694,5" })).toEqual({
+      acceleration_0_100: "Usa un decimal como máximo",
+      length_mm: "Debe ser un número entero",
+    });
+  });
+
+  it("lo que no es un número da un mensaje en español, no se guarda como vacío", () => {
+    for (const value of ["abc", "4694 mm", "1e3", "1.234,5", "0x10"]) {
+      expect(errorsOf({ ...valid, length_mm: value })).toEqual({ length_mm: "Escribe solo el número, sin unidades ni puntos de miles" });
+    }
+  });
+
+  it("el mensaje de los límites lleva formato español", () => {
+    expect(errorsOf({ ...valid, length_mm: 12000, acceleration_0_100: 0 })).toEqual({
+      length_mm: "Debe estar entre 1500 y 10.000",
+      acceleration_0_100: "Debe estar entre 0,1 y 99,9",
+    });
+  });
+
+  it("el ciclo es WLTP, NEDC, EPA o ninguno", () => {
+    expect(parse({ consumption_cycle: "NEDC" }).consumption_cycle).toBe("NEDC");
+    expect(parse({ consumption_cycle: "" }).consumption_cycle).toBeNull();
+    expect(errorsOf({ ...valid, consumption_cycle: "JC08" })).toEqual({ consumption_cycle: "Elige un ciclo de la lista" });
+  });
+
+  it("un campo que no llega queda sin definir: la edición no lo toca", () => {
+    const parsed = vehicleSchema.parse({ brand: "BMW", model: "X5", condition: "Nuevo", price: 1, year: 2020, mileage: 0, fuel: "Diésel", color: "Negro", doors: 5, seats: 5 });
+    for (const [field] of SPECS) expect(parsed[field]).toBeUndefined();
+    expect(parsed.consumption_cycle).toBeUndefined();
+  });
+
+  it("un eléctrico no tiene depósito: su campo está oculto y ni se guarda ni bloquea el envío", () => {
+    for (const tank of ["60", "abc"]) expect(parse({ fuel: "Eléctrico", fuel_tank_liters: tank }).fuel_tank_liters).toBeNull();
+    const id = "3f1c7a52-8a43-4b8e-9d2f-0c6b1e2a4d5f";
+    expect(updateVehicleSchema.parse({ ...valid, id, fuel: "Eléctrico", fuel_tank_liters: 60 })).toMatchObject({ id, fuel_tank_liters: null });
+  });
+
+  it("batería y carga ocultas no bloquean el envío: lo no válido se descarta y lo válido se conserva", () => {
+    const hidden = { electric_range: -1, battery_capacity: 75, charging_time: 10_000, charging_port: "a".repeat(41), fast_charge: true };
+    const parsed = parse({ ...hidden, fuel: "Gasolina" });
+    expect(parsed).toMatchObject({ battery_capacity: 75, fast_charge: true });
+    for (const field of ["electric_range", "charging_time", "charging_port"] as const) expect(parsed[field]).toBeUndefined();
+    for (const fuel of ["Eléctrico", "Híbrido enchufable"]) {
+      expect(Object.keys(errorsOf({ ...valid, ...hidden, fuel }))).toEqual(["electric_range", "charging_time", "charging_port"]);
+    }
+  });
+
+  it("la cuota mensual no es un campo: el esquema la descarta", () => {
+    expect(vehicleSchema.parse({ ...valid, monthly_price: 1 })).not.toHaveProperty("monthly_price");
+  });
+
+  it("el precio más alto admitido da una cuota que cabe en numeric(10, 2)", () => {
+    expect(errorsOf({ ...valid, price: 1_000_000_000 })).toEqual({ price: "El precio es demasiado alto" });
+    expect(getMonthlyPayment(parse({ price: 999_999_999 }))).toBeLessThan(100_000_000);
   });
 });
 

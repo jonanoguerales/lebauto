@@ -102,6 +102,39 @@ describe("alta y edición · guardado (AC-24, D-16, D-36)", () => {
     expect(updateTag).toHaveBeenCalledWith("cars");
   });
 
+  it("el alta y la edición escriben las 11 columnas técnicas, cada una con su valor (AC-9, T-22g4)", async () => {
+    const specs = {
+      length_mm: 4969, width_mm: 1911, height_mm: 1420, weight_kg: 1895, trunk_liters: 535, fuel_tank_liters: 73.5,
+      top_speed_kmh: 250, acceleration_0_100: 6.4, consumption_combined: 5.9, co2_g_km: 156, consumption_cycle: "NEDC",
+    } as const;
+    const builder = mockQueries({ data: row(ID), error: null }, { data: [row(ID)], error: null });
+    await createCarAction({ ...values, ...specs });
+    await updateCarAction({ ...values, id: ID, ...specs });
+    expect(builder.insert.mock.calls[0][0]).toMatchObject(specs);
+    expect(builder.update.mock.calls[0][0]).toMatchObject(specs);
+  });
+
+  it("los datos técnicos: vacío a null, el 0 se conserva y lo que no llega no se escribe (AC-9, T-22g4)", async () => {
+    const builder = mockQueries({ data: row(ID), error: null }, { data: [row(ID)], error: null });
+    await createCarAction({ ...values, length_mm: "", weight_kg: "1190", co2_g_km: "0", acceleration_0_100: "10,4", consumption_cycle: "" });
+    expect(builder.insert.mock.calls[0][0]).toMatchObject({
+      length_mm: null, weight_kg: 1190, co2_g_km: 0, acceleration_0_100: 10.4, consumption_cycle: null,
+    });
+    await updateCarAction({ ...values, id: ID, top_speed_kmh: null });
+    const sent = JSON.parse(JSON.stringify(builder.update.mock.calls[0][0]));
+    expect(sent.top_speed_kmh).toBeNull();
+    expect(sent).not.toHaveProperty("length_mm");
+    expect(builder.select.mock.calls[0][0]).toContain("consumption_cycle");
+  });
+
+  it("la cuota se calcula en el servidor al crear y al editar; la del cliente se ignora (AC-9, T-22g4)", async () => {
+    const builder = mockQueries({ data: row(ID), error: null }, { data: [row(ID)], error: null });
+    await createCarAction({ ...values, price: 31900, finance_price: 30900, monthly_price: 1 } as never);
+    await updateCarAction({ ...values, id: ID, price: 30900, finance_price: 0, monthly_price: 1 } as never);
+    expect(builder.insert.mock.calls[0][0].monthly_price).toBe(393);
+    expect(builder.update.mock.calls[0][0].monthly_price).toBe(393);
+  });
+
   it("si falla el documento (o lanza), el coche queda guardado y solo se registra", async () => {
     mockQueries({ data: row(ID), error: null });
     updateCarDocument.mockRejectedValue(new Error("HF caído"));

@@ -463,3 +463,10 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: migración 0007 (11 columnas opcionales con CHECK y datos de los 12 coches), mismos valores en el seed con sus fuentes; `car-detail.specs.ts` como único origen de los dos bloques; lo que falta no se muestra; fuera los rellenos de concesionario y mapa · Testing: PASS
 - 0007 aplicada; RLS 57/57, build y cuatro fichas comprobadas con la base de datos real
 - Commit: 297d7e1
+
+## T-22g4 · Dashboard: datos técnicos editables y cuota calculada
+- Spec: specs/001-lebauto.md (AC-9 mejora T-22g) · directrices D-04, D-12, D-13, D-20, D-21, D-26, D-28, D-31
+- Vuelta 1 · Develop: sección «Medidas, prestaciones y consumo» (vacío → null, 0 real conservado, coma o punto, unidad según combustible); cuota calculada en el servidor y mostrada en vivo con `<output>`; precio máximo 999.999.999 €; restos de T-22g3 · Testing: FAIL (D-31: 11 mutaciones de la correspondencia de columnas sin detectar)
+- Vuelta 2 · Develop: tests con las 11 columnas y valores distintos en todo el recorrido; ampliado por el Orquestador, los campos eléctricos ocultos ya no bloquean «Guardar» sin avisar (heredado) · Testing: PASS
+- Con esto T-22g queda completa (T-22g1 a T-22g4). Sin probar: guardado real con sesión de administrador
+- Commit: pendiente

@@ -111,6 +111,17 @@ describe("mapCarDetailRowToVm", () => {
     expect(car.fuelTankLiters).toBeUndefined();
   });
 
+  it("AC-9 (T-22g3): con las 11 columnas técnicas a null, el VM no lleva ningún dato técnico", () => {
+    const vm = mapCarDetailRowToVm({
+      ...row, length_mm: null, width_mm: null, height_mm: null, weight_kg: null, trunk_liters: null, fuel_tank_liters: null,
+      top_speed_kmh: null, acceleration_0_100: null, consumption_combined: null, co2_g_km: null, consumption_cycle: null,
+    });
+    const { lengthMm, widthMm, heightMm, weightKg, trunkLiters, fuelTankLiters, topSpeedKmh, acceleration0To100,
+      consumptionCombined, co2GKm, consumptionCycle } = vm;
+    expect([lengthMm, widthMm, heightMm, weightKg, trunkLiters, fuelTankLiters, topSpeedKmh, acceleration0To100,
+      consumptionCombined, co2GKm, consumptionCycle]).toEqual(Array(11).fill(undefined));
+  });
+
   it("AC-9 (T-22g3): sin potencia (null, o 0 desde el dashboard) no hay dato", () => {
     for (const power of [null, 0]) expect(mapCarDetailRowToVm({ ...row, power }).power).toBeUndefined();
   });

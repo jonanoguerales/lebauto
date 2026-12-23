@@ -6,8 +6,10 @@ import { requireAdmin } from "@/core/auth/require-admin";
 import { CACHE_TAGS } from "@/core/cache/tags";
 import { getPublicEnv } from "@/core/env.public";
 import { createClient } from "@/core/supabase/server";
+import { getMonthlyPayment } from "../dashboard-vehicles.form";
 import {
   updateVehicleSchema,
+  vehicleFields,
   vehicleIdSchema,
   vehicleSchema,
   type VehicleFormInput,
@@ -22,7 +24,7 @@ import { DASHBOARD_CAR_SELECT, type DashboardCarRow } from "./dashboard-vehicles
 // servidor con la sesión (RLS vuelve a exigir is_admin(), D-11) → mensaje genérico (D-16) → updateTag(cars), que
 // invalida ficha, portada y filtros del catálogo (D-36). Alta y edición solo escriben columnas de `cars`.
 
-const FORM_FIELDS = new Set<PropertyKey>(Object.keys(vehicleSchema.shape));
+const FORM_FIELDS = new Set<PropertyKey>(Object.keys(vehicleFields.shape));
 
 // Columnas de `cars` a partir de los valores validados. Los opcionales vacíos van a null (las columnas con
 // default '' reciben ''), y el slug se recalcula en cada guardado, como hacían createCar y updateCar.
@@ -52,9 +54,22 @@ function toRow(values: VehicleFormValues, id: string) {
     fast_charge: values.fast_charge ?? false,
     charging_port: values.charging_port || null,
     iva_deductible: values.iva_deductible ?? false,
-    monthly_price: values.monthly_price ?? null,
+    // Siempre calculada aquí (AC-9): la que mande el cliente la descarta el esquema.
+    monthly_price: getMonthlyPayment(values),
     finance_price: values.finance_price ?? null,
     description: values.description || null,
+    // Datos técnicos: null borra el dato; `undefined` (no ha llegado) no viaja en el JSON y la columna no cambia.
+    length_mm: values.length_mm,
+    width_mm: values.width_mm,
+    height_mm: values.height_mm,
+    weight_kg: values.weight_kg,
+    trunk_liters: values.trunk_liters,
+    fuel_tank_liters: values.fuel_tank_liters,
+    top_speed_kmh: values.top_speed_kmh,
+    acceleration_0_100: values.acceleration_0_100,
+    consumption_combined: values.consumption_combined,
+    co2_g_km: values.co2_g_km,
+    consumption_cycle: values.consumption_cycle,
     slug: generateVehicleSlug({ ...values, id }),
   };
 }
