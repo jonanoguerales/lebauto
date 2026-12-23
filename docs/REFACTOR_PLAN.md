@@ -216,11 +216,12 @@ Al terminar cada fase:
     - [x] T-22e1 Ficha de coche: teclado de la galería, botones de ampliar y plazos, encabezados, pestaña nueva, contraste
     - [x] T-22e2 Chatbot: foco, objetivos de 44 px, título y cierre del diálogo
     - [x] T-22e3 Portada, renting, contacto y cargadores: encabezados, `data-scroll-behavior`, potencia en formato español
-  - [x] T-22g Ficha de coche con datos reales (decisión del humano, 23-12-2026)
+  - [ ] T-22g Ficha de coche con datos reales (decisión del humano, 23-12-2026)
     - [x] T-22g1 Una sola TAE orientativa y cuotas coherentes
     - [x] T-22g2 Formulario «Solicitar información» y botones que funcionan
     - [x] T-22g3 Datos técnicos en la base de datos y en la ficha
     - [x] T-22g4 Datos técnicos en el formulario de vehículos del dashboard
+    - [ ] T-22g5 Vaciar los datos eléctricos al guardar un coche que ya no es eléctrico
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
     - [ ] T-22f1 `ui/`: controles de 44 px, borde de campos visible, quitar `carousel`/`embla`; dashboard
     - [ ] T-22f2 Fallos de red: páginas de error en español y formularios que no pierden lo escrito
@@ -229,6 +230,7 @@ Al terminar cada fase:
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)
 - [ ] T-24 IA (core/ai, /api/chat seguro, reindexado)
 - [ ] T-25 Seguridad (escapado emails, honeypot, límites, console.log, env)
+- [ ] Tarea correo: nuevo proveedor o biblioteca de correo (hoy no se envía ningún email)
 - [ ] T-26 Playwright e2e + README
 
 

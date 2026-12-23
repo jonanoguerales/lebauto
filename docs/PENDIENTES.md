@@ -12,6 +12,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 
 | | Fallo | Dónde | Origen | Destino |
 |---|---|---|---|---|
+| [ ] | **Correo: ningún envío funciona ahora mismo.** Hay que cambiar la biblioteca (nodemailer) o el servidor de correo, porque el anterior ya no se usa (aviso del humano, 23-12-2026). Afecta a `/contacto`, venta, solicitud de la ficha y los flujos del chatbot. Elegir proveedor, cambiar `core/mail/transporter.ts` y las variables `CORREO_*` (`.env.example`), y probar un envío real de cada formulario. | `core/mail` | humano | Tarea correo (antes de T-26) |
 | [ ] | El flujo de **renting del chatbot** termina en «Lo siento, ha ocurrido un error interno» (paso `thankYouLeadGeneral` inexistente). Heredado. | `pods/chatbot/flows/renting.flow.ts` | T-11d | Tarea chatbot (humano: texto de cierre) |
 | [ ] | En **soporte del chatbot**, «Sí, ¡gracias!» lleva al mismo error (`support_anotherQuestion_or_end` inexistente); `sellCar_thankYou` y `renting_thankYou` tampoco existen. Heredado. | `pods/chatbot/flows/` | T-11d | Tarea chatbot |
 | [ ] | «Te mostraré algunos coches…» del chatbot **no lleva al catálogo** (`navigateTo` solo compacta el popup). Heredado. | `pods/chatbot` | T-11d | Tarea chatbot |
@@ -52,9 +53,9 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | Ficha de coche: medidas, prestaciones, consumo y CO2 inventados. Decisión del humano (23-12-2026): datos reales en la base de datos (migración 0007, aplicada). | T-22e (resuelto en T-22g3) |
 | [ ] | **Contrastar con la documentación de cada coche** los datos técnicos de los 12 (`scripts/seed/car-specs.ts`, con fuentes): son los publicados para la versión. Dudosos: Audi A7 TDI (dos variantes: peso 1895/1860 kg y depósito 73/65/75 l), Audi A7 sin ficha oficial de Audi, maletero de los Tesla (561 l en unas fuentes, 425 en otra), consumo WLTP de los Taycan (extremo bajo del rango) y Tacoma (modelo de EE. UU., medidas del catálogo 2020, consumo EPA; sin peso, velocidad ni 0-100 comparables). | T-22g3 |
 | [x] | Ficha de coche: dos TAE distintas (11,1 % y 9,49 %) para 120 meses. Decisión del humano (23-12-2026): usar una TAE de otras plataformas; se aplica 9,5 % orientativa. | T-22e (resuelto en T-22g1) |
-| [ ] | **Antes de publicar:** sustituir la TAE orientativa del 9,5 % (`src/common/helpers/financing.ts`) por la real de la financiera, y confirmar «sin entrada». La OCU estimó para préstamos a 10 años un 14,5-15,1 % en Autohero, OcasionPlus y Flexicar (enero de 2026). | T-22g1 |
-| [ ] | Ficha: garantía «3 años» fija para todos los coches (la descripción del e-tron GT KM0 habla de dos). Heredado. ¿Cuál es la garantía real? (El relleno de dirección, teléfono y horario se quitó en T-22g3.) | T-22e |
-| [ ] | Dashboard: al pasar un coche de eléctrico a gasolina, ¿se vacían autonomía, batería y carga (recomendado, como ya se hace con el depósito) o se conservan ocultas (hoy)? | T-22g4 |
+| [x] | TAE orientativa del 9,5 % (`src/common/helpers/financing.ts`): el humano la da por buena (23-12-2026); es un proyecto personal de prueba, sin clientes ni datos reales. | T-22g1 |
+| [x] | Ficha: garantía «3 años» en todos los coches: se deja así (decisión del humano, 23-12-2026). | T-22e |
+| [ ] | Dashboard: al pasar un coche de eléctrico a gasolina se vacían autonomía, batería, carga y conector, como el depósito en el caso contrario (decisión del humano, 23-12-2026). | T-22g4 → T-22g5 |
 | [x] | Migración 0006 (cuotas de los 12 coches de demo) aplicada el 23-12-2026 con permiso del humano; 12 de 12 coinciden con la fórmula. Tras desplegar, comprobar catálogo y portada (caché). | T-22g1 |
 | [ ] | El botón «Solicitar Presupuesto» de la **ficha de cargador** no hace nada. Heredado. ¿Se enlaza a `/contacto` o se quita? | T-22e3 |
 | [ ] | FAQ de contacto y renting: ¿se mantiene una sola respuesta abierta a la vez (como antes) o se permiten varias (lo que aconseja la guía MWG `accordion`)? ¿Preguntas de renting alineadas a la izquierda en móvil, como en contacto? | T-22e3 |

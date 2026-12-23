@@ -60,7 +60,8 @@ contra estos criterios en las zonas que toque.
     EPA). El dato que falte no se muestra: nunca se estima ni se rellena.
   - *Dashboard (T-22g4)*: el administrador puede ver y editar esos datos técnicos en el formulario de vehículos.
     Un campo vacío se guarda sin dato (no como 0). La cuota mensual no se escribe a mano: se calcula al guardar con la
-    misma fórmula que la ficha.
+    misma fórmula que la ficha. Al guardar un coche que no es eléctrico ni híbrido enchufable se vacían
+    autonomía, batería, tiempo de carga, carga rápida y conector (T-22g5).
 - AC-10 Metadatos SEO propios (título y descripción del coche). Un slug inexistente devuelve la página 404 **con estado HTTP 404** **[mejora, T-19]**.
 
 ### Cargadores (`/cargadores`, `/cargadores/[slug]`)
