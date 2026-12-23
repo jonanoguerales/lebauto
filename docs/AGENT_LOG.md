@@ -519,4 +519,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 2 · Develop: navegación desde la función que espera la respuesta, reglas de precio y negación, mensaje con los filtros aplicados · Testing: FAIL (D-33: rangos de kilómetros leídos como precio)
 - Vuelta 3 · Develop: rangos con otra unidad descartados, preguntas frecuentes recuperadas · Testing: PASS
 - Tamaño: unas 790 líneas de producción añadidas y 479 borradas (por encima del límite; se aceptó como una entrega)
-- Commit: pendiente
+- Commit: e1ccd6c
