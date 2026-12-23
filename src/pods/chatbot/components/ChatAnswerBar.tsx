@@ -47,7 +47,7 @@ export function ChatAnswerBar({
           className="flex w-full items-center space-x-2"
         >
           {canGoBack && (
-            <Button type="button" variant="ghost" size="icon-lg" onClick={onGoBack} aria-label="Atrás" data-chat-focus="back" className="focus-visible:ring-foreground" disabled={isPending}>
+            <Button type="button" variant="ghost" size="icon" onClick={onGoBack} aria-label="Atrás" data-chat-focus="back" className="focus-visible:ring-foreground" disabled={isPending}>
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             </Button>
           )}
@@ -72,7 +72,7 @@ export function ChatAnswerBar({
             className="flex-1 text-[16px] sm:text-sm min-w-0 focus-visible:ring-foreground"
             readOnly={isPending}
           />
-          <Button type="submit" size="icon-lg" disabled={isSubmitDisabled} aria-label="Enviar respuesta" className="bg-[#5c7081] hover:bg-[#4c5d6b] focus-visible:ring-foreground">
+          <Button type="submit" size="icon" disabled={isSubmitDisabled} aria-label="Enviar respuesta" className="bg-[#5c7081] hover:bg-[#4c5d6b] focus-visible:ring-foreground">
             <Send aria-hidden="true" className="h-4 w-4" />
           </Button>
         </form>

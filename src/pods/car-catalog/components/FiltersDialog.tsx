@@ -40,7 +40,7 @@ export function FiltersDialog({ open, onClose, total, pending, children }: Filte
             <h2 id="filters-dialog-title" className="text-xl font-semibold">
               Filtros
             </h2>
-            <Button variant="ghost" size="icon-lg" onClick={onClose} aria-label="Cerrar filtros" autoFocus>
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar filtros" autoFocus>
               <X aria-hidden="true" className="h-5 w-5" />
             </Button>
           </div>

@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { describe, expect, it } from "vitest";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "./form";
 
-// T-22f1 · AC-31 (specs/001-lebauto.md): `aria-describedby` solo enlaza con textos que están en la página.
+// T-22f1 · AC-36 (specs/001-lebauto.md): `aria-describedby` solo enlaza con textos que están en la página.
 interface Options {
   description?: boolean;
   message?: boolean;
@@ -36,7 +36,7 @@ function renderField({ description = false, message = true, error }: Options) {
   return { html, texts: describedBy.map(textOf) };
 }
 
-describe("FormControl (T-22f1 AC-31)", () => {
+describe("FormControl (T-22f1 AC-36)", () => {
   it("sin ayuda ni error no lleva aria-describedby", () => {
     expect(renderField({}).html).not.toContain("aria-describedby");
   });

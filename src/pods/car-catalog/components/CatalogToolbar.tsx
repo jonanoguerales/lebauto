@@ -17,7 +17,7 @@ export function ViewToggle() {
     <div className="hidden lg:flex gap-2">
       <Button
         variant={view === "grid" ? "default" : "outline"}
-        size="icon-lg"
+        size="icon"
         onClick={() => setView("grid")}
         aria-label="Ver resultados en cuadrícula"
         aria-pressed={view === "grid"}
@@ -27,7 +27,7 @@ export function ViewToggle() {
       </Button>
       <Button
         variant={view === "list" ? "default" : "outline"}
-        size="icon-lg"
+        size="icon"
         onClick={() => setView("list")}
         aria-label="Ver resultados en lista"
         aria-pressed={view === "list"}
@@ -53,7 +53,7 @@ export function FiltersButton() {
   return (
     <Button
       variant="outline"
-      size="icon-lg"
+      size="icon"
       onClick={() => setFiltersOpen(true)}
       aria-label={filtersButtonLabel(activeFiltersCount)}
       title="Abrir filtros"

@@ -16,6 +16,11 @@ describe("menú del dashboard (T-22g5 AC-23)", () => {
     expect(panel).not.toContain("visible");
   });
 
+  it("AC-36: cerrado no se anuncia como diálogo modal (en escritorio es una barra lateral)", () => {
+    expect(html).not.toContain("aria-modal");
+    expect(html).not.toContain('role="dialog"');
+  });
+
   it("el botón dice a qué panel afecta y que está cerrado", () => {
     const button = html.match(/<button[^>]*>/)?.[0];
     expect(button).toContain('aria-label="Abrir menú"');

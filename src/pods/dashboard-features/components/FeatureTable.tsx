@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/common/components/ui/alert-dialog";
 import { SortableHead } from "@/common/components/SortableHead";
+import { cn } from "@/common/helpers/cn";
 import { nextSort } from "@/common/helpers/sort";
 import { FEATURE_NAME_MAX_LENGTH, parseFeatureName } from "../dashboard-features.schema";
 import { filterAndSortFeatures } from "../dashboard-features.table";
@@ -154,38 +155,44 @@ export function FeaturesTable({
               sortedFeatures.map((feature) => (
                 <TableRow key={feature.id}>
                   <TableCell className="font-medium">
-                    {editFeatureId === feature.id ? (
-                      // Enter envía de forma nativa; el botón Guardar de la otra celda se asocia con `form`.
-                      <form id={EDIT_FORM_ID} noValidate onSubmit={(e) => handleSaveEdit(e, feature)}>
-                        <Input
-                          ref={editInputRef}
-                          name="name"
-                          required
-                          maxLength={FEATURE_NAME_MAX_LENGTH}
-                          value={editFeatureName}
-                          onChange={(e) => {
-                            setEditFeatureName(e.target.value);
-                            setEditError(null);
-                          }}
-                          aria-label="Nombre de la característica"
-                          aria-invalid={editError !== null}
-                          aria-describedby={editError ? EDIT_ERROR_ID : undefined}
-                          readOnly={isSaving}
-                          autoFocus
-                        />
-                        {editError && (
-                          <p id={EDIT_ERROR_ID} className="mt-1 text-sm text-destructive-text">
-                            {editError}
-                          </p>
+                    {/* El nombre y el campo ocupan la misma celda de la rejilla y el nombre conserva su sitio al editar (oculto
+                        también al lector): la fila no cambia de alto aunque un nombre largo ocupe varias líneas. */}
+                    <div className="grid items-center *:col-start-1 *:row-start-1">
+                      <span
+                        className={cn(
+                          "flex min-h-11 items-center px-3 py-2 text-base wrap-break-word md:text-sm",
+                          editFeatureId === feature.id && "invisible",
                         )}
-                      </form>
-                    ) : (
-                      <Input
-                        value={feature.name || ""}
-                        onChange={() => {}}
-                        disabled
-                      />
-                    )}
+                      >
+                        {feature.name}
+                      </span>
+                      {editFeatureId === feature.id && (
+                        // Enter envía de forma nativa; el botón Guardar de la otra celda se asocia con `form`.
+                        <form id={EDIT_FORM_ID} noValidate onSubmit={(e) => handleSaveEdit(e, feature)}>
+                          <Input
+                            ref={editInputRef}
+                            name="name"
+                            required
+                            maxLength={FEATURE_NAME_MAX_LENGTH}
+                            value={editFeatureName}
+                            onChange={(e) => {
+                              setEditFeatureName(e.target.value);
+                              setEditError(null);
+                            }}
+                            aria-label="Nombre de la característica"
+                            aria-invalid={editError !== null}
+                            aria-describedby={editError ? EDIT_ERROR_ID : undefined}
+                            readOnly={isSaving}
+                            autoFocus
+                          />
+                          {editError && (
+                            <p id={EDIT_ERROR_ID} className="mt-1 text-sm text-destructive-text">
+                              {editError}
+                            </p>
+                          )}
+                        </form>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <FeatureRowActions
@@ -223,10 +230,7 @@ export function FeaturesTable({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive text-destructive-foreground"
-            >
+            <AlertDialogAction variant="destructive" onClick={confirmDelete}>
               Eliminar
             </AlertDialogAction>
           </AlertDialogFooter>

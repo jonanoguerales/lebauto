@@ -191,7 +191,7 @@ function ArrowButton({ direction, onClick }: { direction: CarouselDirection; onC
     <Button
       type="button"
       variant="outline"
-      size="icon-lg"
+      size="icon"
       onClick={onClick}
       className="pointer-events-auto touch-manipulation rounded-full shadow-sm"
     >

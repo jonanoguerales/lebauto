@@ -4,9 +4,10 @@ import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/common/helpers/cn"
+import { useMediaQuery } from "@/common/hooks/useMediaQuery"
 import { LayoutDashboard, Car, Menu, X, ListTodo, Zap } from "lucide-react" 
 import { Button } from "@/common/components/ui/button"
-import { useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 const navItems: { title: string; href: Route; icon: typeof LayoutDashboard }[] = [
   {
@@ -36,7 +37,12 @@ const navItems: { title: string; href: Route; icon: typeof LayoutDashboard }[] =
 export function Sidebar({ account }: { account: React.ReactNode }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+
+  // En escritorio el menú es una barra lateral fija: si la ventana se ensancha con él abierto, deja de ser modal.
+  const isDesktop = useMediaQuery("(min-width: 48rem)")
+  if (isDesktop && isOpen) setIsOpen(false)
 
   // El enlace pulsado se oculta con el menú: el foco vuelve al botón. En escritorio el botón no se ve y no hace nada.
   const closeMenu = () => {
@@ -44,8 +50,37 @@ export function Sidebar({ account }: { account: React.ReactNode }) {
     toggleRef.current?.focus()
   }
 
+  const toggleMenu = () => {
+    setIsOpen(!isOpen)
+    toggleRef.current?.focus() // Safari no enfoca un botón al pulsarlo.
+  }
+
+  const onEscape = useEffectEvent(closeMenu)
+
+  // Abierto es modal (guía navigation-drawer, panel que también es barra lateral: no puede ser un <dialog>). El resto del
+  // marco (enlace de salto y contenido) queda inerte y Escape lo cierra.
+  useEffect(() => {
+    if (!isOpen) return
+    const menu = menuRef.current
+    const behind = [...(menu?.parentElement?.children ?? [])].filter((element) => element !== menu)
+    behind.forEach((element) => element.toggleAttribute("inert", true))
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onEscape()
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown)
+      behind.forEach((element) => element.toggleAttribute("inert", false))
+    }
+  }, [isOpen])
+
   return (
-    <>
+    <div
+      ref={menuRef}
+      role={isOpen ? "dialog" : undefined}
+      aria-modal={isOpen || undefined}
+      aria-label={isOpen ? "Menú" : undefined}
+    >
       <div className="fixed top-0 left-0 z-40 w-full bg-background md:hidden flex items-center justify-between p-4 border-b">
         <div className="font-bold text-xl">Lebauto</div>
         <Button
@@ -56,7 +91,7 @@ export function Sidebar({ account }: { account: React.ReactNode }) {
           aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={isOpen}
           aria-controls="dashboard-menu"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={toggleMenu}
         >
           {isOpen ? <X /> : <Menu />}
         </Button>
@@ -95,6 +130,6 @@ export function Sidebar({ account }: { account: React.ReactNode }) {
           {account}
         </div>
       </div>
-    </>
+    </div>
   )
 }

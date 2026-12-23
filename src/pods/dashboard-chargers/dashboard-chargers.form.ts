@@ -62,3 +62,11 @@ export function addTag(tags: string[], rawTag: string): string[] {
   if (tag === "" || tags.includes(tag)) return tags;
   return [...tags, tag];
 }
+
+/**
+ * A qué control pasa el foco al quitar la etiqueta `removed` cuando quedan `remaining`: el botón de la siguiente o, si era
+ * la última, el de la anterior. El campo de texto va detrás de los botones, así que sin etiquetas es el 0.
+ */
+export function focusIndexAfterRemoval(removed: number, remaining: number): number {
+  return Math.max(0, Math.min(removed, remaining - 1));
+}

@@ -9,7 +9,7 @@ import { signOut } from "@/core/auth/sign-out";
 export function AccessDenied() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-6 text-center">
-      <ShieldX aria-hidden="true" className="size-12 text-destructive" />
+      <ShieldX aria-hidden="true" className="size-12 text-destructive-text" />
       <div className="max-w-md space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Acceso denegado</h1>
         <p className="text-muted-foreground">

@@ -1,4 +1,4 @@
-import { formatEuros } from "@/common/helpers/format-price";
+import { formatEuros, formatPrice } from "@/common/helpers/format-price";
 import type { ArrayFilterKey, CatalogFacetSource, FilterKey, FiltersData } from "./car-catalog.vm";
 
 // Lógica pura de los filtros del catálogo: opciones disponibles, etiquetas de «Tu búsqueda», qué quitar al
@@ -103,7 +103,7 @@ export function getActiveFilters(
     active.push({ type: "year", value: `Año: ${filters.minYear || 1990} - ${filters.maxYear || currentYear}` });
   }
   if (filters.minKm !== undefined || filters.maxKm !== undefined) {
-    active.push({ type: "km", value: `Km: ${filters.minKm || 0} - ${filters.maxKm || 500000}` });
+    active.push({ type: "km", value: `Km: ${formatPrice(filters.minKm || 0)} - ${formatPrice(filters.maxKm || 500000)}` });
   }
   pushEach(active, "bodyType", filters.bodyType);
   if (filters.doorFrom !== undefined || filters.doorTo !== undefined) {
@@ -121,7 +121,7 @@ export function getActiveFilters(
   if (filters.minEngineDisplacement !== undefined || filters.maxEngineDisplacement !== undefined) {
     active.push({
       type: "engineDisplacement",
-      value: `Capacidad: ${filters.minEngineDisplacement || 0} - ${filters.maxEngineDisplacement || 10000}`,
+      value: `Capacidad: ${formatPrice(filters.minEngineDisplacement || 0)} - ${formatPrice(filters.maxEngineDisplacement || 10000)}`,
     });
   }
   return active;

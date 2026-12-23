@@ -101,6 +101,7 @@ export function ImageManagerDialog({
   };
 
   const handleSave = async () => {
+    if (isSaving) return;
     setIsSaving(true);
     try {
       await onSave([...images]);
@@ -223,7 +224,8 @@ export function ImageManagerDialog({
           >
             Cancelar
           </Button>
-          <Button type="button" onClick={handleSave} disabled={isSaving || isUploading}>
+          {/* `aria-disabled` y no `disabled`: conserva el foco para reintentar si falla. */}
+          <Button type="button" onClick={handleSave} disabled={isUploading} aria-disabled={isSaving}>
             {isSaving ? "Guardando..." : "Guardar cambios"}
           </Button>
         </DialogFooter>

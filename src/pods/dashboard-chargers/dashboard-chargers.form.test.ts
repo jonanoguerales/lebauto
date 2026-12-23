@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chargerSchema } from "./dashboard-chargers.schema";
 import type { Charger } from "./dashboard-chargers.vm";
-import { addTag, getChargerFormDefaults, toChargerSaveData } from "./dashboard-chargers.form";
+import { addTag, focusIndexAfterRemoval, getChargerFormDefaults, toChargerSaveData } from "./dashboard-chargers.form";
 
 // T-01b.3 · AC-3 y AC-6: el diálogo de cargadores se monta de nuevo en cada apertura y rellena el
 // formulario con estos valores (antes los copiaba un efecto con form.reset).
@@ -93,5 +93,18 @@ describe("addTag (T-12c AC-25)", () => {
     const tags = ["WiFi"];
     expect(addTag(tags, "   ")).toBe(tags);
     expect(addTag(tags, " WiFi ")).toBe(tags);
+  });
+});
+
+// T-22f5 · AC-36: los controles son los botones de las etiquetas que quedan y, al final, el campo de texto.
+describe("focusIndexAfterRemoval (T-22f5 AC-36)", () => {
+  it("pasa a la etiqueta siguiente y, al quitar la última, a la anterior", () => {
+    expect(focusIndexAfterRemoval(0, 2)).toBe(0);
+    expect(focusIndexAfterRemoval(1, 2)).toBe(1);
+    expect(focusIndexAfterRemoval(2, 2)).toBe(1);
+  });
+
+  it("sin etiquetas, pasa al campo", () => {
+    expect(focusIndexAfterRemoval(0, 0)).toBe(0);
   });
 });

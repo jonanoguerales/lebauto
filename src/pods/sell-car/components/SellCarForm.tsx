@@ -158,7 +158,8 @@ export default function SellCarForm() {
             </div>
           </fieldset>
 
-          <SubmitButton pendingText="Enviando..." className="h-12 w-full text-base">
+          {/* El texto puede partirse: en una sola línea ensancha la página a 320 px. */}
+          <SubmitButton pendingText="Enviando..." className="h-auto min-h-12 w-full text-base whitespace-normal">
             Solicitar valoración gratuita
           </SubmitButton>
           <FormStatus state={state} isPending={isPending} />

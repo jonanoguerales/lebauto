@@ -20,9 +20,9 @@ interface CatalogResultsProps {
 //   1024 px, cuadrícula por debajo) y no hay salto al hidratar.
 // - Mientras llega otra página (filtro u orden con la transición de CatalogShell, o un enlace del listado como la
 //   paginación) pinta el skeleton encima del listado anterior, que conserva el alto.
-// - El listado y la paginación se vuelven a montar con cada búsqueda confirmada o cambio de vista (`key`): las tarjetas que llegan son
-//   nodos nuevos y el navegador no las cuenta como desplazamiento aunque un coche cambie de sitio (antes, CLS 0,3–0,43
-//   al ordenar con respuestas lentas). El foco se devuelve al enlace de página que se pulsó.
+// - El listado y la paginación se vuelven a montar con cada búsqueda confirmada o cambio de vista (`key`): las tarjetas
+//   que llegan son nodos nuevos y el navegador no las cuenta como desplazamiento aunque un coche cambie de sitio (antes,
+//   CLS 0,3–0,43 al ordenar con respuestas lentas). El foco se devuelve al enlace de página que se pulsó.
 export function CatalogResults({ children, pagination, skeleton }: CatalogResultsProps) {
   const { view } = useCatalogUi();
   const { isPending: routerPending } = useCatalogNavigation();
@@ -41,6 +41,7 @@ export function CatalogResults({ children, pagination, skeleton }: CatalogResult
 
   // También acaba al salir del catálogo: Next conserva la página oculta con su estado (`<Activity>`) y, si falla la red,
   // hace una navegación completa de la que el navegador puede volver con la página tal como estaba (`persisted`).
+  // El enlace pulsado también se olvida: si no, al volver el foco saltaría solo a la paginación.
   useLayoutEffect(() => {
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) setLinkPending(false);
@@ -49,6 +50,7 @@ export function CatalogResults({ children, pagination, skeleton }: CatalogResult
     return () => {
       window.removeEventListener("pageshow", onPageShow);
       setLinkPending(false);
+      pressedPage.current = null;
     };
   }, []);
 

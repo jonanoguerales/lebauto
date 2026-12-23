@@ -51,6 +51,8 @@ export function ChargerFormDialog({
     defaultValues: getChargerFormDefaults(charger),
   });
 
+  const isSaving = isProcessing || form.formState.isSubmitting;
+
   const handleImageFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -97,6 +99,12 @@ export function ChargerFormDialog({
     }
   };
 
+  // Mientras se guarda, un segundo envío (clic o Enter) se descarta: el botón no se desactiva de verdad.
+  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    if (isSaving) return event.preventDefault();
+    void form.handleSubmit(onSubmit)(event);
+  };
+
   return (
     <Dialog open={open} onOpenChange={(isOpen) => {
         if (!isOpen) {
@@ -114,7 +122,7 @@ export function ChargerFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form noValidate onSubmit={(event) => form.handleSubmit(onSubmit)(event)} className="space-y-6 py-4">
+          <form noValidate onSubmit={handleFormSubmit} className="space-y-6 py-4">
             <BasicSection control={form.control} />
             <ImageSection
               control={form.control}
@@ -138,7 +146,8 @@ export function ChargerFormDialog({
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isProcessing || form.formState.isSubmitting}>
+              {/* `aria-disabled` y no `disabled`: conserva el foco para reintentar si falla. */}
+              <Button type="submit" aria-disabled={isSaving}>
                 {isProcessing ? "Guardando..." : charger ? "Actualizar Cargador" : "Crear Cargador"}
               </Button>
             </DialogFooter>

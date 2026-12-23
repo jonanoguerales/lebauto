@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/common/helpers/cn"
+import { useReturnFocus } from "@/common/hooks/useReturnFocus"
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
@@ -52,10 +53,14 @@ function DialogContent({
   children,
   showCloseButton = true,
   onInteractOutside,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const returnFocus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus })
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -72,6 +77,7 @@ function DialogContent({
           const target = event.detail.originalEvent.target
           if (target instanceof Element && target.closest("[data-sonner-toaster]")) event.preventDefault()
         }}
+        {...returnFocus}
         {...props}
       >
         {children}

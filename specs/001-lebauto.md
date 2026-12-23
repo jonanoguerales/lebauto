@@ -128,6 +128,9 @@ contra estos criterios en las zonas que toque.
 ### Transversales
 - AC-30 Navbar con menú móvil y footer en todas las páginas públicas.
 - AC-31 Sin scroll horizontal a 375 px y sin bloquear el zoom.
+- AC-36 **[mejora]** Accesibilidad: todo se puede usar con teclado; controles con nombre accesible y al menos 44 px de
+  alto; al abrir un diálogo o menú modal lo de detrás no es alcanzable, Escape lo cierra y el foco vuelve a quien lo
+  abrió (o a un elemento lógico si ya no existe); texto con contraste de 4,5:1 en claro y oscuro.
 - AC-32 Imágenes optimizadas (`next/image`) desde el bucket de Supabase Storage.
 - AC-34 **[mejora]** El catálogo filtra también por estado del vehículo (`condition`: Ocasión, Seminuevo, KM0…),
   con el parámetro `condition` en la URL (varios valores con coma, O dentro del filtro, Y con el resto). En la portada,

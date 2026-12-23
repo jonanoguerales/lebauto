@@ -205,7 +205,7 @@ Al terminar cada fase:
 - [x] T-21 Formularios React 19 (useActionState, sin JS)
   - [x] T-21a Contacto
   - [x] T-21b Vender tu coche
-- [ ] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
+- [x] T-22 ViewTransition, motion, Modern Web Guidance, imágenes
   - [x] T-22a Movimiento global: spinners y skeletons, reduced motion, scrollbar, «Saltar al contenido», fundido de la ficha
   - [x] T-22b Portada: testimonios, carrusel sin JS y sin salto, imágenes
   - [x] T-22c Navbar y footer: CLS al hacer scroll, teclado del menú, enlaces sociales, indicador de navegación
@@ -222,12 +222,12 @@ Al terminar cada fase:
     - [x] T-22g3 Datos técnicos en la base de datos y en la ficha
     - [x] T-22g4 Datos técnicos en el formulario de vehículos del dashboard
     - [x] T-22g5 Dashboard: vaciar datos eléctricos, editar características, decimales con coma, menú móvil cerrado
-  - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
+  - [x] T-22f Controles de 44 px en `ui/` y restos del dashboard
     - [x] T-22f1 `ui/`: controles de 44 px, borde de campos visible, quitar `carousel`/`embla`; dashboard
     - [x] T-22f2 Fallos de red: páginas de error en español y formularios que no pierden lo escrito
     - [x] T-22f3 Tarjetas y ficha: nota de la cuota, textos del distintivo, visor, `<article>`
     - [x] T-22f4 Páginas públicas: menú móvil, catálogo, portada, skeletons y ficha a 320 px
-    - [ ] T-22f5 Limpieza de `ui/` y dashboard: componentes sin uso, foco al cerrar diálogos, menú móvil abierto
+    - [x] T-22f5 Limpieza de `ui/` y dashboard: componentes sin uso, foco al cerrar diálogos, menú móvil abierto
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)
 - [ ] T-24 IA (core/ai, /api/chat seguro, reindexado)
 - [ ] T-25 Seguridad (escapado emails, honeypot, límites, console.log, env)

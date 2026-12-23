@@ -62,6 +62,7 @@ export function FeaturesManagerDialog({
   // Formulario propio (funciona con Enter): el error del nombre sale junto al campo y el foco vuelve a él.
   const handleAddNewFeature = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isCreating) return;
     const form = event.currentTarget;
     const input = form.elements.namedItem("name") as HTMLInputElement;
     const parsed = parseFeatureName(input.value);
@@ -95,6 +96,7 @@ export function FeaturesManagerDialog({
   };
 
   const handleSave = async () => {
+    if (isSaving) return;
     setIsSaving(true);
     try {
       await onSave(selectedFeatures);
@@ -159,7 +161,7 @@ export function FeaturesManagerDialog({
                 <Button type="button" variant="outline" onClick={() => setIsAddingFeature(false)} disabled={isCreating}>
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={isCreating}>
+                <Button type="submit" aria-disabled={isCreating}>
                   {isCreating ? "Añadiendo..." : "Añadir"}
                 </Button>
               </div>
@@ -235,7 +237,8 @@ export function FeaturesManagerDialog({
           >
             Cancelar
           </Button>
-          <Button type="button" onClick={handleSave} disabled={isSaving}>
+          {/* `aria-disabled` y no `disabled`: conserva el foco para reintentar si falla. */}
+          <Button type="button" onClick={handleSave} aria-disabled={isSaving}>
             {isSaving ? "Guardando..." : "Guardar cambios"}
           </Button>
         </DialogFooter>

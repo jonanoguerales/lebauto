@@ -90,11 +90,11 @@ describe("getActiveFilters", () => {
     ).toEqual([
       "Precio: 0\u00a0€ - 20.000\u00a0€",
       "Año: 2015 - 2026",
-      "Km: 1000 - 500000",
+      "Km: 1000 - 500.000",
       "Puertas: 2 - 3",
       "Plazas: 4 - 5",
       "Potencia: 0 - 200",
-      "Capacidad: 1600 - 10000",
+      "Capacidad: 1600 - 10.000",
     ]);
   });
 

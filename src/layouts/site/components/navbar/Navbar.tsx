@@ -67,7 +67,7 @@ function ContactButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button asChild size="icon-lg" variant="ghost">
+        <Button asChild size="icon" variant="ghost">
           <a
             href={href}
             aria-label={external ? `${label} (se abre en una pestaña nueva)` : label}

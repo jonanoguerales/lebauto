@@ -95,7 +95,7 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
           {isSmallScreen && (isCompactMode || hasNavigated) && (
             <Button
               variant="ghost"
-              size="icon-lg"
+              size="icon"
               onClick={() => setIsCompactMode(!isCompactMode)}
               aria-label={isCompactMode ? "Expandir chat" : "Minimizar chat"}
               className="focus-visible:ring-foreground"
@@ -103,7 +103,7 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
               <ChevronsDownUp aria-hidden="true" className={cn("h-4 w-4 text-gray-600 dark:text-gray-300", isCompactMode && "rotate-180")} />
             </Button>
           )}
-          <Button variant="ghost" size="icon-lg" onClick={close} aria-label="Cerrar chat" className="focus-visible:ring-foreground">
+          <Button variant="ghost" size="icon" onClick={close} aria-label="Cerrar chat" className="focus-visible:ring-foreground">
             <XIcon aria-hidden="true" className="h-4 w-4 text-gray-600 dark:text-gray-300" />
           </Button>
         </div>

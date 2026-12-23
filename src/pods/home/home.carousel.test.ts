@@ -7,7 +7,7 @@ import {
   targetSlideIndex,
 } from "./home.carousel";
 
-// T-22b · AC-1 / AC-31 (specs/001-lebauto.md): carruseles de la portada con scroll nativo y testimonios que se
+// T-22b · AC-1 / AC-36 (specs/001-lebauto.md): carruseles de la portada con scroll nativo y testimonios que se
 // pueden pausar (D-23, D-24, WCAG 2.2.2).
 describe("nearestSlideIndex (AC-1)", () => {
   const offsets = [0, 320, 640, 960];

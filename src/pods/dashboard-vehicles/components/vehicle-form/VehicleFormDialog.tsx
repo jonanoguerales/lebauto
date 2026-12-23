@@ -67,6 +67,12 @@ export function VehicleFormDialog({
     form.setFocus(first.field);
   };
 
+  // Mientras se guarda, un segundo envío (clic o Enter) se descarta: el botón no se desactiva de verdad.
+  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    if (isSaving) return event.preventDefault();
+    void form.handleSubmit(onSave, onInvalid)(event);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -81,7 +87,7 @@ export function VehicleFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form noValidate onSubmit={form.handleSubmit(onSave, onInvalid)} className="space-y-6">
+          <form noValidate onSubmit={handleFormSubmit} className="space-y-6">
             <Tabs value={tab} onValueChange={(value) => setTab(value as VehicleFormTab)} className="w-full">
               <TabsList className="grid grid-cols-2 mb-4 sm:grid-cols-4">
                 <TabsTrigger value="general">General</TabsTrigger>
@@ -126,7 +132,8 @@ export function VehicleFormDialog({
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSaving}>
+              {/* `aria-disabled` y no `disabled`: conserva el foco para reintentar si falla. */}
+              <Button type="submit" aria-disabled={isSaving}>
                 {isSaving ? "Guardando..." : "Guardar"}
               </Button>
             </DialogFooter>

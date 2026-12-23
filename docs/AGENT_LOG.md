@@ -501,3 +501,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Decisión del Orquestador: retirar la intercepción (dependía de interioridades de Next) y aceptar la página de error del navegador
 - Vuelta 2 · Develop: `CatalogResults` reinicia su espera al cambiar de búsqueda o de vista y al salir de la página; foco conservado al paginar · Testing: PASS
 - Commit: 1d05b4a
+
+## T-22f5 · Dashboard y `ui/`: foco de los diálogos, menú móvil, contraste y limpieza
+- Spec: specs/001-lebauto.md (AC-36 nuevo, AC-20 a AC-31) · directrices D-20 a D-26, D-28, D-31
+- Vuelta 1 · Develop: menú móvil modal con `inert` y Escape, `useReturnFocus` común en `Dialog`/`AlertDialog`, foco en `InputTags`, `--destructive` a 5,89:1, cinco `ui/` sin uso borrados, `/gestion-de-venta` sin scroll a 320 px · Testing: FAIL (D-33/AC-36: en WebKit con ratón el foco vuelve a `<main>` y no al botón; D-31: `currentOpener` sin tests)
+- Vuelta 2 · Develop: `currentOpener` corregido y con tests, `aria-disabled` al guardar, «Eliminar» de confirmación en rojo · Testing: PASS (WebKit real con ratón nativo)
+- Commit: pendiente
