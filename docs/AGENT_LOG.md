@@ -455,4 +455,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-9 mejora T-22g, AC-16, AC-17, AC-18) · directrices D-03, D-12, D-15, D-20, D-21, D-23, D-26, D-28
 - Vuelta 1 · Develop: Server Action propia del pod (solo viaja el slug; el coche se lee en el servidor), plantilla `car-lead` y `escapeHtml` en `core/mail`, motivo en un `<select>` al que llevan por ancla «Email», «Reservar cita» y «QUIERO ESTA FINANCIACIÓN», «Llamar» con `tel:`; funciona sin JavaScript · Testing: PASS (POST manipulados, cabeceras del correo, reinicio tras el éxito con acción simulada)
 - Envío real de correo sin probar. Fallo de red al enviar (heredado, también en `/contacto`) → PENDIENTES
-- Commit: pendiente
+- Commit: 280b663
