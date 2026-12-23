@@ -462,4 +462,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Orquestador: datos publicados de los 10 modelos (fabricantes, EPA y bases especializadas), con discrepancias anotadas en PENDIENTES
 - Vuelta 1 · Develop: migración 0007 (11 columnas opcionales con CHECK y datos de los 12 coches), mismos valores en el seed con sus fuentes; `car-detail.specs.ts` como único origen de los dos bloques; lo que falta no se muestra; fuera los rellenos de concesionario y mapa · Testing: PASS
 - 0007 aplicada; RLS 57/57, build y cuatro fichas comprobadas con la base de datos real
-- Commit: pendiente
+- Commit: 297d7e1
