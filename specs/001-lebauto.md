@@ -95,6 +95,13 @@ contra estos criterios en las zonas que toque.
   no se pierde al elegir una opción, los errores se asocian al campo y todos los controles miden al menos 44 px.
 - AC-20 Los flujos que capturan datos (vender coche, valoración por teléfono, llamada de soporte, email de soporte)
   envían el lead por email igual que los formularios.
+- AC-38 **[mejora]** Chatbot sin callejones: toda opción lleva a un paso que existe y ningún flujo acaba en error.
+  - Renting pide nombre y teléfono, envía la petición de llamada y da las gracias. El email es opcional en las llamadas.
+  - «Ver coches…», las búsquedas y las recomendaciones abren el catálogo con filtros válidos y el chat sigue disponible.
+  - «Atrás» vuelve a la pregunta anterior, sin duplicar mensajes ni perder pasos.
+  - Las respuestas frecuentes se encuentran con y sin tildes, y dicen lo mismo que la web (garantía de 3 años, horarios de las
+    sedes). No hay respuestas simuladas.
+  - Una petición no se envía dos veces, aunque se cierre y se reabra el chat; lo escrito sin enviar no se pierde al cerrarlo.
 - AC-21 **[mejora]** `/api/chat` (asistente con RAG) valida la entrada, tiene límite de peticiones y no devuelve
   errores internos. Se decidirá con el humano si se conecta a la interfaz.
 

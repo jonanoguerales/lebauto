@@ -10,6 +10,7 @@ import {
   supportEmailCompanyEmail,
   supportEmailClientEmail,
 } from "@/core/mail";
+import { callbackLeadSchema } from "../chatbot.schema";
 import type { UserData } from "../chatbot.vm";
 
 // Leads del chatbot (AC-20): tasación en el chat, tasación por teléfono y soporte (llamada y email).
@@ -26,10 +27,7 @@ export async function submitSellCarChatLead(userData: UserData) {
     !userData.kilometers ||
     !userData.fuel
   ) {
-    console.error(
-      "Faltan datos en el lead del chatbot para la tasación:",
-      userData
-    );
+    console.error("Faltan datos en el lead del chatbot para la tasación.");
     return { success: false, incomplete: true, message: "Faltan datos del lead." };
   }
 
@@ -56,7 +54,7 @@ export async function submitSellCarChatLead(userData: UserData) {
 
 export async function submitPhoneValuationLead(userData: UserData) {
   if (!userData.name || !userData.phone || !userData.brand || !userData.model) {
-    console.error("Faltan datos en el lead de tasación telefónica:", userData);
+    console.error("Faltan datos en el lead de tasación telefónica.");
     return { success: false, incomplete: true, message: "Faltan datos del lead." };
   }
 
@@ -84,21 +82,17 @@ export async function submitPhoneValuationLead(userData: UserData) {
 
 // --- ACCIÓN PARA SOPORTE - SOLICITUD DE LLAMADA (LISTA PARA PRODUCCIÓN) ---
 export async function submitSupportCallbackLead(userData: UserData) {
-    if (!userData.name || !userData.phone || !userData.email || !userData.userQuestion) {
-        console.error("Error en Server Action: Faltan datos en el lead de soporte por llamada.", { userName: userData.name });
+    const lead = callbackLeadSchema.safeParse(userData);
+    if (!lead.success) {
+        console.error("Error en Server Action: Faltan datos en el lead de soporte por llamada.");
         return { success: false, incomplete: true, message: "Faltan datos para procesar la solicitud." };
     }
 
     try {
-        const data = {
-            name: userData.name,
-            phone: userData.phone,
-            email: userData.email,
-            userQuestion: userData.userQuestion,
-        };
+        const { data } = lead;
         await Promise.all([
             sendCompanyMail(supportCallbackCompanyEmail(data)),
-            sendMail({ to: data.email, ...supportCallbackClientEmail(data) }),
+            data.email && sendMail({ to: data.email, ...supportCallbackClientEmail(data) }),
         ]);
         return { success: true };
 
@@ -111,7 +105,7 @@ export async function submitSupportCallbackLead(userData: UserData) {
 // --- ACCIÓN PARA SOPORTE - CONSULTA POR EMAIL (LISTA PARA PRODUCCIÓN) ---
 export async function submitSupportEmailLead(userData: UserData) {
     if (!userData.name || !userData.email || !userData.userQuestion) {
-        console.error("Error en Server Action: Faltan datos en el lead de soporte por email.", { userName: userData.name });
+        console.error("Error en Server Action: Faltan datos en el lead de soporte por email.");
         return { success: false, incomplete: true, message: "Faltan datos para procesar la solicitud." };
     }
 

@@ -1,5 +1,6 @@
 import { Clock, MapPin, Phone } from "lucide-react";
-import { mainLocation, mainPhoneHref } from "@/core/business/locations";
+import { mainLocation, mainOpeningHours, mainPhoneHref } from "@/core/business/locations";
+import { CAR_WARRANTY } from "@/core/business/warranty";
 import type { ContactDetail, ContactFaqItem } from "./contact.vm";
 
 // Contenido estático de la página de contacto (AC-14): no hay datos remotos, por eso no hay container.
@@ -27,14 +28,14 @@ export const contactDetails: ContactDetail[] = [
   {
     icon: Clock,
     title: "Horario",
-    lines: ["Lunes a Viernes: 9:00 - 20:00", "Sábados: 10:00 - 14:00", "Domingos: Cerrado"],
+    lines: mainOpeningHours,
   },
 ];
 
 export const contactFaqItems: ContactFaqItem[] = [
   {
     question: "¿Cuál es el horario de apertura del concesionario?",
-    answer: "Nuestro concesionario está abierto de lunes a viernes de 9:00 a 20:00 horas, los sábados de 10:00 a 14:00 horas. Los domingos permanecemos cerrados.",
+    answer: `Este es el horario de nuestro concesionario de ${mainLocation.city}: ${mainOpeningHours.join(". ")}.`,
   },
   {
     question: "¿Necesito cita previa para ver un vehículo?",
@@ -46,7 +47,7 @@ export const contactFaqItems: ContactFaqItem[] = [
   },
   {
     question: "¿Cuánto tiempo de garantía tienen los vehículos de segunda mano?",
-    answer: "Todos nuestros vehículos de segunda mano incluyen una garantía mínima de 12 meses, ampliable a 24 meses. La garantía cubre las piezas y mano de obra en caso de avería mecánica o eléctrica.",
+    answer: `Todos nuestros vehículos de segunda mano incluyen una garantía de ${CAR_WARRANTY}. La garantía cubre las piezas y mano de obra en caso de avería mecánica o eléctrica.`,
   },
   {
     question: "¿Realizáis tasación de vehículos para compra o cambio?",

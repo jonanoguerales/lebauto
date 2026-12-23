@@ -1,43 +1,22 @@
-import type { ChatStep } from '../chatbot.vm';
+import { catalogSearchHref } from "@/common/helpers/catalog-search";
+import { readCatalogSearch } from "../chatbot.lookup";
+import { describeCatalogSearch, refineCatalogSearch } from "../chatbot.search";
+import { CHAT_STAYS } from "../chatbot.text";
+import { required } from "../chatbot.validation";
+import type { ChatStep, UserData } from "../chatbot.vm";
 
-const parseBuyCarQueryToFilters = (query: string, existingFiltersString?: string): string => {
-  const lowerQuery = query.toLowerCase();
-  const currentParams = new URLSearchParams(existingFiltersString?.startsWith("?") ? existingFiltersString.substring(1) : existingFiltersString || "");
-  const filtersFromParams: Record<string, string | string[]> = {};
-  currentParams.forEach((value,key) => { filtersFromParams[key] = value; }); 
-
-  const newFilters: Record<string, string> = {}; 
-  
-  const fuelKeywords: Record<string, string> = { "electrico": "Eléctrico", "eléctrico": "Eléctrico", "diesel": "Diésel", "diésel": "Diésel", "gasolina": "Gasolina" };
-  for (const keyword in fuelKeywords) { if (lowerQuery.includes(keyword)) newFilters.fuel = fuelKeywords[keyword]; }
-
-  const bodyTypeKeywords: Record<string, string> = { "suv": "SUV", "berlina": "Berlina", "compacto": "Compacto" };
-  for (const keyword in bodyTypeKeywords) { if (lowerQuery.includes(keyword)) newFilters.bodyType = bodyTypeKeywords[keyword]; }
-  
-  const colorKeywords: Record<string, string> = { "rojo": "Rojo", "negro": "Negro", "blanco": "Blanco", "azul": "Azul", "gris": "Gris / Plata"};
-  for (const keyword in colorKeywords) { if (lowerQuery.includes(keyword)) newFilters.color = colorKeywords[keyword]; }
-
-  const priceMatch = lowerQuery.match(/(?:menos de|hasta|presupuesto)\s*(\d+)/i);
-  if (priceMatch && priceMatch[1]) newFilters.maxPrice = priceMatch[1];
-  
-  const knownBrands = ["audi", "bmw", "mercedes", "tesla", "seat", "peugeot", "renault"];
-  for (const brand of knownBrands) { if (lowerQuery.includes(brand)) { newFilters.brand = brand.charAt(0).toUpperCase() + brand.slice(1); break; } }
-  
-  const combinedFilters = { ...filtersFromParams, ...newFilters };
-
-  let queryString = "";
-  for (const key in combinedFilters) {
-    const value = combinedFilters[key];
-    queryString += `${key}=${encodeURIComponent(String(value))}&`;
-  }
-  return queryString.endsWith('&') ? queryString.slice(0, -1) : queryString;
-};
+function searchResultMessage({ searchUnderstood, catalogSearch }: UserData): string {
+  const filters = describeCatalogSearch(catalogSearch);
+  if (searchUnderstood) return `Te enseño en el catálogo los coches con estos filtros: ${filters}. ${CHAT_STAYS}`;
+  return `No he reconocido ninguna marca, modelo, tipo, combustible, color ni precio en lo que has escrito, así que ${
+    filters ? `dejo la búsqueda como estaba: ${filters}` : "te enseño todo el catálogo"
+  }. ${CHAT_STAYS}`;
+}
 
 export const buyCarFlowSteps: Record<string, ChatStep> = {
   buyCar_start: {
     id: 'buyCar_start',
     message: '¡Genial que quieras comprar un coche! ¿Tienes algún modelo o tipo en mente, o prefieres que te ayude a encontrar uno?',
-    action: async () => ({ formSubmitted: false }),
     options: [
       { label: 'Tengo una idea', nextStepId: 'buyCar_askPreferences', value: 'buy_have_idea'},
       { label: 'Ayúdame a elegir', nextStepId: 'recommend_start', value: 'buy_need_help_choosing'},
@@ -45,77 +24,84 @@ export const buyCarFlowSteps: Record<string, ChatStep> = {
       { label: 'Ver todo el catálogo', nextStepId: 'showAllCarsCatalog', value: 'buy_see_all'},
       { label: 'Volver', nextStepId: 'start', value: 'back_to_main_from_buy'}
     ],
-    previousStepId: 'start'
   },
   buyCar_askPreferences: {
     id: 'buyCar_askPreferences',
     message: 'Perfecto. Dime qué características buscas (ej: marca, tipo, presupuesto, color, combustible...).',
     isUserInput: true,
-    inputPlaceholder: 'Ej: SUV negro diésel hasta 25000€',
-    action: async (input, userData) => {
-        const parsedQueryString = parseBuyCarQueryToFilters(input); 
-        return { 
-            userSearchQuery: input,
-            parsedFiltersForCatalog: parsedQueryString
-        };
+    inputPlaceholder: 'Ej: berlina negra diésel hasta 25.000 €',
+    validation: required("Escribe qué coche buscas."),
+    action: async (input) => {
+      const catalogSearch = await readCatalogSearch(input);
+      return { catalogSearch, searchUnderstood: Object.keys(catalogSearch).length > 0 };
     },
     nextStepIdAfterInput: 'buyCar_showFilteredCatalog',
-    previousStepId: 'buyCar_start'
   },
   buyCar_showFilteredCatalog: {
     id: 'buyCar_showFilteredCatalog',
-    message: (userData) => 
-        `Entendido. Buscando coches con características similares a: "${userData.userSearchQuery || 'tus preferencias'}". Te mostraré lo que encuentre.`,
-    navigateTo: (userData) => 
-        `/coches-segunda-mano${userData.parsedFiltersForCatalog ? `?${userData.parsedFiltersForCatalog}` : ''}`,
+    message: searchResultMessage,
+    navigateTo: (userData) => catalogSearchHref(userData.catalogSearch),
     options: [
         {label: 'Refinar búsqueda', nextStepId: 'buyCar_refineSearch', value: 'refine_search'},
         {label: 'Ayuda para elegir (guiado)', nextStepId: 'recommend_start', value: 'go_to_recommendation_flow'},
         {label: 'Volver a opciones de compra', nextStepId: 'buyCar_start', value: 'back_to_buy_options'}
     ],
-    previousStepId: 'buyCar_askPreferences'
   },
   buyCar_refineSearch: {
     id: 'buyCar_refineSearch',
-    message: (userData) => `De acuerdo. Búsqueda actual: "${userData.userSearchQuery || 'ninguna'}". ¿Qué quieres cambiar o añadir?`,
-    isUserInput: true, inputPlaceholder: 'Ej: añadir "automático"',
+    message: ({ catalogSearch }) =>
+      `De acuerdo. Ahora ves: ${describeCatalogSearch(catalogSearch) || "todo el catálogo"}. ¿Qué quieres cambiar o añadir?`,
+    isUserInput: true,
+    inputPlaceholder: 'Ej: automático',
+    validation: required("Escribe qué quieres cambiar."),
     action: async (input, userData) => {
-        const newParsedQueryString = parseBuyCarQueryToFilters(input, userData.parsedFiltersForCatalog);
-        return { 
-            userSearchQuery: `${userData.userSearchQuery || ''}; refinado con: ${input}`,
-            parsedFiltersForCatalog: newParsedQueryString 
-        };
+      const added = await readCatalogSearch(input);
+      if (Object.keys(added).length === 0) return { searchUnderstood: false };
+      return {
+        searchUnderstood: true,
+        catalogSearch: refineCatalogSearch(userData.catalogSearch ?? {}, added),
+      };
     },
     nextStepIdAfterInput: 'buyCar_showFilteredCatalog',
-    previousStepId: 'buyCar_showFilteredCatalog' 
   },
-  askName_buyCar: {
-    id: 'askName_buyCar', message: 'Si quieres que un asesor te ayude personalmente, ¿cuál es tu nombre?',
-    isUserInput: true, inputType: 'text', inputPlaceholder: 'Nombre completo',
-    action: async (input, userData) => ({ name: input, initialOption: userData.initialOption || 'comprar_coche' }),
-    nextStepIdAfterInput: 'askEmail_buyCar',
-    previousStepId: 'buyCar_start',
+  showElectricCarsCatalog: {
+    id: 'showElectricCarsCatalog',
+    message: `¡Claro! Te enseño nuestros coches eléctricos. ${CHAT_STAYS}`,
+    navigateTo: catalogSearchHref({ fuel: "Eléctrico" }),
+    options: [
+        {label: '¿Qué características tienen?', nextStepId: 'askAboutElectricFeatures'},
+        {label: 'Volver', nextStepId: 'buyCar_start'}
+    ],
   },
-  askEmail_buyCar: { 
-    id: 'askEmail_buyCar', message: (userData) => `Gracias ${userData.name || ''}. ¿Y tu email?`,
-    isUserInput: true, inputType: 'email', inputPlaceholder: 'tu@email.com',
-    validation: (input) => (!/^\S+@\S+\.\S+$/.test(input) ? 'Email inválido.' : null),
-    action: async (input) => ({ email: input }),
-    nextStepIdAfterInput: 'askPhone_buyCar',
-    previousStepId: 'askName_buyCar',
+  showAllCarsCatalog: {
+    id: 'showAllCarsCatalog',
+    message: `Perfecto, aquí tienes todos nuestros coches. ${CHAT_STAYS}`,
+    navigateTo: catalogSearchHref(),
+    options: [
+        {label: '¿Buscas algo específico?', nextStepId: 'buyCar_askPreferences'},
+        {label: 'Volver', nextStepId: 'buyCar_start'}
+    ],
   },
-  askPhone_buyCar: {
-    id: 'askPhone_buyCar', message: (userData) => `Perfecto ${userData.name || ''}. ¿Tu teléfono?`,
-    isUserInput: true, inputType: 'tel', inputPlaceholder: '+34...',
-    validation: (input) => (!/^\+?[0-9\s-]{7,15}$/.test(input) ? 'Teléfono inválido.' : null),
-    action: async (input) => ({ phone: input }),
-    nextStepIdAfterInput: 'thankYou_buyCar',
-    previousStepId: 'askEmail_buyCar',
+  askAboutElectricFeatures: {
+    id: 'askAboutElectricFeatures',
+    message: 'La autonomía y la carga dependen del modelo, y están en la ficha de cada coche. ¿Qué modelo te interesa?',
+    isUserInput: true,
+    inputPlaceholder: 'Ej: Tesla Model 3...',
+    validation: required("Escribe el modelo que te interesa."),
+    action: async (input) => {
+      const found = await readCatalogSearch(input);
+      const searchUnderstood = Object.keys(found).length > 0;
+      return { searchQuery: input, searchUnderstood, catalogSearch: searchUnderstood ? found : { fuel: "Eléctrico" } };
+    },
+    nextStepIdAfterInput: 'provideSpecificModelInfo',
   },
-  thankYou_buyCar: {
-    id: 'thankYou_buyCar', message: (userData) => `¡Gracias ${userData.name || ''}! Un asesor te contactará sobre tu interés en comprar un coche.`,
-    options: [ { label: 'Tengo otra duda', nextStepId: 'start' }, { label: 'Finalizar chat', nextStepId: 'endChat' } ],
-    endFlow: true, previousStepId: 'askPhone_buyCar',
-    action: async (input, userData) => { console.log("Lead Compra Coche (contacto):", userData); return {}; }
+  provideSpecificModelInfo: {
+    id: 'provideSpecificModelInfo',
+    message: ({ searchQuery, searchUnderstood, catalogSearch }) =>
+      searchUnderstood
+        ? `Te enseño en el catálogo los coches con estos filtros: ${describeCatalogSearch(catalogSearch)}. Abre la ficha de un coche para ver su autonomía y su carga. ${CHAT_STAYS}`
+        : `No he reconocido ningún modelo en «${searchQuery}», así que te enseño todos los eléctricos. ${CHAT_STAYS}`,
+    navigateTo: (userData) => catalogSearchHref(userData.catalogSearch),
+    options: [ {label: 'Gracias', nextStepId: 'start'}, {label: 'Buscar otro', nextStepId: 'askAboutElectricFeatures'} ],
   },
 };

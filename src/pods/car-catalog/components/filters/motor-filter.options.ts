@@ -1,3 +1,5 @@
+import { CATALOG_VALUES } from "@/common/helpers/catalog-search";
+
 // Opciones fijas del filtro «Motor» y cómo se rotulan. Sacadas de MotorFilter en T-07b sin cambiarlas.
 
 export interface PowerOption {
@@ -11,17 +13,8 @@ export interface DisplacementOption {
   last?: boolean;
 }
 
-export const transmissions = ["Manual", "Automático", "CVT", "DSG / Doble embrague"];
-export const fuels = [
-  "Diésel",
-  "Gasolina",
-  "Eléctrico",
-  "Híbrido",
-  "Híbrido enchufable",
-  "Gas licuado (GLP)",
-  "Gas natural (GNC)",
-  "Otros",
-];
+export const transmissions = CATALOG_VALUES.transmission;
+export const fuels = CATALOG_VALUES.fuel;
 export const envTags = [
   {
     value: "CERO",

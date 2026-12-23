@@ -46,7 +46,7 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
   }, [isChatInitialized]);
 
   // Estado ajustado durante el render (sin efectos): cuando el flujo del chat navega a otra página, en móvil se
-  // compacta el popup para dejar ver la página. Al cerrar, el popup se desmonta y el modo compacto se reinicia.
+  // compacta el popup para dejar ver la página, y en todos los tamaños el fondo deja de desenfocarla. Al cerrar, el popup se desmonta y el modo compacto se reinicia.
   if (chatFlow[currentStepId]?.navigateTo && !hasNavigated) {
     if (isSmallScreen) {
       setIsCompactMode(true);
@@ -67,7 +67,7 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
       aria-labelledby={CHAT_TITLE_ID}
       aria-describedby={CHAT_QUESTION_ID}
       closedby="any"
-      className={`${CHAT_POPUP_FRAME} ${chatPopupHeightClass(isCompactMode)} open:flex backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/30 backdrop:backdrop-blur-xs`}
+      className={`${CHAT_POPUP_FRAME} ${chatPopupHeightClass(isCompactMode)} open:flex backdrop:overflow-hidden backdrop:overscroll-contain ${hasNavigated ? "backdrop:bg-black/10" : "backdrop:bg-black/30 backdrop:backdrop-blur-xs"}`}
       onClose={onClose}
       onKeyDown={(event) => {
         // Las capas de Radix de la página (p. ej. un tooltip que se está cerrando) cancelan Escape en `document`

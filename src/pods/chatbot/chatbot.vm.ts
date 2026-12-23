@@ -1,15 +1,17 @@
+import type { Route } from "next";
+import type { CatalogSearch } from "@/common/helpers/catalog-search";
+
 export interface UserData {
   name?: string;
   email?: string;
   phone?: string;
-  initialOption?: string; 
   faqAnswer?: string | null;
-  userQuestion?: string; 
-  preferredBodyType?: string;
-  budgetMax?: number;
-  preferredFuel?: string;
-  parsedFiltersForCatalog?: string; 
-  userSearchQuery?: string; 
+  userQuestion?: string;
+  /** Modelo eléctrico por el que se ha preguntado. */
+  searchQuery?: string;
+  /** Si lo último escrito tenía algo que se pueda filtrar. */
+  searchUnderstood?: boolean;
+  catalogSearch?: CatalogSearch;
   brand?: string;
   model?: string;
   year?: string;
@@ -23,23 +25,23 @@ export interface ChatButtonOption {
   label: string;
   nextStepId: string; 
   value?: string; 
+  /** Abre esta página sin cambiar de paso. */
+  href?: Route;
 }
 
 export interface ChatStep {
   id: string;
-  message: string | ((userData: UserData) => string);
+  message: string | ((userData: Readonly<UserData>) => string);
   isUserInput?: boolean;
   inputType?: 'text' | 'email' | 'tel' | 'number'; 
   inputPlaceholder?: string;
   validation?: (input: string, userData: UserData) => string | null;
   action?: (input: string, userData: UserData) => Promise<Partial<UserData>> | Partial<UserData>;
-  options?: ChatButtonOption[] | ((userData: UserData) => ChatButtonOption[]);
+  options?: ChatButtonOption[] | ((userData: Readonly<UserData>) => ChatButtonOption[]);
   nextStepIdAfterInput?: string; 
   endFlow?: boolean;
-  previousStepId?: string | ((userData: UserData) => string);
-  redirectPath?: string | ((userData: UserData) => string);
-  openInNewTab?: boolean;   
-  navigateTo?: string | ((userData: UserData) => string);  
+  /** Página que se abre detrás del chat al llegar al paso. */
+  navigateTo?: Route | ((userData: Readonly<UserData>) => Route);
 }
 
 export interface ChatMessageInStore {
@@ -57,11 +59,19 @@ export interface FailedAnswer {
   message: string;
 }
 
+/** Pregunta ya contestada, tal como estaba antes de contestarla. */
+export interface ChatHistoryEntry {
+  stepId: string;
+  userData: UserData;
+  messages: ChatMessageInStore[];
+}
+
 export interface ChatState {
   messages: ChatMessageInStore[];
   currentStepId: string;
   userData: UserData;
-  history: string[];
+  /** Preguntas a las que se puede volver con «Atrás», de la primera a la última. */
+  history: ChatHistoryEntry[];
   errorMessage: string | null;
   /** Respuesta que no se pudo enviar. `null` si no hay fallo. */
   failedAnswer: FailedAnswer | null;
@@ -69,9 +79,10 @@ export interface ChatState {
   addMessageToStore: (sender: "user" | "bot", text: string, buttons?: ChatButtonOption[]) => void;
   setCurrentStepIdInStore: (stepId: string) => void;
   setUserDataInStore: (data: Partial<UserData> | ((prev: UserData) => Partial<UserData>)) => void;
-  pushHistoryInStore: (stepId: string) => void;
-  popHistoryFromStore: () => string | undefined;
-  setHistoryInStore: (newHistory: string[]) => void;
+  pushHistoryInStore: (entry: ChatHistoryEntry) => void;
+  clearHistoryInStore: () => void;
+  /** Deja la conversación como estaba en la pregunta anterior y la devuelve. */
+  goBackInStore: () => ChatHistoryEntry | undefined;
   setErrorMessageInStore: (message: string | null) => void;
   restoreFailedAnswerInStore: (messages: ChatMessageInStore[], failed: FailedAnswer) => void;
   clearFailedAnswerInStore: () => void;

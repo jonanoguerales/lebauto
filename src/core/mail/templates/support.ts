@@ -6,7 +6,7 @@ import type { MailContent } from "../transporter";
 export interface SupportCallbackData {
   name: string;
   phone: string;
-  email: string;
+  email?: string;
   userQuestion: string;
 }
 
@@ -25,7 +25,7 @@ export function supportCallbackCompanyEmail(data: SupportCallbackData): MailCont
           <ul>
             <li><strong>Nombre:</strong> ${data.name}</li>
             <li><strong>Teléfono:</strong> ${data.phone}</li>
-            <li><strong>Email:</strong> ${data.email}</li>
+            <li><strong>Email:</strong> ${data.email || 'No proporcionado'}</li>
             <li><strong>Consulta inicial:</strong> ${data.userQuestion}</li>
           </ul>`;
   return { subject: `Soporte: Solicitud de LLAMADA de ${data.name}`, html };

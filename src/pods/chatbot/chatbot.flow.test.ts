@@ -13,9 +13,10 @@ const actions = vi.hoisted(() => ({
 }));
 
 vi.mock("./api/chatbot.actions", () => actions);
+const getStockModels = vi.hoisted(() => vi.fn());
+vi.mock("./api/chatbot.catalog.actions", () => ({ getStockModels }));
 
 const { chatFlow } = await import("./chatbot.flow");
-const { findFAQAnswer } = await import("./flows/support.flow");
 
 const step = (id: string): ChatStep => chatFlow[id];
 const validate = (id: string, input: string) => step(id).validation!(input, {});
@@ -26,6 +27,7 @@ const optionTargets = (id: string, userData: UserData = {}) =>
   resolve(step(id).options as ChatButtonOption[], userData).map((o) => o.nextStepId);
 
 beforeEach(() => {
+  getStockModels.mockReset().mockResolvedValue([{ brand: "Tesla", model: "Model 3" }]);
   Object.values(actions).forEach((fn) => fn.mockReset().mockResolvedValue({ success: true }));
 });
 
@@ -34,49 +36,70 @@ describe("flujo general (AC-19)", () => {
     expect(optionTargets("start")).toEqual(["buyCar_start", "sellCar_askName", "renting_askName", "support_entry"]);
   });
 
-  it("solo quedan rotas las referencias a pasos que ya faltaban antes del refactor (pendiente)", () => {
-    const refs = new Set<string>();
-    for (const s of Object.values(chatFlow)) {
-      if (s.nextStepIdAfterInput) refs.add(s.nextStepIdAfterInput);
-      if (typeof s.previousStepId === "string") refs.add(s.previousStepId);
-      for (const ud of [{}, { faqAnswer: "x" }]) {
-        resolve(s.options ?? [], ud).forEach((o) => refs.add(o.nextStepId));
-      }
+  it("AC-38: todos los pasos existen, se llega a todos y ninguno es un callejón", () => {
+    const targets = (s: ChatStep) => [
+      ...(s.nextStepIdAfterInput ? [s.nextStepIdAfterInput] : []),
+      ...[{}, { faqAnswer: "x" }].flatMap((ud) => resolve(s.options ?? [], ud).map((o) => o.nextStepId)),
+    ];
+    const reached = new Set(["start"]);
+    for (const id of reached) {
+      expect(chatFlow[id], `no existe el paso «${id}»`).toBeDefined();
+      expect(targets(chatFlow[id]), `«${id}» no lleva a ningún sitio`).not.toHaveLength(0);
+      targets(chatFlow[id]).forEach((next) => reached.add(next));
     }
-    expect([...refs].filter((id) => !chatFlow[id]).sort()).toEqual([
-      "renting_thankYou",
-      "sellCar_thankYou",
-      "support_anotherQuestion_or_end",
-      "thankYouLeadGeneral",
-    ]);
+    expect(Object.keys(chatFlow).filter((id) => !reached.has(id))).toEqual([]);
+  });
+
+  it("AC-38: ningún mensaje, opción ni enlace cambia los datos de la conversación", () => {
+    const userData = Object.freeze({ name: "Ana", catalogSearch: Object.freeze({ bodyType: "Berlina" }) });
+    for (const s of Object.values(chatFlow)) {
+      expect(() => [resolve(s.message, userData), s.options && resolve(s.options, userData), s.navigateTo && resolve(s.navigateTo, userData)]).not.toThrow();
+    }
   });
 });
 
-describe("flujo comprar coche (AC-19)", () => {
-  it("convierte la búsqueda libre en filtros del catálogo", async () => {
-    const data = await run("buyCar_askPreferences", "SUV negro diésel hasta 25000 de BMW");
-    expect(data).toEqual({
-      userSearchQuery: "SUV negro diésel hasta 25000 de BMW",
-      parsedFiltersForCatalog: "fuel=Di%C3%A9sel&bodyType=SUV&color=Negro&maxPrice=25000&brand=Bmw",
-    });
-    expect(resolve(step("buyCar_showFilteredCatalog").navigateTo!, data as UserData)).toBe(
-      "/coches-segunda-mano?fuel=Di%C3%A9sel&bodyType=SUV&color=Negro&maxPrice=25000&brand=Bmw"
-    );
+describe("flujo comprar coche (AC-19, AC-38)", () => {
+  const search = async (id: string, input: string, before: UserData = {}) => {
+    const data = { ...before, ...(await run(id, input, before)) };
+    const next = step(step(id).nextStepIdAfterInput!);
+    return { data, href: resolve(next.navigateTo!, data), message: resolve(next.message, data) };
+  };
+
+  it("«Ver eléctricos» y «Ver todo» abren el catálogo", () => {
+    expect(step("showElectricCarsCatalog").navigateTo).toBe("/coches-segunda-mano?fuel=El%C3%A9ctrico");
+    expect(step("showAllCarsCatalog").navigateTo).toBe("/coches-segunda-mano");
   });
 
-  it("al refinar conserva los filtros anteriores", async () => {
-    const data = await run("buyCar_refineSearch", "rojo", {
-      userSearchQuery: "SUV",
-      parsedFiltersForCatalog: "bodyType=SUV",
-    });
-    expect(data.parsedFiltersForCatalog).toBe("bodyType=SUV&color=Rojo");
+  it("la búsqueda libre abre el catálogo con filtros, y al refinar conserva los anteriores", async () => {
+    const first = await search("buyCar_askPreferences", "berlina diésel hasta 25.000 €");
+    expect(first.href).toBe("/coches-segunda-mano?bodyType=Berlina&maxPrice=25000&fuel=Di%C3%A9sel");
+    const refined = await search("buyCar_refineSearch", "Tesla Model 3", first.data);
+    expect(refined.href).toBe("/coches-segunda-mano?model=Model+3&bodyType=Berlina&maxPrice=25000&fuel=Di%C3%A9sel");
+    const unknown = await search("buyCar_refineSearch", "bonito", refined.data);
+    expect(unknown.href).toBe(refined.href);
+    expect(unknown.message).toMatch(/dejo la búsqueda como estaba/);
+    expect(first.message).toContain("Berlina, Diésel, hasta 25.000\u00a0€");
+    expect(refined.message).toContain("Model 3, Berlina, Diésel, hasta 25.000\u00a0€");
   });
 
-  it("valida email y teléfono del contacto", () => {
-    expect(validate("askEmail_buyCar", "ana@")).toBe("Email inválido.");
-    expect(validate("askEmail_buyCar", "ana@example.com")).toBeNull();
-    expect(validate("askPhone_buyCar", "12")).toBe("Teléfono inválido.");
-    expect(validate("askPhone_buyCar", "+34 600 000 000")).toBeNull();
+  it("si no reconoce nada lo dice y enseña todo", async () => {
+    const { href, message } = await search("buyCar_askPreferences", "algo bonito");
+    expect(href).toBe("/coches-segunda-mano");
+    expect(message).toMatch(/No he reconocido.*todo el catálogo/);
+  });
+
+  it("si no se puede leer el stock, busca con las marcas conocidas", async () => {
+    getStockModels.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect((await search("buyCar_askPreferences", "Tesla")).href).toBe("/coches-segunda-mano?brand=Tesla");
+  });
+
+  it("el modelo eléctrico escrito se busca de verdad en el catálogo", async () => {
+    const found = await search("askAboutElectricFeatures", "Tesla Model 3");
+    expect(found.href).toBe("/coches-segunda-mano?model=Model+3");
+    expect(found.message).not.toMatch(/simulación/);
+    const missing = await search("askAboutElectricFeatures", "Zoe");
+    expect(missing.href).toBe("/coches-segunda-mano?fuel=El%C3%A9ctrico");
+    expect(missing.message).toMatch(/No he reconocido ningún modelo en «Zoe»/);
   });
 });
 
@@ -84,69 +107,66 @@ describe("flujo vender coche (AC-19, AC-20)", () => {
   it("valida el año, el email y el teléfono", () => {
     expect(validate("sellCar_askYear", "1979")).toBe("Por favor, introduce un año válido.");
     expect(validate("sellCar_askYear", "2020")).toBeNull();
-    expect(validate("sellCar_askContactInfo", "ana@example")).toMatch(/formato de email válido/);
+    expect(validate("sellCar_askContactInfo", "ana@example")).toMatch(/email válido/);
     expect(validate("sellCar_askPhoneContact", "600 00")).toBe("El teléfono debe tener al menos 9 dígitos.");
     expect(validate("sellCar_askPhoneContact", "600 000 000")).toBeNull();
   });
 
   it("envía el lead una sola vez", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
     await expect(run("sellCar_finalThankYou", "", { name: "Ana" })).resolves.toEqual({ formSubmitted: true });
     expect(actions.submitSellCarChatLead).toHaveBeenCalledWith({ name: "Ana" });
 
     await expect(run("sellCar_finalThankYou", "", { formSubmitted: true })).resolves.toEqual({});
     expect(actions.submitSellCarChatLead).toHaveBeenCalledTimes(1);
-    log.mockRestore();
   });
 
   it("la tasación por teléfono usa su propia acción", async () => {
     await run("sellCar_callback_finalThankYou", "", { name: "Ana", phone: "600000000" });
     expect(actions.submitPhoneValuationLead).toHaveBeenCalledTimes(1);
-    expect(validate("sellCar_callback_askPhone", "abc")).toBe("Por favor, introduce un teléfono válido.");
+    expect(validate("sellCar_callback_askPhone", "abc")).toBe("El teléfono debe tener al menos 9 dígitos.");
   });
 });
 
-describe("flujo renting (AC-19)", () => {
-  it("guarda el nombre y valida el teléfono", async () => {
-    await expect(run("renting_askName", "Ana")).resolves.toEqual({
-      name: "Ana",
-      initialOption: "Renting",
-      formSubmitted: false,
-    });
-    expect(validate("askPhoneForRenting", "12")).toBe("Teléfono inválido.");
-    expect(validate("askPhoneForRenting", "600000000")).toBeNull();
-  });
+it.each(["612.345.678", "(+34) 612345678", "+34 612-345-678"])("AC-38: acepta el teléfono «%s»", (phone) => {
+  expect(validate("askPhoneForRenting", phone)).toBeNull();
 });
 
-describe("flujo recomendación (AC-19)", () => {
-  it("traduce el tipo elegido y el presupuesto a filtros del catálogo", async () => {
-    await expect(run("recommend_start", "suv_type_reco")).resolves.toEqual({ preferredBodyType: "SUV" });
-    await expect(run("recommend_askBudget_electric", "hasta 30.000€")).resolves.toEqual({
-      budgetMax: 30000,
-      preferredFuel: "Eléctrico",
-    });
+it.each(["612.345.67", "(+34)", "61234567a9", "1234567890123456"])("AC-38: rechaza el teléfono «%s»", (phone) => {
+  expect(validate("askPhoneForRenting", phone)).not.toBeNull();
+});
 
-    const userData: UserData = { preferredBodyType: "SUV", budgetMax: 20000 };
-    resolve(step("recommend_generateLink").message, userData);
-    expect(resolve(step("recommend_generateLink").navigateTo!, userData)).toBe(
-      "/coches-segunda-mano?bodyType=SUV&maxPrice=20000"
+describe("flujo renting (AC-19, AC-38)", () => {
+  it("pide nombre y teléfono, envía la petición de llamada y da las gracias", async () => {
+    await expect(run("renting_askName", "Ana")).resolves.toEqual({ name: "Ana", formSubmitted: false });
+    expect(validate("renting_askName", " ")).toBe("Escribe tu nombre.");
+    expect(validate("askPhoneForRenting", "12")).toBe("El teléfono debe tener al menos 9 dígitos.");
+
+    const lead: UserData = { name: "Ana", phone: "600000000" };
+    await expect(run("renting_thankYou", "", lead)).resolves.toEqual({ formSubmitted: true });
+    expect(actions.submitSupportCallbackLead).toHaveBeenCalledWith({ ...lead, userQuestion: "Renting" });
+    expect(resolve(step("renting_thankYou").message, lead)).toBe(
+      "¡Gracias, Ana! Un asesor te llamará al 600000000 para hablar de renting. Mientras tanto, puedes ver nuestras ofertas.",
     );
+    expect(optionTargets("renting_thankYou")).toEqual(["renting_showOffers", "start", "endChat"]);
+    expect(step("renting_showOffers").navigateTo).toBe("/renting");
   });
+});
 
-  it("«Atrás» vuelve al presupuesto que corresponde", () => {
-    const previous = step("recommend_generateLink").previousStepId!;
-    expect(resolve(previous, { preferredFuel: "Eléctrico" })).toBe("recommend_askBudget_electric");
-    expect(resolve(previous, { preferredBodyType: "SUV" })).toBe("recommend_askBudget");
+describe("flujo recomendación (AC-19, AC-38)", () => {
+  const recommend = async (option: string, budget: string) => {
+    const data = await run("recommend_start", option, { catalogSearch: { fuel: "Diésel" } });
+    const result = await run("recommend_askBudget", budget, data);
+    return resolve(step("recommend_generateLink").navigateTo!, result);
+  };
+
+  it("traduce el tipo elegido y el presupuesto a filtros, sin arrastrar los de antes", async () => {
+    expect(await recommend("berlina_type_reco", "hasta 30.000€")).toBe("/coches-segunda-mano?bodyType=Berlina&maxPrice=30000");
+    expect(await recommend("electric_any_type_reco", "")).toBe("/coches-segunda-mano?fuel=El%C3%A9ctrico");
+    expect(await recommend("unsure_type_reco", "20 mil")).toBe("/coches-segunda-mano?maxPrice=20000");
   });
 });
 
 describe("flujo soporte (AC-19, AC-20)", () => {
-  it("responde las preguntas frecuentes por palabras clave", () => {
-    expect(findFAQAnswer("¿A qué HORA abrís?")).toMatch(/^Nuestro horario/);
-    expect(findFAQAnswer("   ")).toBeNull();
-    expect(findFAQAnswer("¿Vendéis motos?")).toBeNull();
-  });
-
   it("sin respuesta ofrece email, llamada o volver", () => {
     expect(optionTargets("support_showAnswerOrContactOptions", { faqAnswer: null })).toEqual([
       "support_collectEmail_name",
@@ -158,7 +178,17 @@ describe("flujo soporte (AC-19, AC-20)", () => {
   it("el teléfono es opcional en la consulta por email", async () => {
     expect(validate("support_collectEmail_phone", "")).toBeNull();
     expect(validate("support_collectEmail_phone", "123")).toBe("El teléfono debe tener al menos 9 dígitos.");
-    await expect(run("support_collectEmail_phone", "  ")).resolves.toEqual({});
+    await expect(run("support_collectEmail_phone", "  ", { phone: "600000000" })).resolves.toEqual({ phone: undefined });
+  });
+
+  it("AC-38: el email de las llamadas se puede omitir y solo se promete confirmación si lo hay", async () => {
+    expect(validate("support_callback_askEmail", "")).toBeNull();
+    expect(validate("support_callback_askEmail", "ana@")).toMatch(/email válido/);
+    await expect(run("support_callback_askEmail", "", { email: "vieja@example.com" })).resolves.toEqual({ email: undefined });
+    for (const id of ["support_callback_finalThankYou", "support_callbackThankYou_noFaq"]) {
+      expect(resolve(step(id).message, { name: "Ana", phone: "600000000" })).not.toMatch(/confirmación|undefined/);
+      expect(resolve(step(id).message, { name: "Ana", email: "ana@example.com" })).toMatch(/confirmación en ana@example.com/);
+    }
   });
 
   it("cada final envía su lead", async () => {
@@ -175,6 +205,7 @@ describe("lead que el servidor no ha podido enviar (AC-20)", () => {
   const finals = [
     ["sellCar_finalThankYou", actions.submitSellCarChatLead],
     ["sellCar_callback_finalThankYou", actions.submitPhoneValuationLead],
+    ["renting_thankYou", actions.submitSupportCallbackLead],
     ["support_callback_finalThankYou", actions.submitSupportCallbackLead],
     ["support_callbackThankYou_noFaq", actions.submitSupportCallbackLead],
     ["support_emailLeadThankYou", actions.submitSupportEmailLead],

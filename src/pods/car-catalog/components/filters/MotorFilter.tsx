@@ -17,7 +17,7 @@ import {
   transmissions,
 } from "./motor-filter.options";
 
-const asOptions = (values: string[]): FilterOption[] => values.map((value) => ({ value, label: value }));
+const asOptions = (values: readonly string[]): FilterOption[] => values.map((value) => ({ value, label: value }));
 
 // El distintivo es decorativo: la etiqueta ya dice «Etiqueta ECO» (antes el alt repetía el mismo texto).
 const envTagOptions: FilterOption[] = envTags.map((tag) => ({

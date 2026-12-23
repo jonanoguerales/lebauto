@@ -3,11 +3,12 @@
 import Image from "next/image";
 import { CarFront } from "lucide-react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/common/components/ui/accordion";
+import { CATALOG_VALUES } from "@/common/helpers/catalog-search";
 import { useCatalogFilters } from "../../car-catalog.hooks";
 import type { NumberFilterKey } from "../../car-catalog.vm";
 import { FilterCheckboxGroup, FilterSelectRange, type FilterOption, type SelectBound } from "./FilterFields";
 
-const uniqueBodyTypes = [
+const uniqueBodyTypes: { value: (typeof CATALOG_VALUES.bodyType)[number]; label: string; image: string }[] = [
   { value: "SUV", label: "SUV", image: "/tipo-carroceria/body-4x4-suv.png" },
   { value: "Berlina", label: "Berlina", image: "/tipo-carroceria/body-berlina.png" },
   { value: "Compacto", label: "Compacto", image: "/tipo-carroceria/body-compacto.png" },

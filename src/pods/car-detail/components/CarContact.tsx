@@ -4,6 +4,7 @@ import {
   formatMonthlyPayment,
   getFinancedAmount,
 } from "@/common/helpers/financing";
+import { CAR_WARRANTY } from "@/core/business/warranty";
 import { formatEuros } from "@/common/helpers/format-price";
 import { getCarName, toTelHref } from "../car-contact.vm";
 import type { CarDetail } from "../car-detail.vm";
@@ -68,7 +69,7 @@ function PriceDetails({ car }: { car: CarDetail }) {
       </div>
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">Garantía</p>
-        <p className="font-medium">3 años</p>
+        <p className="font-medium">{CAR_WARRANTY}</p>
       </div>
     </div>
   );

@@ -512,3 +512,11 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-37 nuevo, AC-10) · directrices D-01 a D-03, D-11, D-17, D-25 a D-29, D-31, D-36
 - Vuelta 1 · Develop: `core/seo` (dirección única, metadatos y organización), canónicas del catálogo, `noindex`, `sitemap.ts` (24 URL) y `robots.ts`, JSON-LD de portada, venta, coches y cargadores. Antes de Testing, el Orquestador añadió: sedes en `core/business/locations.ts` (fuera teléfonos y direcciones inventados de pie, navbar, contacto y venta) e imagen social de 45 KB · Testing: PASS
 - Commit: 9288b08
+
+## Chatbot-1 · Flujos sin callejones, búsqueda en el catálogo y «Atrás»
+- Spec: specs/001-lebauto.md (AC-38 nuevo, AC-19, AC-20) · directrices D-03, D-16, D-20, D-21, D-31 a D-33, D-35
+- Vuelta 1 · Develop: test que recorre todos los pasos, renting y llamadas (email opcional), catálogo con filtros válidos, historial como única fuente de «Atrás», preguntas frecuentes con tildes, garantía y horarios desde `core/business` · Testing: FAIL (D-33: catálogo equivocado con dos opciones seguidas, navegación perdida al cerrar, filtros contrarios a lo escrito; D-31: tests que no comprobaban su nombre)
+- Vuelta 2 · Develop: navegación desde la función que espera la respuesta, reglas de precio y negación, mensaje con los filtros aplicados · Testing: FAIL (D-33: rangos de kilómetros leídos como precio)
+- Vuelta 3 · Develop: rangos con otra unidad descartados, preguntas frecuentes recuperadas · Testing: PASS
+- Tamaño: unas 790 líneas de producción añadidas y 479 borradas (por encima del límite; se aceptó como una entrega)
+- Commit: pendiente

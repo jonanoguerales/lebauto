@@ -1,21 +1,26 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { unstable_rethrow } from "next/navigation";
+import type { Route } from "next";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { chatFlow } from "../chatbot.flow";
 import { focusChatStep, holdChatFocus, scrollToLatest } from "../chatbot.dialog";
+import { openChatPage, watchPage } from "../chatbot.navigation";
 import { leadFailureMessage } from "../chatbot.lead";
 import { useChatStore } from "../chatbot.store";
-import type { ChatButtonOption, UserData } from "../chatbot.vm";
+import type { ChatButtonOption, ChatStep, UserData } from "../chatbot.vm";
 import { ChatAnswerBar } from "./ChatAnswerBar";
 import { ChatMessages, type ChatMessageWithLoading } from "./ChatMessages";
 
 export default function ChatBotInternal() {
-  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  // Estado normal y no `useTransition`: React agrupa las transiciones asíncronas, y ni la página que abre el chat ni un enlace
+  // pulsado tras cerrarlo se verían hasta acabar la petición.
+  const [isPending, setIsPending] = useState(false);
 
   const {
     messages, currentStepId, userData, history, errorMessage, failedAnswer, isChatInitialized,
     addMessageToStore, setCurrentStepIdInStore, setUserDataInStore,
-    pushHistoryInStore, popHistoryFromStore, setErrorMessageInStore,
+    pushHistoryInStore, clearHistoryInStore, goBackInStore, setErrorMessageInStore,
     setMessagesDirectlyInStore, setIsChatInitializedInStore, clearButtonsFromBotMessagesInStore,
     restoreFailedAnswerInStore, clearFailedAnswerInStore,
   } = useChatStore();
@@ -82,6 +87,20 @@ export default function ChatBotInternal() {
     return () => observer.disconnect();
   }, []);
 
+  const stepPage = ({ navigateTo }: ChatStep, data: UserData) =>
+    typeof navigateTo === "function" ? navigateTo(data) : navigateTo;
+
+  // Abre la página del paso detrás del chat. Si no procede porque la persona ya está en otra, la deja a un botón.
+  const openStepPage = (href: Route, hasLeft = false) => {
+    if (!hasLeft) return openChatPage(router, href);
+    const link: ChatButtonOption = { label: "Ver en el catálogo", nextStepId: useChatStore.getState().currentStepId, href };
+    setMessagesDirectlyInStore((prev) =>
+      prev.map((message, index) =>
+        index === prev.length - 1 ? { ...message, buttons: [link, ...(message.buttons ?? [])] } : message,
+      ),
+    );
+  };
+
   const handleUserResponse = (value: string, isButtonClick = false) => {
     const currentStep = chatFlow[currentStepId];
     if (!currentStep) return;
@@ -97,7 +116,7 @@ export default function ChatBotInternal() {
     clearFailedAnswerInStore();
     answeredRef.current = isButtonClick ? "pressed" : "typed";
 
-    const messagesBefore = useChatStore.getState().messages;
+    const { messages: messagesBefore, userData: userDataBefore } = useChatStore.getState();
     clearButtonsFromBotMessagesInStore();
     
     const responseTextForChat = isButtonClick 
@@ -109,7 +128,7 @@ export default function ChatBotInternal() {
     addMessageToStore("user", responseTextForChat);
     setUserInput("");
 
-    // Ejecuta la acción del paso contestado y pasa al siguiente. Lanza si una Server Action no responde.
+    // Ejecuta la acción del paso contestado, pasa al siguiente y devuelve la página que abre. Lanza si una Server Action no responde.
     const advance = async () => {
         let nextStepIdToGo: string | undefined;
         const userDataSnapshot = { ...useChatStore.getState().userData };
@@ -152,26 +171,34 @@ export default function ChatBotInternal() {
                 upsertMessage({ id: loadingMessageId, sender: 'bot', text: finalMessageText, buttons: finalOptions, isLoadingAction: false });
 
                 setCurrentStepIdInStore(nextStepIdToGo);
-                pushHistoryInStore(nextStepIdToGo);
+                clearHistoryInStore(); // ya está enviado: volver atrás no lo cambiaría
             } else {
+                pushHistoryInStore({ stepId: currentStepId, userData: userDataBefore, messages: messagesBefore });
                 setCurrentStepIdInStore(nextStepIdToGo);
-                pushHistoryInStore(nextStepIdToGo);
                 processStep(nextStepIdToGo, fullyUpdatedUserData);
+                return stepPage(nextStep, fullyUpdatedUserData);
             }
         }
     };
 
-    startTransition(async () => {
+    const answer = async () => {
+      const page = watchPage();
+      setIsPending(true);
       try {
-        await advance();
+        const href = await advance();
+        // También si se ha cerrado el chat mientras tanto.
+        if (href) openStepPage(href, page.hasLeft());
       } catch (error) {
-        // Red cortada, fallo del servidor o lead no enviado: sin esto, React desmontaría la página. Se vuelve a la pregunta para reintentar.
-        unstable_rethrow(error);
-        const answer = isButtonClick ? "" : value;
-        restoreFailedAnswerInStore(messagesBefore, { text: answer, message: leadFailureMessage(error) });
-        setUserInput(answer);
+        // Red cortada, fallo del servidor o lead no enviado: se vuelve a la pregunta para reintentar.
+        const text = isButtonClick ? "" : value;
+        restoreFailedAnswerInStore(messagesBefore, { text, message: leadFailureMessage(error) });
+        setUserInput(text);
+      } finally {
+        page.stop();
+        setIsPending(false);
       }
-    });
+    };
+    void answer();
   };
 
   const handleSubmitInput = () => {
@@ -192,30 +219,21 @@ export default function ChatBotInternal() {
   };
 
   const handleOptionClick = (option: ChatButtonOption) => {
+    if (option.href) return openStepPage(option.href);
     handleUserResponse(option.value || option.label, true);
   };
   
   const handleGoBack = () => {
-    const lastStepId = popHistoryFromStore();
-    if (lastStepId) {
-        const targetStepId = history[history.length - 2]; 
-        
-        setMessagesDirectlyInStore((prevMessages) => {
-            const lastUserIndex = prevMessages.map(m => m.sender).lastIndexOf('user');
-            return lastUserIndex !== -1 ? prevMessages.slice(0, lastUserIndex) : prevMessages;
-        });
-
-        setErrorMessageInStore(null);
-        clearFailedAnswerInStore();
-        setUserInput(""); // lo escrito era para la pregunta que se deja
-        setCurrentStepIdInStore(targetStepId);
-        answeredRef.current = "pressed";
-        processStep(targetStepId, useChatStore.getState().userData);
-    }
+    const previous = goBackInStore();
+    if (!previous) return;
+    setUserInput(""); // lo escrito era para la pregunta que se deja
+    answeredRef.current = "pressed";
+    const href = stepPage(chatFlow[previous.stepId], previous.userData);
+    if (href) openStepPage(href);
   };
 
   const currentStepDef = chatFlow[currentStepId];
-  const canGoBack = history.length > 1;
+  const canGoBack = history.length > 0;
 
   const isSubmitDisabled = isPending || (currentStepDef?.isUserInput && !userInput.trim() && !!currentStepDef.validation && currentStepDef.validation("", userData) !== null);
 

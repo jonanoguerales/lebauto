@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { catalogSearchHref } from "@/common/helpers/catalog-search";
 import { buildCatalogHref, parseCatalogUrl, toUrlSearchParams } from "./car-catalog.url";
 import type { FiltersData } from "./car-catalog.vm";
 
@@ -19,6 +20,32 @@ describe("buildCatalogHref", () => {
         doorTo: 5,
       })
     ).toBe("/coches-segunda-mano?brand=Tesla%2CBMW&minPrice=1000&doorTo=5&fuel=Di%C3%A9sel&environmental_tag=ECO%2CC");
+  });
+});
+
+it("AC-38: los enlaces con filtros del chatbot se leen con los mismos nombres y valores", () => {
+  const { searchParams } = new URL(
+    catalogSearchHref({
+      brand: "BMW",
+      model: "Model 3",
+      bodyType: "Berlina",
+      minPrice: "1000",
+      maxPrice: "25000",
+      fuel: "Diésel,Gasolina",
+      color: "Gris / Plata",
+      transmission: "CVT",
+    }),
+    "https://lebauto.test",
+  );
+  expect(parseCatalogUrl(searchParams).filters).toEqual({
+    brand: ["BMW"],
+    model: ["Model 3"],
+    bodyType: ["Berlina"],
+    minPrice: 1000,
+    maxPrice: 25000,
+    fuel: ["Diésel", "Gasolina"],
+    color: ["Gris / Plata"],
+    transmission: ["CVT"],
   });
 });
 

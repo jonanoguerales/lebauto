@@ -62,5 +62,8 @@ export const locations: BusinessLocation[] = [
 /** Sede de Madrid: la que se enseña donde solo cabe una (contacto, pie y botones de llamar). */
 export const mainLocation = locations[0];
 
+/** Horario de la sede principal, una línea por tramo (AC-38). */
+export const mainOpeningHours = [...mainLocation.hours, ...mainLocation.hoursWeekend, "Domingos cerrado"];
+
 /** Enlace para llamar a la sede principal: `tel:` va sin espacios. */
 export const mainPhoneHref = `tel:${mainLocation.phone.replace(/\s/g, "")}`;

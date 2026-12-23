@@ -6,8 +6,8 @@ const initialChatStoreState: Omit<ChatState,
   'setCurrentStepIdInStore' | 
   'setUserDataInStore' | 
   'pushHistoryInStore' |
-  'popHistoryFromStore' |
-  'setHistoryInStore' |
+  'clearHistoryInStore' |
+  'goBackInStore' |
   'setErrorMessageInStore' |
   'restoreFailedAnswerInStore' |
   'clearFailedAnswerInStore' |
@@ -19,7 +19,7 @@ const initialChatStoreState: Omit<ChatState,
   messages: [],
   currentStepId: 'start',
   userData: {},
-  history: ['start'],
+  history: [],
   errorMessage: null,
   failedAnswer: null,
   isChatInitialized: false,
@@ -45,24 +45,24 @@ export const useChatStore = create<ChatState>((set, get) => ({
     userData: typeof data === 'function' ? { ...state.userData, ...data(state.userData) } : { ...state.userData, ...data }
   })),
 
-  pushHistoryInStore: (stepId) => set(state => ({ history: [...state.history, stepId] })),
-
-  popHistoryFromStore: () => {
-    let previousStepId: string | undefined;
-    set(state => {
-        if (state.history.length <= 1) {
-            previousStepId = state.history[0] || 'start'; 
-            return { history: state.history };
-        }
-        const newHistory = [...state.history];
-        newHistory.pop(); 
-        previousStepId = newHistory[newHistory.length - 1];
-        return { history: newHistory };
-    });
-    return previousStepId;
+  pushHistoryInStore: (entry) => set(state => ({ history: [...state.history, entry] })),
+  clearHistoryInStore: () => set({ history: [] }),
+  goBackInStore: () => {
+    const { history } = get();
+    const previous = history.at(-1);
+    if (previous) {
+      set({
+        messages: previous.messages,
+        userData: previous.userData,
+        currentStepId: previous.stepId,
+        history: history.slice(0, -1),
+        errorMessage: null,
+        failedAnswer: null,
+      });
+    }
+    return previous;
   },
 
-  setHistoryInStore: (newHistory) => set({ history: newHistory}),
   setErrorMessageInStore: (message) => set({ errorMessage: message }),
   setIsChatInitializedInStore: (isInitialized) => set({ isChatInitialized: isInitialized }),
   clearButtonsFromBotMessagesInStore: () => set(state => ({

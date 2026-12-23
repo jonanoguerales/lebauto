@@ -14,6 +14,7 @@ const LABELS: Record<string, string> = {
   sellCar_askComments: "Comentarios sobre tu coche (opcional)",
   sellCar_callback_askBrand: "Marca de tu coche",
   sellCar_callback_askModel: "Modelo de tu coche",
+  support_callback_askEmail: "Tu email (opcional)",
   support_callback_askReason: "Resumen de tu consulta",
   support_askQuestion: "Tu pregunta",
   support_collectEmail_phone: "Tu teléfono (opcional)",
@@ -21,8 +22,7 @@ const LABELS: Record<string, string> = {
   support_rewriteQuestionForCallback: "Motivo de la llamada",
   buyCar_askPreferences: "Características del coche que buscas",
   buyCar_refineSearch: "Cambios en tu búsqueda",
-  recommend_askBudget: "Presupuesto aproximado",
-  recommend_askBudget_electric: "Presupuesto aproximado",
+  recommend_askBudget: "Presupuesto aproximado (opcional)",
   recommend_askUsage: "Para qué usarás el coche",
   askAboutElectricFeatures: "Modelo que te interesa",
 };

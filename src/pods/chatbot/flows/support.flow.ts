@@ -3,62 +3,12 @@ import {
   submitSupportEmailLead,
 } from "../api/chatbot.actions";
 import { ensureLeadSent } from "../chatbot.lead";
-import type { ChatStep, ChatButtonOption } from "../chatbot.vm";
+import { findFAQAnswer } from "../chatbot.faq";
+import { optional, required, validEmail, validName, validPhone } from "../chatbot.validation";
+import type { ChatStep, ChatButtonOption, UserData } from "../chatbot.vm";
 
-const faqData: Array<{ keywords: string[]; answer: string }> = [
-  {
-    keywords: ["horario", "abierto", "abre", "cierra", "hora"],
-    answer:
-      "Nuestro horario de atención es de Lunes a Viernes de 9:00 a 20:00 y Sábados de 10:00 a 14:00.",
-  },
-  {
-    keywords: ["financiacion", "financiar", "pagar plazos", "cuotas"],
-    answer:
-      "Sí, ofrecemos diversas opciones de financiación adaptadas a tus necesidades. Uno de nuestros asesores puede darte más detalles. ¿Te gustaría que te llamemos para hablar sobre ello?",
-  },
-  {
-    keywords: ["garantia", "cubre"],
-    answer:
-      "Todos nuestros coches de segunda mano incluyen una garantía mínima legal de 12 meses. Puedes consultar con tu asesor las opciones de ampliación de garantía disponibles.",
-  },
-  {
-    keywords: ["tasacion", "valorar coche", "tasar mi coche", "vender"],
-    answer:
-      "Claro, puedes solicitar una tasación gratuita y sin compromiso de tu vehículo a través de nuestra sección 'Vender mi coche' en la web, o visitándonos.",
-  },
-  {
-    keywords: ["cita", "ver coche", "probar"],
-    answer:
-      "Te recomendamos solicitar cita previa para asegurar una atención personalizada y que el vehículo esté disponible. Puedes hacerlo por teléfono o a través del formulario de contacto en nuestra web.",
-  },
-  {
-    keywords: ["documentacion necesaria", "papeles", "requisitos"],
-    answer:
-      "Para comprar un coche, generalmente necesitarás tu DNI/NIE y justificante de domicilio. Para financiar, se te pedirán documentos adicionales. Un asesor te guiará en el proceso.",
-  },
-  {
-    keywords: ["electrico", "carga", "autonomia"],
-    answer:
-      "Los coches eléctricos tienen muchas ventajas, como menores costes de mantenimiento y cero emisiones. La autonomía varía por modelo. Ofrecemos asesoramiento en puntos de carga. ¿Te interesa algún modelo en particular?",
-  },
-];
-
-const findFAQAnswer = (question: string): string | null => {
-  const lowerQuestion = question.toLowerCase().trim();
-  if (!lowerQuestion) return null;
-  for (const faq of faqData) {
-    if (
-      faq.keywords.some((keyword) =>
-        lowerQuestion.includes(keyword.toLowerCase())
-      )
-    ) {
-      return faq.answer;
-    }
-  }
-  return null;
-};
-
-export { findFAQAnswer };
+/** Solo se promete la confirmación por email si se va a mandar. */
+const confirmationNote = ({ email }: UserData) => (email ? ` También recibirás una confirmación en ${email}.` : "");
 
 export const supportFlowSteps: Record<string, ChatStep> = {
   support_entry: { 
@@ -70,7 +20,6 @@ export const supportFlowSteps: Record<string, ChatStep> = {
       { label: 'Tengo una pregunta', nextStepId: 'support_askQuestion', value: 'ask_support_question' }, 
       { label: 'Volver al inicio', nextStepId: 'start', value: 'back_to_start_from_support' }, 
     ], 
-    previousStepId: 'start' 
   },
   
   // --- FLUJO "Quiero que me llaméis" ---
@@ -78,39 +27,37 @@ export const supportFlowSteps: Record<string, ChatStep> = {
     id: 'support_callback_askName', 
     message: 'De acuerdo. Para poder llamarte, ¿me indicas tu nombre?', 
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Escribe tu nombre...', 
-    action: async (input) => ({ name: input, initialOption: 'Soporte - Callback' }), 
+    validation: validName,
+    action: async (input) => ({ name: input }),
     nextStepIdAfterInput: 'support_callback_askPhone', 
-    previousStepId: 'support_entry' 
   },
   support_callback_askPhone: { 
     id: 'support_callback_askPhone', 
     message: (userData) => `Gracias ${userData.name || ''}. ¿A qué número de teléfono podemos contactarte?`, 
     isUserInput: true, inputType: 'tel', inputPlaceholder: '+34 6XX XXX XXX', 
-    validation: (input) => (!/^\+?[0-9\s-]{9,}$/.test(input.replace(/[\s-]/g, '')) ? 'El teléfono debe tener al menos 9 dígitos.' : null), 
+    validation: validPhone,
     action: async (input) => ({ phone: input }), 
     nextStepIdAfterInput: 'support_callback_askEmail',
-    previousStepId: 'support_callback_askName' 
   },
   support_callback_askEmail: {
     id: 'support_callback_askEmail',
-    message: 'Y por último, ¿tu email para enviarte una confirmación de la solicitud?',
-    isUserInput: true, inputType: 'email', inputPlaceholder: 'tu@email.com',
-    validation: (input) => (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input) ? 'Email inválido.' : null),
-    action: async (input) => ({ email: input }),
+    message: '¿Quieres dejarnos tu email para enviarte una confirmación? (Opcional)',
+    isUserInput: true, inputType: 'email', inputPlaceholder: 'Pulsa enviar para omitir...',
+    validation: optional(validEmail),
+    action: async (input) => ({ email: input.trim() || undefined }),
     nextStepIdAfterInput: 'support_callback_askReason',
-    previousStepId: 'support_callback_askPhone'
   },
   support_callback_askReason: {
     id: 'support_callback_askReason',
     message: 'Perfecto. Para dar la información completa al asesor, ¿podrías resumir brevemente tu consulta?',
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Ej: Duda sobre la garantía...',
+    validation: required("Escribe tu consulta."),
     action: async (input) => ({ userQuestion: input }),
     nextStepIdAfterInput: 'support_callback_finalThankYou',
-    previousStepId: 'support_callback_askEmail'
   },
   support_callback_finalThankYou: { 
     id: 'support_callback_finalThankYou', 
-    message: (userData) => `¡Entendido ${userData.name || ''}! Hemos registrado tu solicitud. Un miembro de nuestro equipo te llamará al ${userData.phone} sobre tu consulta lo antes posible. También recibirás una confirmación en ${userData.email}.`, 
+    message: (userData) => `¡Entendido ${userData.name || ''}! Hemos registrado tu solicitud. Un miembro de nuestro equipo te llamará al ${userData.phone} sobre tu consulta lo antes posible.${confirmationNote(userData)}`,
     endFlow: true, 
     action: async (input, userData) => {
         if (userData.formSubmitted) return {};
@@ -118,7 +65,6 @@ export const supportFlowSteps: Record<string, ChatStep> = {
         return { formSubmitted: true };
     },
     options: [{ label: 'Hacer otra consulta', nextStepId: 'start' }, { label: 'Finalizar chat', nextStepId: 'endChat' }], 
-    previousStepId: 'support_callback_askReason',
   },
 
   // --- FLUJO: "Tengo una pregunta" ---
@@ -126,9 +72,9 @@ export const supportFlowSteps: Record<string, ChatStep> = {
     id: 'support_askQuestion', 
     message: 'Claro, escribe tu pregunta. Intentaré responderla.',
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Escribe tu duda aquí...',
+    validation: required("Escribe tu consulta."),
     action: async (input) => ({ faqAnswer: findFAQAnswer(input), userQuestion: input, formSubmitted: false }), 
     nextStepIdAfterInput: 'support_showAnswerOrContactOptions', 
-    previousStepId: 'support_entry',
   },
   
   support_showAnswerOrContactOptions: { 
@@ -142,7 +88,16 @@ export const supportFlowSteps: Record<string, ChatStep> = {
         { label: 'Volver al inicio', nextStepId: 'start', value: 'back_to_start_no_answer' } 
       ]
     ), 
-    previousStepId: 'support_askQuestion' 
+  },
+
+  support_anotherQuestion_or_end: {
+    id: "support_anotherQuestion_or_end",
+    message: "¡Me alegro! ¿Te puedo ayudar en algo más?",
+    options: [
+      { label: "Tengo otra pregunta", nextStepId: "support_askQuestion" },
+      { label: "Volver al inicio", nextStepId: "start" },
+      { label: "Finalizar chat", nextStepId: "endChat" },
+    ],
   },
 
   support_offerContactAfterFaq: {
@@ -156,7 +111,6 @@ export const supportFlowSteps: Record<string, ChatStep> = {
         nextStepId: "support_collectCallback_name_noFaq",
       },
     ],
-    previousStepId: "support_showAnswerOrContactOptions",
   },
 
   // --- Sub-flujo: Recolectar datos para Email (si no hubo respuesta a FAQ) ---
@@ -164,48 +118,34 @@ export const supportFlowSteps: Record<string, ChatStep> = {
     id: 'support_collectEmail_name', 
     message: 'Claro. Para que un asesor te escriba, ¿cuál es tu nombre y apellidos?', 
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Nombre y Apellidos', 
+    validation: validName,
     action: async (input) => ({ name: input }), 
     nextStepIdAfterInput: 'support_collectEmail_email', 
-    previousStepId: 'support_showAnswerOrContactOptions' 
   },
   support_collectEmail_email: { 
     id: 'support_collectEmail_email', 
     message: (userData) => `Gracias ${userData.name || ''}. Ahora, ¿tu email?`, 
     isUserInput: true, inputType: 'email', inputPlaceholder: 'tu@email.com', 
-    validation: (input) => (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input) ? 'Email inválido.' : null), 
+    validation: validEmail,
     action: async (input) => ({ email: input }), 
     nextStepIdAfterInput: 'support_collectEmail_phone', 
-    previousStepId: 'support_collectEmail_name' 
   },
   support_collectEmail_phone: { 
     id: 'support_collectEmail_phone', 
     message: `Perfecto. Si quieres, déjanos también un teléfono (Opcional).`, 
     isUserInput: true, inputType: 'tel', inputPlaceholder: 'Pulsa enviar para omitir...', 
-    validation: (input) => {
-        if (input.trim() === "") return null;
-        if (!/^\+?[\d\s-]{9,}$/.test(input.replace(/[\s-]/g, ''))) {
-            return 'El teléfono debe tener al menos 9 dígitos.';
-        }
-        return null;
-    },
-    action: async (input) => (input.trim() ? { phone: input } : {}), 
+    validation: optional(validPhone),
+    action: async (input) => ({ phone: input.trim() || undefined }),
     nextStepIdAfterInput: 'support_confirmEmailQuestion',
-    previousStepId: 'support_collectEmail_email' 
   },
   
   support_collectCallback_phone_noFaq: { 
     id: 'support_collectCallback_phone_noFaq', 
     message: (userData) => `Gracias ${userData.name || ''}. ¿A qué teléfono te llamamos sobre tu consulta?`, 
     isUserInput: true, inputType: 'tel', inputPlaceholder: '+34 ...', 
-    validation: (input) => {
-      if (!/^\+?[\d\s-]{9,}$/.test(input.replace(/[\s-]/g, ''))) {
-          return 'El teléfono debe tener al menos 9 dígitos.';
-      }
-      return null;
-    },
+    validation: validPhone,
     action: async (input) => ({ phone: input }), 
     nextStepIdAfterInput: 'support_confirmCallbackQuestion', 
-    previousStepId: 'support_collectCallback_name_noFaq' 
   },
   support_confirmEmailQuestion: {
     id: 'support_confirmEmailQuestion',
@@ -214,15 +154,14 @@ export const supportFlowSteps: Record<string, ChatStep> = {
         { label: "Es correcto, enviar", nextStepId: 'support_emailLeadThankYou', value: 'email_question_confirm' },
         { label: "Quiero modificarla", nextStepId: 'support_rewriteQuestionForEmail', value: 'email_question_rewrite' }
     ],
-    previousStepId: 'support_collectEmail_phone'
   },
   support_rewriteQuestionForEmail: {
     id: 'support_rewriteQuestionForEmail',
     message: "De acuerdo, escribe de nuevo tu consulta para que la enviemos.",
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Escribe aquí tu consulta final...',
+    validation: required("Escribe tu consulta."),
     action: async (input) => ({ userQuestion: input }),
     nextStepIdAfterInput: 'support_emailLeadThankYou',
-    previousStepId: 'support_confirmEmailQuestion'
   },
   support_emailLeadThankYou: { 
     id: 'support_emailLeadThankYou', 
@@ -234,16 +173,15 @@ export const supportFlowSteps: Record<string, ChatStep> = {
         return { formSubmitted: true };
     },
     options: [{ label: 'Otra consulta', nextStepId: 'start' }, { label: 'Finalizar', nextStepId: 'endChat' }],
-    previousStepId: 'support_confirmEmailQuestion',
   },
   
   support_collectCallback_name_noFaq: { 
     id: 'support_collectCallback_name_noFaq', 
     message: 'Entendido, te llamaremos. Para ello, ¿tu nombre y apellidos?', 
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Nombre y Apellidos', 
+    validation: validName,
     action: async (input) => ({ name: input }), 
     nextStepIdAfterInput: 'support_collectCallback_phone_noFaq', 
-    previousStepId: 'support_showAnswerOrContactOptions' 
   },
   support_confirmCallbackQuestion: {
     id: 'support_confirmCallbackQuestion',
@@ -252,19 +190,18 @@ export const supportFlowSteps: Record<string, ChatStep> = {
         { label: "Sí, es ese el motivo", nextStepId: 'support_callbackThankYou_noFaq', value: 'callback_question_confirm' },
         { label: "Quiero especificar otro", nextStepId: 'support_rewriteQuestionForCallback', value: 'callback_question_rewrite' }
     ],
-    previousStepId: 'support_collectCallback_phone_noFaq'
   },
   support_rewriteQuestionForCallback: {
     id: 'support_rewriteQuestionForCallback',
     message: "De acuerdo. Escribe el motivo por el que quieres que te llamemos.",
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Ej: Información sobre renting...',
+    validation: required("Escribe tu consulta."),
     action: async (input) => ({ userQuestion: input }),
     nextStepIdAfterInput: 'support_callbackThankYou_noFaq',
-    previousStepId: 'support_confirmCallbackQuestion'
   },
   support_callbackThankYou_noFaq: { 
     id: 'support_callbackThankYou_noFaq', 
-    message: (userData) => `¡Entendido ${userData.name || ''}! Te llamaremos al ${userData.phone} para hablar sobre tu consulta.`, 
+    message: (userData) => `¡Entendido ${userData.name || ''}! Te llamaremos al ${userData.phone} para hablar sobre tu consulta.${confirmationNote(userData)}`,
     endFlow: true, 
     action: async (input, userData) => { 
         if(userData.formSubmitted) { return {}; }
@@ -272,6 +209,5 @@ export const supportFlowSteps: Record<string, ChatStep> = {
         return { formSubmitted: true };
     },
     options: [{ label: 'Otra consulta', nextStepId: 'start' }, { label: 'Finalizar', nextStepId: 'endChat' }], 
-    previousStepId: 'support_confirmCallbackQuestion',
   },
 };

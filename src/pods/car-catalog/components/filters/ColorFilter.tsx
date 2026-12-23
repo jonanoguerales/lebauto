@@ -2,10 +2,11 @@
 
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/common/components/ui/accordion";
 import { Palette } from "lucide-react";
+import type { CATALOG_VALUES } from "@/common/helpers/catalog-search";
 import type { CatalogFacets } from "../../car-catalog.vm";
 import { FilterCheckboxGroup } from "./FilterFields";
 
-const colorMap: Record<string, string> = {
+const catalogColors: Record<(typeof CATALOG_VALUES.color)[number], string> = {
   Amarillo: "#FFD700",
   Azul: "#0000FF",
   Beige: "#F5F5DC",
@@ -20,6 +21,7 @@ const colorMap: Record<string, string> = {
   Verde: "#008000",
   "Violeta / Lila": "#8F00FF",
 };
+const colorMap: Record<string, string> = catalogColors;
 
 export function ColorFilter({ facets }: { facets: CatalogFacets }) {
   return (

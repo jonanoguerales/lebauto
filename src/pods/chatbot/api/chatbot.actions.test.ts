@@ -111,6 +111,17 @@ describe("submitSupportCallbackLead (AC-20)", () => {
     ]);
   });
 
+  it.each([undefined, ""])("AC-38: sin email (%s) avisa al concesionario y no manda confirmación", async (email) => {
+    await expect(submitSupportCallbackLead({ ...lead, email })).resolves.toEqual({ success: true });
+    expect(mailMock.sendCompanyMail.mock.calls[0][0].html).toContain("<strong>Email:</strong> No proporcionado");
+    expect(mailMock.sendMail).not.toHaveBeenCalled();
+  });
+
+  it("AC-38: rechaza un email que no es válido", async () => {
+    await expect(submitSupportCallbackLead({ ...lead, email: "a@b.com, c@d.com" })).resolves.toMatchObject({ incomplete: true });
+    expect(mailMock.sendCompanyMail).not.toHaveBeenCalled();
+  });
+
   it("si faltan datos no envía nada", async () => {
     await expect(submitSupportCallbackLead({ ...lead, userQuestion: undefined })).resolves.toEqual({
       success: false,

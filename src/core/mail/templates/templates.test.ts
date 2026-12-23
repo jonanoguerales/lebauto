@@ -93,6 +93,12 @@ describe("plantillas de soporte del chatbot (AC-19, AC-20)", () => {
     expectContains(client.html, ["Hola Pablo,", "<strong>622333444</strong>", "¿Tenéis garantía?"]);
   });
 
+  it("AC-38: petición de llamada sin email: el aviso lo dice y no muestra «undefined»", () => {
+    const { html } = supportCallbackCompanyEmail({ ...support, email: undefined });
+    expect(html).toContain("<strong>Email:</strong> No proporcionado");
+    expect(html).not.toContain("undefined");
+  });
+
   it("consulta por email: aviso (teléfono opcional) y confirmación", () => {
     const company = supportEmailCompanyEmail({ ...support, phone: undefined });
     expect(company.subject).toBe("Soporte: Nueva consulta de Pablo");

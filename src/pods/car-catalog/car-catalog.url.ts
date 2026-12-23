@@ -1,11 +1,10 @@
 import type { Route } from "next";
+import { CATALOG_PATH } from "@/common/helpers/catalog-search";
 import type { ArrayFilterKey, FiltersData } from "./car-catalog.vm";
 import { DEFAULT_SORT, parseSort, type CatalogSort } from "./car-catalog.sort";
 
 // La URL es la única fuente de verdad de los filtros y del orden del catálogo (AC-4, AC-5): aquí se pasa de la
 // URL a `FiltersData` y vuelta, con las mismas claves, el mismo orden y comas para varios valores.
-
-const CATALOG_PATH = "/coches-segunda-mano";
 
 // Orden de los parámetros en la URL y nombre de cada uno (la etiqueta medioambiental usa snake_case). Los nuevos
 // van al final (`condition`, AC-34) para que los enlaces que ya existen no cambien.

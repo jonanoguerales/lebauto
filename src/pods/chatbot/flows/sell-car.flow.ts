@@ -1,4 +1,5 @@
 import { ensureLeadSent } from "../chatbot.lead";
+import { required, validEmail, validName, validPhone } from '../chatbot.validation';
 import type { ChatStep } from '../chatbot.vm';
 import { submitSellCarChatLead, submitPhoneValuationLead } from '../api/chatbot.actions';
 
@@ -9,13 +10,12 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     isUserInput: true,
     inputType: 'text',
     inputPlaceholder: 'Escribe tu nombre...',
+    validation: validName,
     action: async (input) => ({ 
       name: input, 
-      initialOption: 'Vender Coche',
       formSubmitted: false 
     }),
     nextStepIdAfterInput: 'sellCar_options',
-    previousStepId: 'start',
   },
   sellCar_options: {
     id: "sellCar_options",
@@ -38,7 +38,6 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
         value: "other_doubt_sell_car",
       },
     ],
-    previousStepId: "sellCar_askName",
   },
 
   // --- Sub-flujo: Tasación en el chat ---
@@ -48,9 +47,9 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     isUserInput: true,
     inputType: "text",
     inputPlaceholder: "Ej: Audi, BMW...",
+    validation: required("Escribe la marca."),
     action: async (input) => ({ brand: input }),
     nextStepIdAfterInput: "sellCar_askModel",
-    previousStepId: "sellCar_options",
   },
   sellCar_askModel: {
     id: "sellCar_askModel",
@@ -58,9 +57,9 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     isUserInput: true,
     inputType: "text",
     inputPlaceholder: "Ej: A4, Serie 3...",
+    validation: required("Escribe el modelo."),
     action: async (input) => ({ model: input }),
     nextStepIdAfterInput: "sellCar_askYear",
-    previousStepId: "sellCar_askBrand",
   },
   sellCar_askYear: {
     id: "sellCar_askYear",
@@ -77,7 +76,6 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     },
     action: async (input) => ({ year: input }),
     nextStepIdAfterInput: "sellCar_askKilometers",
-    previousStepId: "sellCar_askModel",
   },
   sellCar_askKilometers: {
     id: "sellCar_askKilometers",
@@ -85,9 +83,9 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     isUserInput: true,
     inputType: "number",
     inputPlaceholder: "Ej: 80000",
+    validation: (input) => (input.trim() && Number(input) >= 0 ? null : "Escribe los kilómetros en números."),
     action: async (input) => ({ kilometers: input }),
     nextStepIdAfterInput: "sellCar_askFuel",
-    previousStepId: "sellCar_askYear",
   },
   sellCar_askFuel: {
     id: "sellCar_askFuel",
@@ -103,7 +101,6 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
       })
     ),
     action: async (value) => ({ fuel: value }),
-    previousStepId: "sellCar_askKilometers",
   },
   sellCar_askComments: {
     id: "sellCar_askComments",
@@ -114,7 +111,6 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     inputPlaceholder: "Escribe aquí o pulsa enviar para omitir...",
     action: async (input) => ({ comments: input }),
     nextStepIdAfterInput: "sellCar_askContactInfo",
-    previousStepId: "sellCar_askFuel",
   },
  sellCar_askContactInfo: {
     id: 'sellCar_askContactInfo',
@@ -122,15 +118,9 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     isUserInput: true,
     inputType: 'email',
     inputPlaceholder: 'tu@email.com',
-    validation: (input) => {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) {
-        return 'Por favor, introduce un formato de email válido (ej: tu@email.com).';
-      }
-      return null;
-    },
+    validation: validEmail,
     action: async (input) => ({ email: input }),
     nextStepIdAfterInput: 'sellCar_askPhoneContact',
-    previousStepId: 'sellCar_askComments',
   },
   sellCar_askPhoneContact: {
     id: 'sellCar_askPhoneContact',
@@ -138,15 +128,9 @@ export const sellCarFlowSteps: Record<string, ChatStep> = {
     isUserInput: true,
     inputType: 'tel',
     inputPlaceholder: '+34 6XX XXX XXX',
-    validation: (input) => {
-      if (!/^\+?[\d\s-]{9,}$/.test(input.replace(/[\s-]/g, ''))) {
-          return 'El teléfono debe tener al menos 9 dígitos.';
-      }
-      return null;
-    },
+    validation: validPhone,
     action: async (input) => ({ phone: input }),
     nextStepIdAfterInput: 'sellCar_confirmAndSend',
-    previousStepId: 'sellCar_askContactInfo',
   },
 
   sellCar_confirmAndSend: {
@@ -161,7 +145,6 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
     options: [
         { label: '✅ Confirmar y Enviar', nextStepId: 'sellCar_finalThankYou', value: 'confirm_valuation' },
     ],
-    previousStepId: 'sellCar_askPhoneContact',
   },
 
   sellCar_finalThankYou: {
@@ -169,17 +152,13 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
       message: '¡Gracias! Hemos recibido tu solicitud de tasación. Nuestro equipo se pondrá en contacto contigo muy pronto.',
       endFlow: true,
       action: async (input, userData) => {
-        if (userData.formSubmitted) {
-            console.log("El formulario ya fue enviado, evitando envío duplicado.");
-            return {}; 
-        }
+        if (userData.formSubmitted) return {};
         ensureLeadSent(await submitSellCarChatLead(userData));
         return { formSubmitted: true }; 
       },
       options: [
           { label: 'Hacer otra consulta', nextStepId: 'start', value: 'new_query_after_valuation' }
       ],
-      previousStepId: 'sellCar_confirmAndSend'
   },
 
   // --- Sub-flujo: "Prefiero que me llaméis" para tasación ---
@@ -190,9 +169,9 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
     isUserInput: true,
     inputType: "text",
     inputPlaceholder: "Ej: Audi, BMW...",
+    validation: required("Escribe la marca."),
     action: async (input) => ({ brand: input }),
     nextStepIdAfterInput: "sellCar_callback_askModel",
-    previousStepId: "sellCar_options",
   },
   sellCar_callback_askModel: {
     id: "sellCar_callback_askModel",
@@ -200,9 +179,9 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
     isUserInput: true,
     inputType: "text",
     inputPlaceholder: "Ej: A4, Serie 3...",
+    validation: required("Escribe el modelo."),
     action: async (input) => ({ model: input }),
     nextStepIdAfterInput: "sellCar_callback_askPhone",
-    previousStepId: "sellCar_callback_askBrand",
   },
   sellCar_callback_askPhone: {
     id: 'sellCar_callback_askPhone',
@@ -210,10 +189,9 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
     isUserInput: true,
     inputType: 'tel',
     inputPlaceholder: '+34 6XX XXX XXX',
-    validation: (input) => (!/^\+?[0-9\s-]{7,15}$/.test(input) ? 'Por favor, introduce un teléfono válido.' : null),
+    validation: validPhone,
     action: async (input) => ({ phone: input }),
     nextStepIdAfterInput: 'sellCar_callback_confirmPhone', 
-    previousStepId: 'sellCar_callback_askModel',
   },
 
   sellCar_callback_confirmPhone: {
@@ -223,7 +201,6 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
       { label: 'Sí, es correcto', nextStepId: 'sellCar_callback_finalThankYou', value: 'phone_confirm_yes' },
       { label: 'No, quiero cambiarlo', nextStepId: 'sellCar_callback_askPhone', value: 'phone_confirm_no' },
     ],
-    previousStepId: 'sellCar_callback_askPhone',
   },
 
   sellCar_callback_finalThankYou: {
@@ -231,16 +208,12 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
       message: (userData) => `¡Perfecto, ${userData.name || ''}! Hemos avisado a nuestro equipo...`,
       endFlow: true, 
       action: async (input, userData) => {
-          if (userData.formSubmitted) {
-            console.log("La solicitud de llamada ya fue enviada, evitando duplicados.");
-            return {};
-          }
+          if (userData.formSubmitted) return {};
           ensureLeadSent(await submitPhoneValuationLead(userData));
           return { formSubmitted: true }; 
       },
       options: [
           { label: 'Hacer otra consulta', nextStepId: 'start' }
       ],
-      previousStepId: 'sellCar_callback_askPhone'
   }
 };
