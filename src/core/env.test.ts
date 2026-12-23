@@ -44,6 +44,12 @@ describe("core/env (AC-23, AC-29)", () => {
     expect(() => parseServerEnv({ ...base, CORREO_PORT: "abc" })).toThrow(/CORREO_PORT/);
   });
 
+  it("AC-21: OPENROUTER_MODEL es opcional y tiene que ser «autor/modelo»", () => {
+    expect(parseServerEnv({ ...base, OPENROUTER_MODEL: "" }).OPENROUTER_MODEL).toBeUndefined();
+    expect(parseServerEnv({ ...base, OPENROUTER_MODEL: "google/gemma:free" }).OPENROUTER_MODEL).toBe("google/gemma:free");
+    expect(() => parseServerEnv({ ...base, OPENROUTER_MODEL: "gemma" })).toThrow(/OPENROUTER_MODEL/);
+  });
+
   it("requireServerEnv da un error claro solo cuando se pide una clave ausente", () => {
     const env = parseServerEnv({ ...base, OPENROUTER_API_KEY: "sk-or-x" });
     expect(requireServerEnv("OPENROUTER_API_KEY", env)).toBe("sk-or-x");

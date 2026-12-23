@@ -525,3 +525,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-38, AC-19, AC-20) · directrices D-20 a D-22, D-25, D-26, D-28, D-31 a D-33, D-35
 - Vuelta 1 · Develop: «enviando» y borrador en el store, bloqueo de doble envío, `chatbot.markup.ts` y `ChatText` (negrita, cursiva y listas sin HTML), errores repetidos anunciados, avisos en español · Testing: PASS
 - Commit: 85c0893
+
+## T-24a · Asistente con IA: servidor
+- Spec: specs/001-lebauto.md (AC-21, puntos de servidor) · directrices D-01 a D-03, D-11, D-12, D-16, D-17, D-28, D-31 a D-33, D-36
+- Vuelta 1 · Develop: `core/ai` (OpenRouter en streaming, embeddings, lector SSE, tiempos), `core/rate-limit`, contexto con el stock cacheado por la etiqueta `cars` y búsqueda semántica opcional, `/api/chat` con Zod, origen y errores genéricos; modelo gratuito nuevo (el anterior ya no existe) · Testing: PASS (25 escenarios con proveedores falsos y 7 llamadas reales correctas)
+- Tamaño: 602 líneas nuevas sin tests (por encima del límite; se aceptó como una entrega)
+- Commit: pendiente

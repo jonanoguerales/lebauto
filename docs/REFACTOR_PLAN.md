@@ -234,6 +234,9 @@ Al terminar cada fase:
   - [x] Chatbot-1 Flujos: renting, soporte, catálogo, «Atrás», respuestas frecuentes
   - [x] Chatbot-2 Conversación: doble envío y borrador al cerrar, formato de los mensajes
 - [ ] T-24 IA: asistente con RAG sobre los coches, conectado al chat (core/ai, /api/chat seguro, reindexado)
+  - [x] T-24a Servidor: `core/ai`, `/api/chat` seguro, stock y búsqueda semántica como contexto
+  - [ ] T-24b Chat: respuestas en streaming dentro de «Tengo una pregunta»
+  - [ ] T-24c Índice: reindexado al cambiar coches y características, y carga inicial (necesita token de Hugging Face)
 - [ ] T-25 Seguridad (escapado emails, honeypot, límites, console.log, env)
 - [ ] T-26 Playwright e2e + README
 

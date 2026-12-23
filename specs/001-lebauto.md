@@ -102,8 +102,15 @@ contra estos criterios en las zonas que toque.
   - Las respuestas frecuentes se encuentran con y sin tildes, y dicen lo mismo que la web (garantía de 3 años, horarios de las
     sedes). No hay respuestas simuladas.
   - Una petición no se envía dos veces, aunque se cierre y se reabra el chat; lo escrito sin enviar no se pierde al cerrarlo.
-- AC-21 **[mejora]** `/api/chat` (asistente con RAG) valida la entrada, tiene límite de peticiones y no devuelve
-  errores internos. Se decidirá con el humano si se conecta a la interfaz.
+- AC-21 **[mejora]** Asistente con IA conectado al chat (decisión del humano, 23-12-2026):
+  - En «Tengo una pregunta», lo que no resuelven las respuestas frecuentes lo contesta la IA, en streaming, con los coches
+    que hay en la base de datos: siempre recibe la lista resumida del stock y, si la búsqueda semántica (RAG con pgvector)
+    está disponible, el detalle de los coches más parecidos a la pregunta. Si esta falla, responde igualmente con la lista.
+  - No inventa coches, precios ni condiciones; si no lo sabe, lo dice y ofrece contacto. Los coches citados enlazan a su ficha.
+  - Avisa de que responde una IA y de que no se escriban datos personales.
+  - `/api/chat` valida la entrada (longitud máxima), tiene límite de peticiones y de tiempo, y no devuelve errores internos.
+    Si la IA no está disponible, el chat lo dice y ofrece email o llamada, como sin IA.
+  - El texto indexado de un coche se actualiza al crearlo, editarlo o borrarlo, y al cambiar sus características.
 
 ### Autenticación y dashboard
 - AC-22 `/sign-in` permite entrar con email y contraseña (Supabase Auth); con credenciales erróneas muestra un

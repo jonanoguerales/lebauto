@@ -3,11 +3,14 @@ import "server-only";
 // Solo servidor: lo llaman las Server Actions de vehículos, que ya comprueban que el usuario es admin (T-15c1b).
 
 import type { Car } from '@/lib/definitions';
-import { getHFEmbedding } from './getHFEmbedding';
+import { abortAfter, getEmbedding } from '@/core/ai';
 import { createClient } from '@/core/supabase/server';
 import { getUser } from '@/core/auth/get-user';
 
-function formatCarDocument(car: Car): string {
+// Guardar un coche espera a su documento: si Hugging Face no responde, se sigue sin él.
+const EMBEDDING_TIMEOUT_MS = 8_000;
+
+export function formatCarDocument(car: Car): string {
   const parts = [
     `Vehículo: ${car.brand} ${car.model}${car.variant ? ` ${car.variant}` : ''}, Año: ${car.year}.`,
     `Condición: ${car.condition}${car.condition !== 'Vendido' && car.condition !== 'Reservado' ? ', disponible en stock.' : '.'}`, // Añadido "disponible en stock"
@@ -20,7 +23,7 @@ function formatCarDocument(car: Car): string {
     car.engineDisplacement ? `Cilindrada: ${car.engineDisplacement} cc.` : '',
     car.electricRange ? `Autonomía eléctrica: ${car.electricRange} km.` : '',
     car.batteryCapacity ? `Capacidad batería: ${car.batteryCapacity} kWh.` : '',
-    car.ivaDeductible ? 'IVA Deducible.' : '',
+    car.ivaDeductible ? 'IVA deducible.' : '',
     car.description ? `Descripción: ${car.description.substring(0, 250)}...` : '',
     car.features && car.features.length > 0 ? `Características: ${car.features.slice(0, 7).join(', ')}.` : '',
   ];
@@ -43,7 +46,7 @@ export async function updateCarDocument(car: Car): Promise<{ success: boolean; m
   const content = formatCarDocument(car);
   
   try {
-    const embedding = await getHFEmbedding(content);
+    const embedding = await getEmbedding(content, abortAfter(EMBEDDING_TIMEOUT_MS).signal);
     
     const documentToUpsert = {
       car_id: car.id,

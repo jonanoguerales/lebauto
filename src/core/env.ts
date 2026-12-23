@@ -8,6 +8,8 @@ import { optional, parseEnv, publicEnvSchema } from "./env.public";
 export const serverEnvSchema = publicEnvSchema.extend({
   HUGGINGFACE_API_KEY: optional(z.string()),
   OPENROUTER_API_KEY: optional(z.string()),
+  // Modelo preferido del asistente («autor/modelo»); sin ella, los gratuitos de core/ai/openrouter.ts.
+  OPENROUTER_MODEL: optional(z.string().regex(/^~?[\w.-]+\/[\w.:-]+$/)),
   CORREO_HOST: optional(z.string()),
   CORREO_PORT: optional(z.coerce.number().int().positive()),
   CORREO_USUARIO: optional(z.string()),
