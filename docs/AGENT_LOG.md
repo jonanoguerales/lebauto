@@ -488,3 +488,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `useFormAction` (envuelve la Server Action solo en el navegador, sin romper el envío sin JS) y `FormStatus` comunes en ficha, contacto, venta y login; chatbot que vuelve a la pregunta con lo escrito; `error.tsx` por grupo y `global-error.tsx`; «Cerrar aviso» no cierra el diálogo; dobles clics de `FeatureTable` · Testing: FAIL (D-33: si el servidor responde que no ha podido enviar, el chatbot da las gracias)
 - Vuelta 2 · Develop: `ensureLeadSent` en los 5 puntos de envío, mensaje propio para fallo y para datos incompletos, «Atrás» vacía el campo; test de servidor de `useFormAction` · Testing: PASS (50 combinaciones de flujo, respuesta y ancho)
 - Commit: 010d956
+
+## T-22f3 · Tarjetas y ficha: nota de la cuota, distintivo, visor y formato de precios
+- Spec: specs/001-lebauto.md (AC-1, AC-6, AC-9, AC-13) · directrices D-20 a D-24, D-26, D-28, D-29
+- Vuelta 1 · Develop: `FinancingNote` (una por listado), `EnvironmentalBadge` con `alt` concreto y sin peticiones rotas, `formatEuros` con espacio de no separación, `<article>` en las tarjetas, `LinkPendingHint` común en tarjetas y menú, pestañas solo si hay contenido, visor que anima la entrada y deja la galería en la foto vista · Testing: PASS
+- Decidido por el Orquestador: cuatro cifras sin punto («1250 €»), como el resto de la web
+- Commit: pendiente

@@ -1,8 +1,7 @@
 import type { CarDetail } from "../car-detail.vm";
 import { Badge } from "@/common/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
-import Image from "next/image";
-import CarTechnicalDetails from "./CarTechnicalDetails";
+import { EnvironmentalBadge } from "@/common/components/EnvironmentalBadge";
+import { CarDescriptionTabs } from "./CarDescriptionTabs";
 import { InfoItem } from "./InfoItem";
 
 interface CarInfoProps {
@@ -15,7 +14,7 @@ export default function CarInfo({ car }: CarInfoProps) {
       <div className="mb-6">
         <div className="flex flex-wrap gap-2 mb-2">
           <Badge>{car.condition}</Badge>
-          {car.ivaDeductible && <Badge variant="outline">IVA Deducible</Badge>}
+          {car.ivaDeductible && <Badge variant="outline">IVA deducible</Badge>}
         </div>
         <div className="flex justify-between gap-2 mb-4">
           <div className="flex flex-col">
@@ -24,13 +23,7 @@ export default function CarInfo({ car }: CarInfoProps) {
             </h1>
             <p className="text-xl text-muted-foreground">{car.variant}</p>
           </div>
-          <Image
-            src={`/distintivos/${car.environmentalTag}.svg`}
-            width={50}
-            height={50}
-            alt="Etiqueta medioambiental"
-            className="rounded-full"
-          />
+          <EnvironmentalBadge tag={car.environmentalTag} size={50} />
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
@@ -48,24 +41,7 @@ export default function CarInfo({ car }: CarInfoProps) {
         </div>
       </div>
 
-      <Tabs defaultValue="descripcion">
-        <TabsList className="w-full grid grid-cols-2">
-          <TabsTrigger value="descripcion" className="text-slate-600">Descripción</TabsTrigger>
-          <TabsTrigger value="detalles" className="text-slate-600">Detalles técnicos</TabsTrigger>
-        </TabsList>
-        <TabsContent
-          value="descripcion"
-          className="p-4 bg-muted/30 rounded-md mt-2"
-        >
-          <p>{car.description}</p>
-        </TabsContent>
-        <TabsContent
-          value="detalles"
-          className="p-4 bg-muted/30 rounded-md mt-2"
-        >
-          <CarTechnicalDetails car={car} />
-        </TabsContent>
-      </Tabs>
+      <CarDescriptionTabs car={car} />
     </section>
   );
 }

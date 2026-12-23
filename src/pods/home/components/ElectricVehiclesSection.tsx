@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import CarCardGrid from "@/common/components/CarCardGrid";
+import { FinancingNote } from "@/common/components/FinancingNote";
 import type { HomeElectricVehicle } from "../home.vm";
 import { ScrollCarousel } from "./ScrollCarousel";
 
@@ -34,13 +35,16 @@ export function ElectricVehiclesSection({ vehicles }: ElectricVehiclesSectionPro
             No hay vehículos eléctricos destacados en este momento.
           </p>
         ) : (
-          <ScrollCarousel
-            desktopGrid
-            label="Vehículos eléctricos destacados"
-            arrowsClassName="hidden sm:flex"
-            slideClassName="basis-[85%] sm:basis-[65%] md:basis-[48%]"
-            items={vehicles.map((vehicle) => ({ id: vehicle.id, content: <CarCardGrid car={vehicle} /> }))}
-          />
+          <>
+            <ScrollCarousel
+              desktopGrid
+              label="Vehículos eléctricos destacados"
+              arrowsClassName="hidden sm:flex"
+              slideClassName="basis-[85%] sm:basis-[65%] md:basis-[48%]"
+              items={vehicles.map((vehicle) => ({ id: vehicle.id, content: <CarCardGrid car={vehicle} /> }))}
+            />
+            <FinancingNote cars={vehicles} />
+          </>
         )}
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { formatPrice } from "./format-price";
+import { formatEuros } from "./format-price";
 
 // Financiación orientativa de los coches (spec 001, AC-9): único sitio con la TAE, los plazos y el cálculo de la cuota.
 export const FINANCING_TAE = 0.095;
@@ -26,7 +26,12 @@ export function calculateMonthlyPayment(principal: number, months: number): numb
 /** Cuota lista para mostrar: «393 €», o «--- €» si no hay importe que financiar. */
 export function formatMonthlyPayment(principal: number, months: number): string {
   const payment = calculateMonthlyPayment(principal, months);
-  return `${payment > 0 ? formatPrice(payment) : "---"} €`;
+  return payment > 0 ? formatEuros(payment) : "---\u00a0€";
+}
+
+/** Nota del asterisco de la cuota, igual en los listados, la tarjeta de precio y el simulador. */
+export function financingNote(months: number): string {
+  return `*Sin entrada · ${months} meses · TAE ${formatTae(FINANCING_TAE)}. Cuota orientativa: no es una oferta vinculante.`;
 }
 
 /** «9,5 %» con espacio de no separación, para que el símbolo no salte de línea. */

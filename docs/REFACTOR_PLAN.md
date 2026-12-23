@@ -225,8 +225,9 @@ Al terminar cada fase:
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
     - [x] T-22f1 `ui/`: controles de 44 px, borde de campos visible, quitar `carousel`/`embla`; dashboard
     - [x] T-22f2 Fallos de red: páginas de error en español y formularios que no pierden lo escrito
-    - [ ] T-22f3 Tarjetas y ficha: nota de la cuota, textos del distintivo, visor, `<article>`
-    - [ ] T-22f4 Menú móvil, catálogo, portada y skeletons: restos de accesibilidad y carga
+    - [x] T-22f3 Tarjetas y ficha: nota de la cuota, textos del distintivo, visor, `<article>`
+    - [ ] T-22f4 Páginas públicas: menú móvil, catálogo, portada, skeletons y ficha a 320 px
+    - [ ] T-22f5 Limpieza de `ui/` y dashboard: componentes sin uso, foco al cerrar diálogos, menú móvil abierto
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)
 - [ ] T-24 IA (core/ai, /api/chat seguro, reindexado)
 - [ ] T-25 Seguridad (escapado emails, honeypot, límites, console.log, env)

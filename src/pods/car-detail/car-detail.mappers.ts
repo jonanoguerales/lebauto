@@ -10,7 +10,7 @@ export function mapCarDetailRowToVm(row: CarDetailRow): CarDetail {
     model: row.model,
     variant: row.variant ?? undefined,
     condition: row.condition,
-    description: row.description ?? undefined,
+    description: row.description?.trim() || undefined,
     images: row.car_images.map((image) => image.image_url),
     features: row.features.map((feature) => feature.name),
     year: row.year,

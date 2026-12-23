@@ -126,6 +126,10 @@ describe("mapCarDetailRowToVm", () => {
     for (const power of [null, 0]) expect(mapCarDetailRowToVm({ ...row, power }).power).toBeUndefined();
   });
 
+  it("AC-9 (T-22f3): una descripción vacía o en blanco es un dato ausente", () => {
+    for (const description of ["", "  \n"]) expect(mapCarDetailRowToVm({ ...row, description }).description).toBeUndefined();
+  });
+
   it("AC-9: no expone columnas de la BD en snake_case", () => {
     const keys = Object.keys(mapCarDetailRowToVm(row));
     expect(keys.filter((key) => key.includes("_"))).toEqual([]);

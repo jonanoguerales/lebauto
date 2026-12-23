@@ -9,16 +9,16 @@ import { CarGallerySlides } from "./CarGallerySlides";
 // y un zoom del 95 % (`@starting-style` + `allow-discrete` para `display`/`overlay`); el zoom solo con
 // `motion-safe`. Donde el navegador no anima la salida del top layer (Firefox, Safari), `closeTopLayer` marca
 // `data-closing` y espera al fundido antes de `close()`: por eso el estado abierto se escribe con
-// `not-data-closing`. Con movimiento reducido el fundido dura 100 ms. El scroll de la página no se encadena
+// `not-data-closing`, también en `starting:` (con menos especificidad la entrada no se animaría). Con movimiento reducido el fundido dura 100 ms. El scroll de la página no se encadena
 // gracias a `overscroll-behavior` en diálogo y fondo. `m-0!`: el `space-y-*` de la ficha le pondría margen arriba.
 const DIALOG = cn(
   "m-0! size-full max-h-none max-w-none overflow-hidden overscroll-contain border-0 p-1 sm:p-2 bg-black/90 backdrop-blur-lg",
   "open:flex flex-col items-center justify-center",
-  "opacity-0 open:not-data-closing:opacity-100 starting:open:opacity-0",
-  "motion-safe:scale-95 motion-safe:open:not-data-closing:scale-100 motion-safe:starting:open:scale-95",
+  "opacity-0 open:not-data-closing:opacity-100 starting:open:not-data-closing:opacity-0",
+  "motion-safe:scale-95 motion-safe:open:not-data-closing:scale-100 motion-safe:starting:open:not-data-closing:scale-95",
   "transition-[opacity,scale,display,overlay] transition-discrete duration-200 motion-reduce:duration-100",
   "backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/80",
-  "backdrop:opacity-0 open:not-data-closing:backdrop:opacity-100 starting:open:backdrop:opacity-0",
+  "backdrop:opacity-0 open:not-data-closing:backdrop:opacity-100 starting:open:not-data-closing:backdrop:opacity-0",
   "backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 motion-reduce:backdrop:duration-100",
 );
 const ARROW = "absolute top-1/2 -translate-y-1/2 z-50 size-11 sm:size-12 p-0 rounded-full bg-black/50 text-white hover:bg-black/60 hover:text-white active:bg-black/70";
@@ -37,10 +37,11 @@ interface CarGalleryLightboxProps {
   onKeyDown: (event: React.KeyboardEvent) => void;
   onCancel: (event: React.SyntheticEvent<HTMLDialogElement>) => void;
   onCloseRequest: () => void;
+  onClose: () => void;
 }
 
 export function CarGalleryLightbox({
-  ref, images, altPrefix, total, mounted, slide, onSettled, onPrevious, onNext, onKeyDown, onCancel, onCloseRequest,
+  ref, images, altPrefix, total, mounted, slide, onSettled, onPrevious, onNext, onKeyDown, onCancel, onCloseRequest, onClose,
 }: CarGalleryLightboxProps) {
   return (
     <dialog
@@ -49,6 +50,7 @@ export function CarGalleryLightbox({
       aria-describedby="car-lightbox-description"
       className={DIALOG}
       onCancel={onCancel}
+      onClose={onClose}
     >
       {/* h1: el modal deja inerte la página, así que es el primer encabezado de su ámbito (guía `dialog`). Cerrado no
           se pinta ni está en el árbol de accesibilidad: solo hay un h1 visible en cada momento. */}

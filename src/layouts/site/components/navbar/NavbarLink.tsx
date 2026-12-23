@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LinkPendingHint } from "./LinkPendingHint";
+import { LinkPendingHint } from "@/common/components/LinkPendingHint";
 import { isActivePath, type NavItem } from "./nav-items";
 
 const BASE = "relative inline-flex min-h-11 min-w-11 items-center justify-center py-2 hover:opacity-70";

@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { NAV_ITEMS } from "./nav-items";
-import { LinkPendingHint } from "./LinkPendingHint";
+import { LinkPendingHint } from "@/common/components/LinkPendingHint";
 import { canCloseFromButton, isOutsideClick } from "./outside-click";
 import { waitForTransitions } from "@/common/helpers/wait-for-transitions";
 

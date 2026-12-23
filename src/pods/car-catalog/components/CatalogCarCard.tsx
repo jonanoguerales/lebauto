@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/common/components/ui/badge";
-import { formatPrice } from "@/common/helpers/format-price";
+import { EnvironmentalBadge } from "@/common/components/EnvironmentalBadge";
+import { LinkPendingHint } from "@/common/components/LinkPendingHint";
+import { getFinancedAmount } from "@/common/helpers/financing";
+import { formatEuros, formatPrice } from "@/common/helpers/format-price";
 import type { CatalogCar } from "../car-catalog.vm";
 
 interface CatalogCarCardProps {
@@ -23,7 +26,10 @@ const IMAGE_SIZES = "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw";
 
 export default function CatalogCarCard({ car, priority = false }: CatalogCarCardProps) {
   const mainImage = car.images?.[0] || "/placeholder.svg";
-  const monthly = `${formatPrice(car.monthlyPrice || 0)} €/mes*`;
+  // Sin cuota no se enseña «0 €/mes». La nota del asterisco es una por listado (FinancingNote).
+  const monthly = car.monthlyPrice ? (
+    <p className="text-sm text-muted-foreground whitespace-nowrap">{formatEuros(car.monthlyPrice)}/mes*</p>
+  ) : null;
 
   return (
     <Link
@@ -31,8 +37,9 @@ export default function CatalogCarCard({ car, priority = false }: CatalogCarCard
       className="@container block bg-card rounded-lg border shadow-xs hover:shadow-md transition-shadow animate-fade-in"
       aria-label={`Ver detalles del ${car.brand} ${car.model}`}
     >
-      <div className="lg:@lg:flex">
+      <article className="lg:@lg:flex">
         <div className="relative lg:@lg:w-[300px]">
+          <LinkPendingHint className="top-2 left-2 z-10 size-7 rounded-full bg-black/60 p-2 text-white" />
           <div className="absolute top-2 right-2 z-10">
             <Image src="/logo.webp" width={32} height={32} alt="Logo empresa" className="rounded-full" />
           </div>
@@ -64,13 +71,7 @@ export default function CatalogCarCard({ car, priority = false }: CatalogCarCard
                 {car.variant}
               </p>
             </div>
-            <Image
-              src={`/distintivos/${car.environmentalTag}.svg`}
-              width={32}
-              height={32}
-              alt="Etiqueta medioambiental"
-              className="col-start-2 row-start-1 rounded-full"
-            />
+            <EnvironmentalBadge tag={car.environmentalTag} size={32} className="col-start-2 row-start-1" />
           </div>
 
           {/* Mismo orden que antes en cada vista: en la cuadrícula los kilómetros van a la segunda fila, a la derecha. */}
@@ -82,20 +83,20 @@ export default function CatalogCarCard({ car, priority = false }: CatalogCarCard
               className="col-start-2 row-start-2 lg:@lg:col-start-auto lg:@lg:row-start-auto"
             />
             <InfoItem label="Año" value={car.year.toString()} />
-            <InfoItem label="Potencia" value={`${car.power} CV`} />
+            {!!car.power && <InfoItem label="Potencia" value={`${car.power} CV`} />}
           </div>
 
           <div className="flex flex-wrap gap-2 mb-4 lg:@lg:mb-0 lg:@lg:mt-4">
             <Badge variant="secondary">En stock</Badge>
             <Badge variant="secondary">{car.condition}</Badge>
-            {car.ivaDeductible && <Badge variant="outline">IVA Deducible</Badge>}
+            {car.ivaDeductible && <Badge variant="outline">IVA deducible</Badge>}
           </div>
 
           {/* Precio de la cuadrícula: al contado y cuota. */}
           <div className="border-t pt-4 lg:@lg:hidden">
-            <div className="flex justify-between items-baseline mb-2">
-              <p className="text-xl font-bold text-primary">{formatPrice(car.price)} €</p>
-              <p className="text-sm text-muted-foreground">{monthly}</p>
+            <div className="flex flex-wrap justify-between items-baseline gap-x-2 mb-2">
+              <p className="text-xl font-bold text-primary">{formatEuros(car.price)}</p>
+              {monthly}
             </div>
           </div>
         </div>
@@ -104,15 +105,15 @@ export default function CatalogCarCard({ car, priority = false }: CatalogCarCard
         <div className="hidden p-6 border-l bg-muted/10 flex-col justify-between lg:@lg:flex">
           <div>
             <p className="text-sm text-muted-foreground mb-1">Precio financiado</p>
-            <p className="text-2xl font-bold text-primary">{formatPrice(car.financePrice || 0)} €</p>
-            <p className="text-sm text-muted-foreground">{monthly}</p>
+            <p className="text-2xl font-bold text-primary">{formatEuros(getFinancedAmount(car))}</p>
+            {monthly}
           </div>
           <div>
             <p className="text-sm text-muted-foreground mb-1">Precio al contado</p>
-            <p className="text-xl font-semibold">{formatPrice(car.price)} €</p>
+            <p className="text-xl font-semibold">{formatEuros(car.price)}</p>
           </div>
         </div>
-      </div>
+      </article>
     </Link>
   );
 }

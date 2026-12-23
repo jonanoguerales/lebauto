@@ -41,12 +41,12 @@ describe("AC-9 · calculateMonthlyPayment", () => {
 
   it("sin importe que financiar la cuota es 0 y se muestra «---»", () => {
     expect(calculateMonthlyPayment(0, 120)).toBe(0);
-    expect(formatMonthlyPayment(0, 120)).toBe("--- €");
+    expect(formatMonthlyPayment(0, 120)).toBe("---\u00a0€");
   });
 
   it("la cuota se muestra en euros enteros con separador de miles", () => {
-    expect(formatMonthlyPayment(222900, 120)).toBe("2837 €");
-    expect(formatMonthlyPayment(1_000_000, 120)).toBe("12.727 €");
+    expect(formatMonthlyPayment(222900, 120)).toBe("2837\u00a0€");
+    expect(formatMonthlyPayment(1_000_000, 120)).toBe("12.727\u00a0€");
   });
 });
 

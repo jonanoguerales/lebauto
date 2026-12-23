@@ -44,7 +44,12 @@ export default function CarGallery({ images, altPrefix = "Imagen del vehículo" 
     if (!dialog.open) dialog.showModal();
   };
 
+  // Al cerrar, la galería se queda en la foto que se estaba viendo, sin deslizar. Se hace al pedir el cierre, para que
+  // ya esté debajo durante el fundido, y en `close`, por donde pasa cualquier cierre (Escape, gesto «atrás»).
+  const showViewedImage = () => main.reset(lightbox.slide.index);
+
   const closeLightbox = () => {
+    showViewedImage();
     if (dialogRef.current) void closeTopLayer(dialogRef.current);
   };
 
@@ -92,6 +97,7 @@ export default function CarGallery({ images, altPrefix = "Imagen del vehículo" 
         onKeyDown={lightbox.onKeyDown}
         onCancel={handleCancel}
         onCloseRequest={closeLightbox}
+        onClose={showViewedImage}
       />
     </>
   );

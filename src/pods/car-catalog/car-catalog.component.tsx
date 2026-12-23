@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Route } from "next";
+import { FinancingNote } from "@/common/components/FinancingNote";
 import { Pagination } from "@/common/components/Pagination";
 import { buttonVariants } from "@/common/components/ui/button";
 import type { CatalogCar, CatalogFacets, FiltersData } from "./car-catalog.vm";
@@ -84,6 +85,7 @@ export function CarCatalog({ cars, total, page, filters, sort, facets }: CarCata
               ))}
             </div>
           )}
+          <FinancingNote cars={cars} />
           <Pagination currentPage={page} totalPages={Math.ceil(total / CATALOG_PAGE_SIZE)} pageHref={pageHref} />
         </CatalogResults>
       </section>

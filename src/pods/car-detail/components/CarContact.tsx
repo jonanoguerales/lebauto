@@ -1,11 +1,10 @@
 import {
   CARD_FINANCING_MONTHS,
-  FINANCING_TAE,
+  financingNote,
   formatMonthlyPayment,
-  formatTae,
   getFinancedAmount,
 } from "@/common/helpers/financing";
-import { formatPrice } from "@/common/helpers/format-price";
+import { formatEuros } from "@/common/helpers/format-price";
 import { getCarName, toTelHref } from "../car-contact.vm";
 import type { CarDetail } from "../car-detail.vm";
 import { Button } from "@/common/components/ui/button";
@@ -54,8 +53,8 @@ function PriceDetails({ car }: { car: CarDetail }) {
     <div className="space-y-4">
       <div>
         <p className="text-sm text-muted-foreground">Precio al contado</p>
-        <p className="text-3xl font-bold">{formatPrice(car.price)} €</p>
-        {car.ivaDeductible && <p className="text-sm text-green-700">IVA deducible incluido</p>}
+        <p className="text-3xl font-bold">{formatEuros(car.price)}</p>
+        {car.ivaDeductible && <p className="text-sm text-green-700">IVA deducible</p>}
       </div>
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">Financiación desde</p>
@@ -64,8 +63,7 @@ function PriceDetails({ car }: { car: CarDetail }) {
           <p className="text-sm text-muted-foreground">/mes*</p>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
-          *Sin entrada · {CARD_FINANCING_MONTHS} meses · TAE {formatTae(FINANCING_TAE)}. Cuota orientativa: no es una
-          oferta vinculante.
+          {financingNote(CARD_FINANCING_MONTHS)}
         </p>
       </div>
       <div className="pt-4 border-t">

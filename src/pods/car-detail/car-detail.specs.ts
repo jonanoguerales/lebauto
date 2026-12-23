@@ -47,3 +47,35 @@ export function formatMetres(millimetres: number): string {
 export function withCycle(label: string, cycle?: ConsumptionCycle): string {
   return cycle ? `${label} (${cycle})` : label;
 }
+
+export interface TechnicalGroup {
+  title: string;
+  rows: { label: string; value: string }[];
+}
+
+/** Grupos de «Detalles técnicos» con sus filas con dato; los que no tienen ninguna no salen (puede quedar vacío). */
+export function getTechnicalGroups(car: CarDetail): TechnicalGroup[] {
+  const specs = getCarSpecs(car);
+  const toText = (spec?: CarSpec) => spec && `${spec.value} ${spec.unit}`;
+  const toGroup = (title: string, rows: [label: string, value: string | undefined][]): TechnicalGroup => ({
+    title,
+    rows: rows.flatMap(([label, value]) => (value ? [{ label, value }] : [])),
+  });
+
+  return [
+    toGroup("Motor", [
+      ["Combustible", car.fuel],
+      ["Potencia", car.power ? `${car.power} CV` : undefined],
+      ["Transmisión", car.transmission],
+      [withCycle("Consumo combinado", car.consumptionCycle), toText(specs.consumption)],
+      [withCycle("Emisiones CO₂", car.consumptionCycle), toText(specs.co2)],
+    ]),
+    toGroup("Dimensiones", [
+      ["Longitud", toText(specs.length)],
+      ["Anchura", toText(specs.width)],
+      ["Altura", toText(specs.height)],
+      ["Maletero", toText(specs.trunk)],
+      ["Peso", toText(specs.weight)],
+    ]),
+  ].filter((group) => group.rows.length > 0);
+}

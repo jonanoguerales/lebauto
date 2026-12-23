@@ -4,6 +4,7 @@ import { Badge } from '@/common/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { formatEuros } from '@/common/helpers/format-price';
 import type { RentingOffer } from '../renting.vm';
 
 interface FeaturedOffersProps {
@@ -38,7 +39,7 @@ export function FeaturedOffers({ offers }: FeaturedOffersProps) {
                 <p className="text-sm text-muted-foreground mb-4">{`Contrato de ${offer.term} meses`}</p>
                 <div className="text-right">
                   <p className="text-sm">Desde</p>
-                  <p className="text-2xl font-bold text-primary">{offer.fee}€<span className="text-base font-normal text-muted-foreground">/mes</span></p>
+                  <p className="text-2xl font-bold text-primary">{formatEuros(offer.fee)}<span className="text-base font-normal text-muted-foreground">/mes</span></p>
                   <p className="text-xs text-muted-foreground">IVA Incluido</p>
                 </div>
                 <Button className="w-full mt-4" asChild>

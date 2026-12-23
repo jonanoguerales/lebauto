@@ -4,14 +4,13 @@ import { useState } from "react";
 import { Button } from "@/common/components/ui/button";
 import {
   CARD_FINANCING_MONTHS,
-  FINANCING_TAE,
+  financingNote,
   FINANCING_TERMS,
   type FinancingTerm,
   formatMonthlyPayment,
-  formatTae,
   getFinancedAmount,
 } from "@/common/helpers/financing";
-import { formatPrice } from "@/common/helpers/format-price";
+import { formatEuros } from "@/common/helpers/format-price";
 import Link from "next/link";
 import { ContactReasonLink } from "./ContactReasonLink";
 
@@ -68,24 +67,23 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
           <div className="bg-white p-6 md:p-8 rounded-lg shadow-md border">
             <h3 className="text-xl font-semibold mb-6">Tu financiación orientativa</h3>
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4 gap-4">
                 <span>Precio al contado</span>
-                <span>{formatPrice(price)} €</span>
+                <span>{formatEuros(price)}</span>
               </div>
               {financingDiscount > 0 && (
-                <div className="flex justify-between text-green-700">
+                <div className="flex justify-between gap-4 text-green-700">
                   <span>Descuento financiación</span>
-                  <span>-{formatPrice(financingDiscount)} €</span>
+                  <span>-{formatEuros(financingDiscount)}</span>
                 </div>
               )}
-              <div className="flex justify-between font-semibold border-t pt-3 mt-3">
+              <div className="flex justify-between gap-4 font-semibold border-t pt-3 mt-3">
                 <span>Precio con las condiciones de financiación</span>
-                <span>{formatPrice(priceToFinance)} €</span>
+                <span>{formatEuros(priceToFinance)}</span>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-6">
-              *Sin entrada · {selectedMonths} meses · TAE {formatTae(FINANCING_TAE)}. Cuota orientativa: no es una oferta
-              vinculante. La financiación está condicionada al estudio y la aprobación de la entidad financiera colaboradora.
+              {financingNote(selectedMonths)} La financiación está condicionada al estudio y la aprobación de la entidad financiera colaboradora.
             </p>
             <div className="mt-6 text-sm">
               <span>¿Qué es la garantía premium? </span>
