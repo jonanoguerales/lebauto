@@ -39,10 +39,10 @@ describe("ChatMessages (AC-19)", () => {
 
 describe("ChatAnswerBar (AC-19, D-21)", () => {
   const step: ChatStep = { id: "sellCar_askContactInfo", message: "", isUserInput: true, inputType: "email" };
-  const render = (error: string | null) =>
+  const render = (error: string | null, isInvalid = error !== null) =>
     renderToStaticMarkup(
       createElement(ChatAnswerBar, {
-        step, error, value: "", isPending: false, isSubmitDisabled: false, canGoBack: true,
+        step, error, isInvalid, value: "", isPending: false, isSubmitDisabled: false, canGoBack: true,
         onChange: noop, onInvalid: noop, onSubmit: noop, onGoBack: noop,
       }),
     );
@@ -52,6 +52,12 @@ describe("ChatAnswerBar (AC-19, D-21)", () => {
     const input = html.match(/<input[^>]*>/)?.[0] ?? "";
     expect(html).toMatch(/<div id="chatbot-field-error" role="alert"[^>]*><p[^>]*>Email inválido\.<\/p>/);
     expect(input).toContain('aria-invalid="true"');
+    expect(input).toContain('aria-describedby="chatbot-field-error"');
+  });
+
+  it("T-22f2: un fallo de envío se anuncia sin dar por inválido lo que se escribió", () => {
+    const input = render("No hemos recibido respuesta.", false).match(/<input[^>]*>/)?.[0] ?? "";
+    expect(input).toContain('aria-invalid="false"');
     expect(input).toContain('aria-describedby="chatbot-field-error"');
   });
 

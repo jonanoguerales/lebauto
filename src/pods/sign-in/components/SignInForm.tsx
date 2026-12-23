@@ -1,20 +1,28 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FormMessage } from "@/common/components/FormMessage";
 import { SubmitButton } from "@/common/components/SubmitButton";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
+import { useFormAction } from "@/common/hooks/useFormAction";
 import { signInAction } from "../api/sign-in.actions";
-import { initialSignInState, type SignInField } from "../sign-in.schema";
+import { SIGN_IN_MESSAGES } from "../sign-in.mappers";
+import { initialSignInState, type SignInField, type SignInState } from "../sign-in.schema";
 
+const onFailure = (formData: FormData): SignInState => ({
+  status: "error",
+  message: SIGN_IN_MESSAGES.unconfirmed,
+  email: String(formData.get("email") ?? ""),
+  unconfirmed: true,
+});
 const errorId = (field: SignInField) => `${field}-error`;
 
-// Formulario de inicio de sesión (AC-22). Isla de cliente solo por `useActionState` (errores devueltos por la
+// Formulario de inicio de sesión (AC-22). Isla de cliente solo por `useFormAction` (errores devueltos por la
 // acción) y el foco tras un error. Es un <form action> con Server Action: sin JavaScript se envía igual y el
 // servidor responde con la página ya pintada con el error; `autoFocus` (atributo HTML) pone el foco también ahí.
 export function SignInForm() {
-  const [state, formAction] = useActionState(signInAction, initialSignInState);
+  const [state, formAction] = useFormAction(signInAction, onFailure, initialSignInState);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -39,7 +47,15 @@ export function SignInForm() {
   });
 
   return (
-    <form action={formAction} className="flex min-w-64 flex-col gap-4">
+    <form
+      action={formAction}
+      // React reinicia el formulario tras cada acción. Si no hubo respuesta se cancela ese reinicio, para no volver a
+      // escribir la contraseña; así no pasa por el estado ni por el HTML.
+      onReset={(event) => {
+        if (error?.unconfirmed) event.preventDefault();
+      }}
+      className="flex min-w-64 flex-col gap-4"
+    >
       <h1 className="mb-4 text-2xl font-medium">Iniciar sesión</h1>
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">Email</Label>

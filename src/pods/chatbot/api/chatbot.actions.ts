@@ -30,7 +30,7 @@ export async function submitSellCarChatLead(userData: UserData) {
       "Faltan datos en el lead del chatbot para la tasación:",
       userData
     );
-    return { success: false, message: "Faltan datos del lead." };
+    return { success: false, incomplete: true, message: "Faltan datos del lead." };
   }
 
   const valuationData = {
@@ -57,7 +57,7 @@ export async function submitSellCarChatLead(userData: UserData) {
 export async function submitPhoneValuationLead(userData: UserData) {
   if (!userData.name || !userData.phone || !userData.brand || !userData.model) {
     console.error("Faltan datos en el lead de tasación telefónica:", userData);
-    return { success: false, message: "Faltan datos del lead." };
+    return { success: false, incomplete: true, message: "Faltan datos del lead." };
   }
 
   try {
@@ -86,7 +86,7 @@ export async function submitPhoneValuationLead(userData: UserData) {
 export async function submitSupportCallbackLead(userData: UserData) {
     if (!userData.name || !userData.phone || !userData.email || !userData.userQuestion) {
         console.error("Error en Server Action: Faltan datos en el lead de soporte por llamada.", { userName: userData.name });
-        return { success: false, message: "Faltan datos para procesar la solicitud." };
+        return { success: false, incomplete: true, message: "Faltan datos para procesar la solicitud." };
     }
 
     try {
@@ -112,7 +112,7 @@ export async function submitSupportCallbackLead(userData: UserData) {
 export async function submitSupportEmailLead(userData: UserData) {
     if (!userData.name || !userData.email || !userData.userQuestion) {
         console.error("Error en Server Action: Faltan datos en el lead de soporte por email.", { userName: userData.name });
-        return { success: false, message: "Faltan datos para procesar la solicitud." };
+        return { success: false, incomplete: true, message: "Faltan datos para procesar la solicitud." };
     }
 
     try {

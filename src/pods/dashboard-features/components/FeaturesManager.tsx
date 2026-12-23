@@ -32,26 +32,33 @@ export function FeaturesManager({ initialFeatures, loadFailed }: FeaturesManager
   const confirmedIds = new Set(features.map((f) => f.id));
   const isPending = (id: string) => !confirmedIds.has(id);
 
+  // Resuelve `true` si el servidor confirmó el cambio. El diálogo o la fila que se edita siguen abiertos hasta entonces y
+  // solo se cierran si se guardó, así que un error no hace perder lo escrito. `optimistic` es `null` al editar: la fila ya
+  // muestra el campo con el nombre nuevo.
   function mutate<T>(
     operation: FeatureOperation,
-    optimistic: FeatureChange,
+    optimistic: FeatureChange | null,
     action: () => Promise<FeatureActionResult<T>>,
     confirmed: (data: T) => FeatureChange,
-  ) {
-    startTransition(async () => {
-      addOptimistic(optimistic);
-      const messages = FEATURE_MESSAGES[operation];
-      try {
-        const result = await action();
-        if (!result.ok) {
-          toast.error("Error", { description: result.error });
-          return;
+  ): Promise<boolean> {
+    const messages = FEATURE_MESSAGES[operation];
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        if (optimistic) addOptimistic(optimistic);
+        try {
+          const result = await action();
+          if (!result.ok) {
+            toast.error("Error", { description: result.error });
+            return resolve(false);
+          }
+          startTransition(() => setFeatures((prev) => applyFeatureChange(prev, confirmed(result.data))));
+          toast.success(messages.success.title, { description: messages.success.description });
+          resolve(true);
+        } catch {
+          toast.error("Error", { description: messages.unexpected });
+          resolve(false);
         }
-        startTransition(() => setFeatures((prev) => applyFeatureChange(prev, confirmed(result.data))));
-        toast.success(messages.success.title, { description: messages.success.description });
-      } catch {
-        toast.error("Error", { description: messages.unexpected });
-      }
+      });
     });
   }
 
@@ -66,13 +73,13 @@ export function FeaturesManager({ initialFeatures, loadFailed }: FeaturesManager
   const handleEdit = (id: string, name: string) =>
     mutate(
       "update",
-      { type: "update", id, name },
+      null,
       () => updateFeatureAction({ id, name }),
       (feature) => ({ type: "update", id: feature.id, name: feature.name }),
     );
 
   const handleDelete = (id: string) =>
-    mutate("delete", { type: "delete", id }, () => deleteFeatureAction(id), () => ({ type: "delete", id }));
+    void mutate("delete", { type: "delete", id }, () => deleteFeatureAction(id), () => ({ type: "delete", id }));
 
   return (
     <div className="space-y-6">

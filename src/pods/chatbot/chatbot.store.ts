@@ -9,6 +9,8 @@ const initialChatStoreState: Omit<ChatState,
   'popHistoryFromStore' |
   'setHistoryInStore' |
   'setErrorMessageInStore' |
+  'restoreFailedAnswerInStore' |
+  'clearFailedAnswerInStore' |
   'resetChatInStore' |
   'clearButtonsFromBotMessagesInStore' |
   'setMessagesDirectlyInStore' |
@@ -19,6 +21,7 @@ const initialChatStoreState: Omit<ChatState,
   userData: {},
   history: ['start'],
   errorMessage: null,
+  failedAnswer: null,
   isChatInitialized: false,
 };
 
@@ -70,6 +73,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
   setMessagesDirectlyInStore: (messagesUpdater) => set(state => ({
     messages: typeof messagesUpdater === 'function' ? messagesUpdater(state.messages) : messagesUpdater
   })),
+  // Deja la conversación como antes de contestar: misma pregunta, mismas opciones.
+  restoreFailedAnswerInStore: (messages, failedAnswer) => set({ messages, failedAnswer }),
+  clearFailedAnswerInStore: () => set({ failedAnswer: null }),
   resetChatInStore: () => {
     set(initialChatStoreState);
     set({ isChatInitialized: false });

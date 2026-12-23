@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFeatureChange, filterAndSortFeatures, normalizeFeatureName } from "./dashboard-features.table";
+import { applyFeatureChange, filterAndSortFeatures, isAccidentalClick, normalizeFeatureName } from "./dashboard-features.table";
 
 // T-12b · AC-26 (specs/001-lebauto.md): listar y crear características en /dashboard/caracteristicas
 // (búsqueda y orden de la tabla, nombre de la nueva característica).
@@ -57,5 +57,18 @@ describe("applyFeatureChange (AC-26)", () => {
     const input = [...features];
     expect(applyFeatureChange(input, { type: "delete", id: "2" }).map((f) => f.id)).toEqual(["1", "3"]);
     expect(input).toEqual(features);
+  });
+});
+
+// T-22f2: los botones de la fila se cambian de sitio al abrir y cerrar la edición.
+describe("isAccidentalClick (AC-26)", () => {
+  it("ignora el segundo clic de un doble clic y el que llega justo después de cambiar los botones", () => {
+    expect(isAccidentalClick({ detail: 2, timeStamp: 5000 }, 0)).toBe(true);
+    expect(isAccidentalClick({ detail: 1, timeStamp: 1300 }, 1000)).toBe(true);
+  });
+
+  it("acepta un clic normal y siempre los del teclado (detail 0)", () => {
+    expect(isAccidentalClick({ detail: 1, timeStamp: 1600 }, 1000)).toBe(false);
+    expect(isAccidentalClick({ detail: 0, timeStamp: 1001 }, 1000)).toBe(false);
   });
 });

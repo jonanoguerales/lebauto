@@ -1,14 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { FormStatus } from "@/common/components/FormStatus";
 import { SubmitButton } from "@/common/components/SubmitButton";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Textarea } from "@/common/components/ui/textarea";
-import { cn } from "@/common/helpers/cn";
+import { UNCONFIRMED_MESSAGE } from "@/common/helpers/action-failure";
+import { useFormAction } from "@/common/hooks/useFormAction";
 import { submitContactForm } from "../api/contact.actions";
-import { CONTACT_LIMITS, initialContactState, type ContactField } from "../contact.vm";
+import { toContactFormValues } from "../contact.mappers";
+import { CONTACT_LIMITS, initialContactState, type ContactField, type ContactFormState } from "../contact.vm";
 
 type FieldConfig = {
   field: Exclude<ContactField, "message">;
@@ -27,16 +30,21 @@ const FIELDS: FieldConfig[] = [
 ];
 
 const ORDER: ContactField[] = ["name", "surnames", "email", "phone", "message"];
+const onFailure = (formData: FormData): ContactFormState => ({
+  status: "error",
+  message: UNCONFIRMED_MESSAGE,
+  values: toContactFormValues(formData),
+});
 const errorId = (field: ContactField) => `contact-${field}-error`;
 
 /**
- * Formulario de contacto (AC-16, AC-17, AC-18). Isla de cliente solo por `useActionState` y el foco tras enviar.
+ * Formulario de contacto (AC-16, AC-17, AC-18). Isla de cliente solo por `useFormAction` y el foco tras enviar.
  * Es un <form action> con Server Action: sin JavaScript se envía igual y el servidor responde con la página ya
  * pintada con los errores y los valores. `noValidate`: los mensajes junto a cada campo son siempre los del servidor,
  * en español, en vez de las burbujas del navegador; `required`/`minLength`/`type` se quedan como pistas.
  */
 export function ContactForm() {
-  const [state, formAction, isPending] = useActionState(submitContactForm, initialContactState);
+  const [state, formAction, isPending] = useFormAction(submitContactForm, onFailure, initialContactState);
   const fieldRefs = useRef<Partial<Record<ContactField, HTMLInputElement | HTMLTextAreaElement | null>>>({});
 
   const fieldErrors = state.fieldErrors ?? {};
@@ -104,20 +112,7 @@ export function ContactForm() {
           <SubmitButton pendingText="Enviando..." className="h-12 w-full text-base">
             Enviar mensaje
           </SubmitButton>
-          {/* Única región de resultado, siempre en el DOM para que el cambio se anuncie (role="status"). Sin
-              JavaScript, `autofocus` la trae a la vista al cargar la respuesta. */}
-          <div
-            role="status"
-            tabIndex={-1}
-            autoFocus={Boolean(state.message)}
-            className={cn(
-              "rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              state.message && "border-l-2 px-4 py-1",
-              state.status === "success" ? "border-foreground text-foreground" : "border-destructive-text text-destructive-text",
-            )}
-          >
-            {state.message}
-          </div>
+          <FormStatus state={state} isPending={isPending} />
         </form>
       </CardContent>
     </Card>

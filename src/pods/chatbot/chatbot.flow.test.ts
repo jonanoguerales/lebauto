@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { UNCONFIRMED_MESSAGE } from "@/common/helpers/action-failure";
+import { LEAD_MESSAGES, LeadNotSentError, leadFailureMessage } from "./chatbot.lead";
 import type { ChatButtonOption, ChatStep, UserData } from "./chatbot.vm";
 
 // T-11d · AC-19, AC-20 (specs/001-lebauto.md): lógica pura de los flujos del chatbot (validaciones, filtros,
@@ -165,5 +167,32 @@ describe("flujo soporte (AC-19, AC-20)", () => {
     await run("support_callbackThankYou_noFaq", "", { name: "Ana" });
     expect(actions.submitSupportEmailLead).toHaveBeenCalledTimes(1);
     expect(actions.submitSupportCallbackLead).toHaveBeenCalledTimes(2);
+  });
+});
+
+// T-22f2: las acciones no lanzan si falla el correo o faltan datos; contestan `success: false`.
+describe("lead que el servidor no ha podido enviar (AC-20)", () => {
+  const finals = [
+    ["sellCar_finalThankYou", actions.submitSellCarChatLead],
+    ["sellCar_callback_finalThankYou", actions.submitPhoneValuationLead],
+    ["support_callback_finalThankYou", actions.submitSupportCallbackLead],
+    ["support_callbackThankYou_noFaq", actions.submitSupportCallbackLead],
+    ["support_emailLeadThankYou", actions.submitSupportEmailLead],
+  ] as const;
+
+  it.each(finals)("%s no lo da por enviado y se puede reintentar", async (id, action) => {
+    action.mockResolvedValueOnce({ success: false, message: "detalle interno" });
+    await expect(run(id, "", { name: "Ana" })).rejects.toThrow(LEAD_MESSAGES.failed);
+    await expect(run(id, "", { name: "Ana" })).resolves.toEqual({ formSubmitted: true });
+  });
+
+  it.each(finals)("%s, si faltan datos, no invita a reintentar", async (id, action) => {
+    action.mockResolvedValueOnce({ success: false, incomplete: true });
+    await expect(run(id, "", { name: "Ana" })).rejects.toThrow(LEAD_MESSAGES.incomplete);
+  });
+
+  it("el aviso distingue el rechazo del servidor de la falta de respuesta", () => {
+    expect(leadFailureMessage(new LeadNotSentError(LEAD_MESSAGES.failed))).toBe(LEAD_MESSAGES.failed);
+    expect(leadFailureMessage(new TypeError("Failed to fetch"))).toBe(UNCONFIRMED_MESSAGE);
   });
 });

@@ -1,3 +1,4 @@
+import { ensureLeadSent } from "../chatbot.lead";
 import type { ChatStep } from '../chatbot.vm';
 import { submitSellCarChatLead, submitPhoneValuationLead } from '../api/chatbot.actions';
 
@@ -172,7 +173,7 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
             console.log("El formulario ya fue enviado, evitando envío duplicado.");
             return {}; 
         }
-        await submitSellCarChatLead(userData);
+        ensureLeadSent(await submitSellCarChatLead(userData));
         return { formSubmitted: true }; 
       },
       options: [
@@ -234,7 +235,7 @@ Si todo está bien, pulsa confirmar. Si necesitas corregir algo, usa el botón "
             console.log("La solicitud de llamada ya fue enviada, evitando duplicados.");
             return {};
           }
-          await submitPhoneValuationLead(userData);
+          ensureLeadSent(await submitPhoneValuationLead(userData));
           return { formSubmitted: true }; 
       },
       options: [

@@ -27,6 +27,8 @@ export type SignInState =
       fieldErrors?: Partial<Record<SignInField, string[]>>;
       /** Email enviado, para no obligar a escribirlo otra vez (React vacía el formulario tras la acción). */
       email: string;
+      /** No llegó la respuesta (red cortada, 500): el formulario conserva también la contraseña escrita. */
+      unconfirmed?: boolean;
     };
 
 export const initialSignInState: SignInState = { status: "idle" };

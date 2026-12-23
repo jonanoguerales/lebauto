@@ -224,7 +224,7 @@ Al terminar cada fase:
     - [x] T-22g5 Dashboard: vaciar datos eléctricos, editar características, decimales con coma, menú móvil cerrado
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
     - [x] T-22f1 `ui/`: controles de 44 px, borde de campos visible, quitar `carousel`/`embla`; dashboard
-    - [ ] T-22f2 Fallos de red: páginas de error en español y formularios que no pierden lo escrito
+    - [x] T-22f2 Fallos de red: páginas de error en español y formularios que no pierden lo escrito
     - [ ] T-22f3 Tarjetas y ficha: nota de la cuota, textos del distintivo, visor, `<article>`
     - [ ] T-22f4 Menú móvil, catálogo, portada y skeletons: restos de accesibilidad y carga
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)

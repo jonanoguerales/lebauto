@@ -482,3 +482,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: botones con `key` propia en `FeatureTable` (el lápiz ya no envía el formulario) y foco que va y vuelve; un coche no enchufable guarda sin datos eléctricos; `DecimalInput` y `parseDecimalInput` comunes; menú móvil cerrado con `visibility: hidden`; `InputTags` asociado a su etiqueta y error · Testing: PASS con build real y React Compiler (doble clic en el lápiz → PENDIENTES)
 - Con esto T-22g queda completa (T-22g1 a T-22g5)
 - Commit: 6261c3b
+
+## T-22f2 · Fallos de red y de servidor: avisos en español y nada de lo escrito se pierde
+- Spec: specs/001-lebauto.md (AC-18 mejora T-22f2, AC-19, AC-20, AC-26) · directrices D-03, D-16, D-20, D-21, D-25, D-26, D-28, D-33
+- Vuelta 1 · Develop: `useFormAction` (envuelve la Server Action solo en el navegador, sin romper el envío sin JS) y `FormStatus` comunes en ficha, contacto, venta y login; chatbot que vuelve a la pregunta con lo escrito; `error.tsx` por grupo y `global-error.tsx`; «Cerrar aviso» no cierra el diálogo; dobles clics de `FeatureTable` · Testing: FAIL (D-33: si el servidor responde que no ha podido enviar, el chatbot da las gracias)
+- Vuelta 2 · Develop: `ensureLeadSent` en los 5 puntos de envío, mensaje propio para fallo y para datos incompletos, «Atrás» vacía el campo; test de servidor de `useFormAction` · Testing: PASS (50 combinaciones de flujo, respuesta y ancho)
+- Commit: pendiente

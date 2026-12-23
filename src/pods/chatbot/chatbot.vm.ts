@@ -50,12 +50,21 @@ export interface ChatMessageInStore {
   isTyping?: boolean;
 }
 
+export interface FailedAnswer {
+  /** Lo escrito, que vuelve al campo (vacío si fue un botón). */
+  text: string;
+  /** Aviso que se muestra. */
+  message: string;
+}
+
 export interface ChatState {
   messages: ChatMessageInStore[];
   currentStepId: string;
   userData: UserData;
   history: string[];
   errorMessage: string | null;
+  /** Respuesta que no se pudo enviar. `null` si no hay fallo. */
+  failedAnswer: FailedAnswer | null;
   isChatInitialized: boolean;
   addMessageToStore: (sender: "user" | "bot", text: string, buttons?: ChatButtonOption[]) => void;
   setCurrentStepIdInStore: (stepId: string) => void;
@@ -64,6 +73,8 @@ export interface ChatState {
   popHistoryFromStore: () => string | undefined;
   setHistoryInStore: (newHistory: string[]) => void;
   setErrorMessageInStore: (message: string | null) => void;
+  restoreFailedAnswerInStore: (messages: ChatMessageInStore[], failed: FailedAnswer) => void;
+  clearFailedAnswerInStore: () => void;
   resetChatInStore: () => void;
   clearButtonsFromBotMessagesInStore: () => void;
   setMessagesDirectlyInStore: (messagesUpdater: ChatMessageInStore[] | ((prevMessages: ChatMessageInStore[]) => ChatMessageInStore[])) => void;

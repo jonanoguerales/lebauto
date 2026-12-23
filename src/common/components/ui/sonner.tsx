@@ -13,11 +13,13 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
 //   `destructive`), sin icono en éxito/error (los mensajes ya llevan ✔️/❌ donde los tenían), uno visible cada
 //   vez y 5 s en pantalla, abajo a la derecha.
 // - Textos accesibles en español.
+// - `pointer-events-auto`: un diálogo modal de Radix los quita en <body>, y el clic en «Cerrar aviso» atravesaría el aviso
+//   y cerraría el diálogo. DialogContent, además, no cuenta esos clics como «fuera».
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="light"
-      className="toaster group"
+      className="toaster group pointer-events-auto"
       position="bottom-right"
       richColors
       closeButton

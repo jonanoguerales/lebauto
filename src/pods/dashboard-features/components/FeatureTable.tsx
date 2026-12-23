@@ -9,15 +9,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/common/components/ui/table";
-import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
-import {
-  Edit,
-  Trash2,
-  Search,
-  Save,
-  X,
-} from "lucide-react";
+import { Search } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,6 +26,7 @@ import { nextSort } from "@/common/helpers/sort";
 import { FEATURE_NAME_MAX_LENGTH, parseFeatureName } from "../dashboard-features.schema";
 import { filterAndSortFeatures } from "../dashboard-features.table";
 import type { Feature, FeatureSort, FeatureSortField } from "../dashboard-features.vm";
+import { FeatureRowActions } from "./FeatureRowActions";
 
 const EDIT_FORM_ID = "edit-feature-form";
 const EDIT_ERROR_ID = "edit-feature-error";
@@ -41,7 +35,8 @@ interface FeaturesTableProps {
   features: Feature[];
   /** Alta optimista aún sin confirmar por el servidor. */
   isPending: (id: string) => boolean;
-  onEdit: (id: string, newName: string) => void;
+  /** Resuelve `true` si se guardó: solo entonces se cierra la edición. */
+  onEdit: (id: string, newName: string) => Promise<boolean>;
   onDelete: (id: string) => void;
 }
 
@@ -57,6 +52,7 @@ export function FeaturesTable({
   const [editFeatureId, setEditFeatureId] = useState<string | null>(null);
   const [editFeatureName, setEditFeatureName] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const editInputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const editButtonsRef = useRef(new Map<string, HTMLButtonElement>());
@@ -65,10 +61,6 @@ export function FeaturesTable({
   const handleSort = (field: FeatureSortField) => setSort((current) => nextSort(current, field));
 
   const sortedFeatures = filterAndSortFeatures(features, searchTerm, sort);
-
-  const handleDeleteClick = (id: string) => {
-    setDeleteId(id);
-  };
 
   const confirmDelete = () => {
     if (deleteId) {
@@ -100,16 +92,23 @@ export function FeaturesTable({
   }, [editFeatureId]);
 
   // Misma validación que la Server Action; si falla, el error queda junto al campo y el foco vuelve a él.
-  const handleSaveEdit = (event: React.FormEvent<HTMLFormElement>, featureId: string) => {
+  // Sin cambios no se llama al servidor. Si no se guarda, la edición sigue abierta con lo escrito.
+  const handleSaveEdit = async (event: React.FormEvent<HTMLFormElement>, feature: Feature) => {
     event.preventDefault();
+    if (isSaving) return;
     const parsed = parseFeatureName(editFeatureName);
     if (!parsed.ok) {
       setEditError(parsed.error);
       editInputRef.current?.focus();
       return;
     }
-    onEdit(featureId, parsed.name);
-    closeEdit(featureId);
+    if (parsed.name !== feature.name) {
+      setIsSaving(true);
+      const saved = await onEdit(feature.id, parsed.name);
+      setIsSaving(false);
+      if (!saved) return;
+    }
+    closeEdit(feature.id);
   };
 
   return (
@@ -139,7 +138,12 @@ export function FeaturesTable({
               <TableHead scope="col" className="w-[120px]">Acciones</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          {/* Con Enter mantenido, sus repeticiones enviarían la edición recién abierta o volverían a abrirla al cerrarla. */}
+          <TableBody
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && event.repeat) event.preventDefault();
+            }}
+          >
             {sortedFeatures.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={2} className="h-24 text-center">
@@ -152,7 +156,7 @@ export function FeaturesTable({
                   <TableCell className="font-medium">
                     {editFeatureId === feature.id ? (
                       // Enter envía de forma nativa; el botón Guardar de la otra celda se asocia con `form`.
-                      <form id={EDIT_FORM_ID} noValidate onSubmit={(e) => handleSaveEdit(e, feature.id)}>
+                      <form id={EDIT_FORM_ID} noValidate onSubmit={(e) => handleSaveEdit(e, feature)}>
                         <Input
                           ref={editInputRef}
                           name="name"
@@ -166,6 +170,7 @@ export function FeaturesTable({
                           aria-label="Nombre de la característica"
                           aria-invalid={editError !== null}
                           aria-describedby={editError ? EDIT_ERROR_ID : undefined}
+                          readOnly={isSaving}
                           autoFocus
                         />
                         {editError && (
@@ -183,66 +188,22 @@ export function FeaturesTable({
                     )}
                   </TableCell>
                   <TableCell>
-                    {/* Cada botón lleva su `key`: sin ella React reutiliza el del lápiz para «Guardar» y el mismo clic
-                        que abre la edición envía el formulario. */}
-                    <div className="flex items-center space-x-2">
-                      {editFeatureId === feature.id ? (
-                        <>
-                          <Button
-                            key="save"
-                            type="submit"
-                            form={EDIT_FORM_ID}
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Guardar cambios"
-                          >
-                            <Save className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                          <Button
-                            key="cancel"
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => closeEdit(feature.id)}
-                            aria-label="Cancelar edición"
-                          >
-                            <X className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <Button
-                            key="edit"
-                            ref={(button) => {
-                              if (button) editButtonsRef.current.set(feature.id, button);
-                              return () => {
-                                editButtonsRef.current.delete(feature.id);
-                              };
-                            }}
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEditClick(feature)}
-                            disabled={isPending(feature.id)}
-                            aria-label={`Editar ${feature.name}`}
-                          >
-                            <Edit className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                          <Button
-                            key="delete"
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDeleteClick(feature.id)}
-                            disabled={isPending(feature.id)}
-                            aria-label={`Eliminar ${feature.name}`}
-                            className="text-destructive-text focus:text-destructive-text"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                        </>
-                      )}
-                    </div>
+                    <FeatureRowActions
+                      name={feature.name}
+                      formId={EDIT_FORM_ID}
+                      isEditing={editFeatureId === feature.id}
+                      isSaving={isSaving}
+                      disabled={isPending(feature.id)}
+                      editButtonRef={(button) => {
+                        if (button) editButtonsRef.current.set(feature.id, button);
+                        return () => {
+                          editButtonsRef.current.delete(feature.id);
+                        };
+                      }}
+                      onEdit={() => handleEditClick(feature)}
+                      onCancel={() => closeEdit(feature.id)}
+                      onDelete={() => setDeleteId(feature.id)}
+                    />
                   </TableCell>
                 </TableRow>
               ))

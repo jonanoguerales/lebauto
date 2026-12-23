@@ -2,6 +2,7 @@ import {
   submitSupportCallbackLead,
   submitSupportEmailLead,
 } from "../api/chatbot.actions";
+import { ensureLeadSent } from "../chatbot.lead";
 import type { ChatStep, ChatButtonOption } from "../chatbot.vm";
 
 const faqData: Array<{ keywords: string[]; answer: string }> = [
@@ -113,7 +114,7 @@ export const supportFlowSteps: Record<string, ChatStep> = {
     endFlow: true, 
     action: async (input, userData) => {
         if (userData.formSubmitted) return {};
-        await submitSupportCallbackLead(userData);
+        ensureLeadSent(await submitSupportCallbackLead(userData));
         return { formSubmitted: true };
     },
     options: [{ label: 'Hacer otra consulta', nextStepId: 'start' }, { label: 'Finalizar chat', nextStepId: 'endChat' }], 
@@ -229,7 +230,7 @@ export const supportFlowSteps: Record<string, ChatStep> = {
     endFlow: true, 
     action: async (input, userData) => { 
         if(userData.formSubmitted) { return {}; }
-        await submitSupportEmailLead(userData);
+        ensureLeadSent(await submitSupportEmailLead(userData));
         return { formSubmitted: true };
     },
     options: [{ label: 'Otra consulta', nextStepId: 'start' }, { label: 'Finalizar', nextStepId: 'endChat' }],
@@ -267,7 +268,7 @@ export const supportFlowSteps: Record<string, ChatStep> = {
     endFlow: true, 
     action: async (input, userData) => { 
         if(userData.formSubmitted) { return {}; }
-        await submitSupportCallbackLead(userData);
+        ensureLeadSent(await submitSupportCallbackLead(userData));
         return { formSubmitted: true };
     },
     options: [{ label: 'Otra consulta', nextStepId: 'start' }, { label: 'Finalizar', nextStepId: 'endChat' }], 

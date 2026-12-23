@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { chatFlow } from "../chatbot.flow";
 import { focusChatStep, holdChatFocus, scrollToLatest } from "../chatbot.dialog";
+import { leadFailureMessage } from "../chatbot.lead";
 import { useChatStore } from "../chatbot.store";
 import type { ChatButtonOption, UserData } from "../chatbot.vm";
 import { ChatAnswerBar } from "./ChatAnswerBar";
@@ -11,13 +13,14 @@ export default function ChatBotInternal() {
   const [isPending, startTransition] = useTransition();
 
   const {
-    messages, currentStepId, userData, history, errorMessage, isChatInitialized,
+    messages, currentStepId, userData, history, errorMessage, failedAnswer, isChatInitialized,
     addMessageToStore, setCurrentStepIdInStore, setUserDataInStore,
     pushHistoryInStore, popHistoryFromStore, setErrorMessageInStore,
     setMessagesDirectlyInStore, setIsChatInitializedInStore, clearButtonsFromBotMessagesInStore,
+    restoreFailedAnswerInStore, clearFailedAnswerInStore,
   } = useChatStore();
 
-  const [userInput, setUserInput] = useState("");
+  const [userInput, setUserInput] = useState(failedAnswer?.text ?? "");
   const logRef = useRef<HTMLDivElement>(null);
   // Respuesta pendiente de llevar el foco al paso siguiente: escrita en el campo o elegida con un botón.
   const answeredRef = useRef<"typed" | "pressed" | null>(null);
@@ -91,8 +94,10 @@ export default function ChatBotInternal() {
         }
     }
     setErrorMessageInStore(null);
+    clearFailedAnswerInStore();
     answeredRef.current = isButtonClick ? "pressed" : "typed";
 
+    const messagesBefore = useChatStore.getState().messages;
     clearButtonsFromBotMessagesInStore();
     
     const responseTextForChat = isButtonClick 
@@ -104,7 +109,8 @@ export default function ChatBotInternal() {
     addMessageToStore("user", responseTextForChat);
     setUserInput("");
 
-    startTransition(async () => {
+    // Ejecuta la acción del paso contestado y pasa al siguiente. Lanza si una Server Action no responde.
+    const advance = async () => {
         let nextStepIdToGo: string | undefined;
         const userDataSnapshot = { ...useChatStore.getState().userData };
         let newDataFromCurrentStep: Partial<UserData> = {};
@@ -153,6 +159,18 @@ export default function ChatBotInternal() {
                 processStep(nextStepIdToGo, fullyUpdatedUserData);
             }
         }
+    };
+
+    startTransition(async () => {
+      try {
+        await advance();
+      } catch (error) {
+        // Red cortada, fallo del servidor o lead no enviado: sin esto, React desmontaría la página. Se vuelve a la pregunta para reintentar.
+        unstable_rethrow(error);
+        const answer = isButtonClick ? "" : value;
+        restoreFailedAnswerInStore(messagesBefore, { text: answer, message: leadFailureMessage(error) });
+        setUserInput(answer);
+      }
     });
   };
 
@@ -170,6 +188,7 @@ export default function ChatBotInternal() {
   const handleInputChange = (value: string) => {
     setUserInput(value);
     setErrorMessageInStore(null);
+    clearFailedAnswerInStore();
   };
 
   const handleOptionClick = (option: ChatButtonOption) => {
@@ -187,6 +206,8 @@ export default function ChatBotInternal() {
         });
 
         setErrorMessageInStore(null);
+        clearFailedAnswerInStore();
+        setUserInput(""); // lo escrito era para la pregunta que se deja
         setCurrentStepIdInStore(targetStepId);
         answeredRef.current = "pressed";
         processStep(targetStepId, useChatStore.getState().userData);
@@ -204,7 +225,8 @@ export default function ChatBotInternal() {
       <ChatAnswerBar
         step={currentStepDef}
         value={userInput}
-        error={errorMessage}
+        error={errorMessage ?? failedAnswer?.message ?? null}
+        isInvalid={errorMessage !== null}
         isPending={isPending}
         isSubmitDisabled={!!isSubmitDisabled}
         canGoBack={canGoBack}

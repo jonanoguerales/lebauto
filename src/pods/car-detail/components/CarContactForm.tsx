@@ -1,13 +1,17 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { useActionState, useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { FormStatus } from "@/common/components/FormStatus";
 import { SubmitButton } from "@/common/components/SubmitButton";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Textarea } from "@/common/components/ui/textarea";
+import { UNCONFIRMED_MESSAGE } from "@/common/helpers/action-failure";
 import { cn } from "@/common/helpers/cn";
+import { useFormAction } from "@/common/hooks/useFormAction";
 import { submitCarContactForm } from "../api/car-contact.actions";
+import { toCarContactValues } from "../car-contact.mappers";
 import {
   CAR_CONTACT_FIELDS,
   CAR_CONTACT_LIMITS as L,
@@ -16,6 +20,7 @@ import {
   getCarPath,
   initialCarContactState,
   type CarContactField,
+  type CarContactState,
   type CarContactValues,
 } from "../car-contact.vm";
 
@@ -31,6 +36,12 @@ const INPUTS: InputField[] = [
   { field: "phone", label: "Teléfono", input: { type: "tel", autoComplete: "tel", minLength: L.phone.min, maxLength: L.phone.max, placeholder: "600 123 456" } },
 ];
 
+const onFailure = (formData: FormData): CarContactState => ({
+  status: "error",
+  message: UNCONFIRMED_MESSAGE,
+  values: toCarContactValues(formData),
+});
+
 const errorId = (field: CarContactField) => `${fieldId(field)}-error`;
 
 interface Props {
@@ -41,14 +52,14 @@ interface Props {
 }
 
 /**
- * «Solicitar información» (AC-9, AC-16 a AC-18). Isla de cliente solo por `useActionState` y el foco tras enviar. Es un
+ * «Solicitar información» (AC-9, AC-16 a AC-18). Isla de cliente solo por `useFormAction` y el foco tras enviar. Es un
  * <form action> con Server Action: sin JavaScript se envía igual y el servidor responde con la ficha ya pintada con los
  * errores y los valores. `noValidate`: los mensajes son siempre los del servidor, en español. «Motivo» va primero
  * porque es donde llevan los enlaces de la ficha: desde ahí se rellena el resto en orden.
  */
 export function CarContactForm({ slug, carName, titleId }: Props) {
   // Permalink sin `#…`: sin JavaScript, el ancla con la que se llegó al formulario anularía el `autofocus` del error.
-  const [state, formAction, isPending] = useActionState(submitCarContactForm, initialCarContactState, getCarPath(slug));
+  const [state, formAction, isPending] = useFormAction(submitCarContactForm, onFailure, initialCarContactState, getCarPath(slug));
   const formRef = useRef<HTMLFormElement>(null);
 
   const fieldErrors = state.fieldErrors ?? {};
@@ -134,20 +145,7 @@ export function CarContactForm({ slug, carName, titleId }: Props) {
       <SubmitButton pendingText="Enviando..." className="w-full">
         Enviar solicitud
       </SubmitButton>
-      {/* Única región de resultado, siempre en el DOM para que el cambio se anuncie (role="status"). Sin
-          JavaScript, `autofocus` la trae a la vista al cargar la respuesta. */}
-      <div
-        role="status"
-        tabIndex={-1}
-        autoFocus={Boolean(state.message)}
-        className={cn(
-          "rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          state.message && "border-l-2 px-4 py-1",
-          state.status === "success" ? "border-foreground text-foreground" : "border-destructive-text text-destructive-text",
-        )}
-      >
-        {state.message}
-      </div>
+      <FormStatus state={state} isPending={isPending} />
     </form>
   );
 }

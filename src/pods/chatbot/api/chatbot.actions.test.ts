@@ -58,6 +58,7 @@ describe("submitSellCarChatLead (AC-20)", () => {
   it("si faltan datos no envía nada", async () => {
     await expect(submitSellCarChatLead({ ...lead, fuel: undefined })).resolves.toEqual({
       success: false,
+      incomplete: true,
       message: "Faltan datos del lead.",
     });
     expect(mailMock.sendCompanyMail).not.toHaveBeenCalled();
@@ -86,6 +87,7 @@ describe("submitPhoneValuationLead (AC-20)", () => {
   it("si faltan datos no envía nada", async () => {
     await expect(submitPhoneValuationLead({ ...lead, phone: "" })).resolves.toEqual({
       success: false,
+      incomplete: true,
       message: "Faltan datos del lead.",
     });
     expect(mailMock.sendCompanyMail).not.toHaveBeenCalled();
@@ -112,6 +114,7 @@ describe("submitSupportCallbackLead (AC-20)", () => {
   it("si faltan datos no envía nada", async () => {
     await expect(submitSupportCallbackLead({ ...lead, userQuestion: undefined })).resolves.toEqual({
       success: false,
+      incomplete: true,
       message: "Faltan datos para procesar la solicitud.",
     });
     expect(mailMock.sendCompanyMail).not.toHaveBeenCalled();
@@ -137,6 +140,7 @@ describe("submitSupportEmailLead (AC-20)", () => {
   it("si faltan datos no envía nada", async () => {
     await expect(submitSupportEmailLead({ ...lead, email: undefined })).resolves.toEqual({
       success: false,
+      incomplete: true,
       message: "Faltan datos para procesar la solicitud.",
     });
     expect(mailMock.sendCompanyMail).not.toHaveBeenCalled();

@@ -35,4 +35,26 @@ describe("chatbot.store (AC-19)", () => {
 
     expect(store()).toMatchObject({ messages: [], currentStepId: "start", userData: {}, isChatInitialized: false });
   });
+
+  it("T-22f2: si falla el envío, vuelve a la pregunta con sus opciones, guarda lo escrito y conserva los datos", () => {
+    store().addMessageToStore("bot", "¿Confirmas?", [{ label: "Sí", nextStepId: "fin" }]);
+    store().setUserDataInStore({ name: "Ana" });
+    const before = store().messages;
+    store().clearButtonsFromBotMessagesInStore();
+    store().addMessageToStore("user", "Mi consulta");
+
+    store().restoreFailedAnswerInStore(before, { text: "Mi consulta", message: "No enviado" });
+
+    expect(store()).toMatchObject({ messages: before, failedAnswer: { text: "Mi consulta", message: "No enviado" }, userData: { name: "Ana" } });
+    expect(store().messages[0].buttons).toHaveLength(1);
+  });
+
+  it("T-22f2: el aviso de fallo se quita al volver a contestar y al reiniciar", () => {
+    store().restoreFailedAnswerInStore([], { text: "x", message: "No enviado" });
+    store().clearFailedAnswerInStore();
+    expect(store().failedAnswer).toBeNull();
+    store().restoreFailedAnswerInStore([], { text: "x", message: "No enviado" });
+    store().resetChatInStore();
+    expect(store().failedAnswer).toBeNull();
+  });
 });

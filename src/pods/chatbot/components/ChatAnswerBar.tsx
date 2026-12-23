@@ -11,6 +11,8 @@ interface ChatAnswerBarProps {
   step: ChatStep | undefined;
   value: string;
   error: string | null;
+  /** El error es del valor escrito (no de la red). */
+  isInvalid: boolean;
   isPending: boolean;
   isSubmitDisabled: boolean;
   canGoBack: boolean;
@@ -23,7 +25,7 @@ interface ChatAnswerBarProps {
 
 // Pie del chat: campo de texto del paso (si lo pide) y «Atrás».
 export function ChatAnswerBar({
-  step, value, error, isPending, isSubmitDisabled, canGoBack, onChange, onInvalid, onSubmit, onGoBack,
+  step, value, error, isInvalid, isPending, isSubmitDisabled, canGoBack, onChange, onInvalid, onSubmit, onGoBack,
 }: ChatAnswerBarProps) {
   const field = step?.isUserInput ? chatFieldHints(step) : null;
 
@@ -64,7 +66,7 @@ export function ChatAnswerBar({
             autoComplete={field.autoComplete}
             enterKeyHint="send"
             aria-label={field.label}
-            aria-invalid={error !== null}
+            aria-invalid={isInvalid}
             aria-describedby={error ? ERROR_ID : undefined}
             data-chat-focus="field"
             className="flex-1 text-[16px] sm:text-sm min-w-0 focus-visible:ring-foreground"

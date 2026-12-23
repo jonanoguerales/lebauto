@@ -1,15 +1,19 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { useActionState, useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { useEffect, useRef, type ComponentProps, type FormEvent } from "react";
+import { FormStatus } from "@/common/components/FormStatus";
 import { SubmitButton } from "@/common/components/SubmitButton";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Textarea } from "@/common/components/ui/textarea";
+import { UNCONFIRMED_MESSAGE } from "@/common/helpers/action-failure";
 import { cn } from "@/common/helpers/cn";
+import { useFormAction } from "@/common/hooks/useFormAction";
 import { submitSellCarForm } from "../api/sell-car.actions";
-import { FUEL_TYPES, SELL_CAR_LIMITS, initialSellCarState, type SellCarField } from "../sell-car.vm";
+import { toSellCarFormValues } from "../sell-car.mappers";
+import { FUEL_TYPES, SELL_CAR_LIMITS, initialSellCarState, type SellCarField, type SellCarFormState } from "../sell-car.vm";
 
 type InputField = Exclude<SellCarField, "fuel" | "comments">;
 type FieldConfig = { field: InputField; label: string; input: ComponentProps<"input"> };
@@ -39,18 +43,23 @@ const NUMBERS: FieldConfig[] = [
 
 const ORDER: SellCarField[] = ["name", "email", "phone", "brand", "model", "year", "kilometers", "fuel", "comments"];
 const fieldId = (field: SellCarField) => `sell-car-${field}`;
+const onFailure = (formData: FormData): SellCarFormState => ({
+  status: "error",
+  message: UNCONFIRMED_MESSAGE,
+  values: toSellCarFormValues(formData),
+});
 const errorId = (field: SellCarField) => `sell-car-${field}-error`;
 const legendClass = "text-lg font-semibold";
 
 /**
- * Formulario de vender tu coche (AC-15, AC-17, AC-18). Isla de cliente solo por `useActionState` y el foco tras
+ * Formulario de vender tu coche (AC-15, AC-17, AC-18). Isla de cliente solo por `useFormAction` y el foco tras
  * enviar. Es un <form action> con Server Action: sin JavaScript se envía igual y el servidor responde con la página
  * ya pintada con los errores y los valores. `noValidate`: los mensajes junto a cada campo son siempre los del
  * servidor, en español; `required`/`minLength`/`type` se quedan como pistas. El combustible es un <select> nativo:
  * el de Radix necesita JavaScript para abrirse y sin él no se podría elegir.
  */
 export default function SellCarForm() {
-  const [state, formAction, isPending] = useActionState(submitSellCarForm, initialSellCarState);
+  const [state, formAction, isPending] = useFormAction(submitSellCarForm, onFailure, initialSellCarState);
   const formRef = useRef<HTMLFormElement>(null);
 
   const fieldErrors = state.fieldErrors ?? {};
@@ -152,20 +161,7 @@ export default function SellCarForm() {
           <SubmitButton pendingText="Enviando..." className="h-12 w-full text-base">
             Solicitar valoración gratuita
           </SubmitButton>
-          {/* Única región de resultado, siempre en el DOM para que el cambio se anuncie (role="status"). Sin
-              JavaScript, `autofocus` la trae a la vista al cargar la respuesta. */}
-          <div
-            role="status"
-            tabIndex={-1}
-            autoFocus={Boolean(state.message)}
-            className={cn(
-              "rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              state.message && "border-l-2 px-4 py-1",
-              state.status === "success" ? "border-foreground text-foreground" : "border-destructive-text text-destructive-text",
-            )}
-          >
-            {state.message}
-          </div>
+          <FormStatus state={state} isPending={isPending} />
           <p className="text-sm text-center text-gray-500">
             Al enviar este formulario, aceptas nuestra política de privacidad y el tratamiento de tus datos.
           </p>

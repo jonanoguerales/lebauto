@@ -5,6 +5,7 @@ export const SIGN_IN_MESSAGES = {
   credentials: "Email o contraseña incorrectos.",
   rateLimited: "Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.",
   unavailable: "No hemos podido iniciar sesión ahora mismo. Inténtalo de nuevo en unos minutos.",
+  unconfirmed: "No hemos recibido respuesta. Comprueba tu conexión y vuelve a intentarlo.",
 } as const;
 
 /**

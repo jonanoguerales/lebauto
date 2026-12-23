@@ -17,7 +17,8 @@ import { FEATURE_NAME_MAX_LENGTH, parseFeatureName } from "../dashboard-features
 interface FeatureFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (name: string) => void;
+  /** Resuelve `true` si se guardó: solo entonces se cierra el diálogo. */
+  onSave: (name: string) => Promise<boolean>;
 }
 
 const ERROR_ID = "feature-name-error";
@@ -28,6 +29,7 @@ const ERROR_ID = "feature-name-error";
 export function FeatureFormDialog({ open, onOpenChange, onSave }: FeatureFormDialogProps) {
   const [featureName, setFeatureName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleOpenChange = (next: boolean) => {
@@ -35,15 +37,19 @@ export function FeatureFormDialog({ open, onOpenChange, onSave }: FeatureFormDia
     onOpenChange(next);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSaving) return;
     const parsed = parseFeatureName(featureName);
     if (!parsed.ok) {
       setError(parsed.error);
       inputRef.current?.focus();
       return;
     }
-    onSave(parsed.name);
+    setIsSaving(true);
+    const saved = await onSave(parsed.name);
+    setIsSaving(false);
+    if (!saved) return;
     setFeatureName("");
     handleOpenChange(false);
   };
@@ -67,6 +73,7 @@ export function FeatureFormDialog({ open, onOpenChange, onSave }: FeatureFormDia
               id="feature-name"
               name="name"
               required
+              readOnly={isSaving}
               maxLength={FEATURE_NAME_MAX_LENGTH}
               value={featureName}
               onChange={(e) => {
@@ -84,10 +91,13 @@ export function FeatureFormDialog({ open, onOpenChange, onSave }: FeatureFormDia
             )}
           </div>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isSaving}>
               Cancelar
             </Button>
-            <Button type="submit">Guardar</Button>
+            {/* `aria-disabled` y no `disabled`: conserva el foco para reintentar si falla. */}
+            <Button type="submit" aria-disabled={isSaving}>
+              {isSaving ? "Guardando..." : "Guardar"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
