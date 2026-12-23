@@ -52,7 +52,7 @@ marca `[x]` con el commit. Al terminar el refactor, lo que quede sin marcar es e
 | [x] | Ficha de coche: dos TAE distintas (11,1 % y 9,49 %) para 120 meses. Decisión del humano (23-12-2026): usar una TAE de otras plataformas; se aplica 9,5 % orientativa. | T-22e (resuelto en T-22g1) |
 | [ ] | **Antes de publicar:** sustituir la TAE orientativa del 9,5 % (`src/common/helpers/financing.ts`) por la real de la financiera, y confirmar «sin entrada». La OCU estimó para préstamos a 10 años un 14,5-15,1 % en Autohero, OcasionPlus y Flexicar (enero de 2026). | T-22g1 |
 | [ ] | Ficha: garantía «3 años» fija para todos los coches y, si faltan en la base de datos, dirección, teléfono y horario de relleno. Heredado. ¿Cuál es la garantía real? | T-22e |
-| [ ] | Aplicar la migración 0006 (cuotas de los 12 coches de demo): necesita permiso. Hasta entonces catálogo y portada muestran cuotas distintas a las de la ficha; después hay que reconstruir o esperar a la caché. | T-22g1 |
+| [x] | Migración 0006 (cuotas de los 12 coches de demo) aplicada el 23-12-2026 con permiso del humano; 12 de 12 coinciden con la fórmula. Tras desplegar, comprobar catálogo y portada (caché). | T-22g1 |
 | [ ] | El botón «Solicitar Presupuesto» de la **ficha de cargador** no hace nada. Heredado. ¿Se enlaza a `/contacto` o se quita? | T-22e3 |
 | [ ] | FAQ de contacto y renting: ¿se mantiene una sola respuesta abierta a la vez (como antes) o se permiten varias (lo que aconseja la guía MWG `accordion`)? ¿Preguntas de renting alineadas a la izquierda en móvil, como en contacto? | T-22e3 |
 | [ ] | Textos de cierre de los flujos de renting y soporte del chatbot (o que los proponga el Orquestador). | T-11d |
