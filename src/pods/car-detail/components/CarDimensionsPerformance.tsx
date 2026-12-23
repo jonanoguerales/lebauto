@@ -1,85 +1,31 @@
-import Image from "next/image";
-import { TrendingUp, Droplets, Sigma, Weight, Fuel, Maximize, Timer } from "lucide-react";
+import type { ReactNode } from "react";
+import { Droplets, Fuel, Maximize, Sigma, Timer, TrendingUp, Weight } from "lucide-react";
+import { cn } from "@/common/helpers/cn";
+import { getCarSpecs, type CarSpec } from "../car-detail.specs";
 import type { CarDetail } from "../car-detail.vm";
+import { CarDimensionFigures } from "./CarDimensionFigures";
 
-interface CarDimensionsPerformanceProps {
-  car: CarDetail;
-}
+// Medidas, prestaciones y consumo de la ficha (AC-9): solo lo que hay en la base de datos. Lo que falta no deja hueco: se
+// reparten el sitio los demás, y una mitad sin datos (o el bloque entero) no se muestra.
+export default function CarDimensionsPerformance({ car }: { car: CarDetail }) {
+  const specs = getCarSpecs(car);
+  const cycle = car.consumptionCycle && `Ciclo ${car.consumptionCycle}`;
 
-const PerformanceMetric: React.FC<{icon: React.ReactNode; value: string; label: string; unit?: string;}> = ({ icon, value, label, unit }) => (
-  <div className="flex flex-col items-center text-center">
-    <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-2 group">
-      <div className="absolute inset-0 border-2 border-sky-500 rounded-full flex items-center justify-center transition-all duration-300 group-hover:border-sky-600 motion-safe:group-hover:scale-105">
-        <div className="text-center">
-          <div className="text-2xl sm:text-3xl font-bold text-sky-600 group-hover:text-sky-700 transition-colors">
-            {value}
-          </div>
-          {unit && <div className="text-xs sm:text-sm text-muted-foreground -mt-1">{unit}</div>}
-        </div>
-      </div>
-      <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-slate-50 p-1 rounded-full shadow-xs border border-slate-200">
-         {icon}
-      </div>
-    </div>
-    <p className="text-sm font-semibold text-slate-600 uppercase tracking-wider mt-1">{label}</p>
-  </div>
-);
+  const hasFigures = Boolean(specs.length || specs.width || specs.height);
+  const capacities = withValue([
+    { label: "Peso", spec: specs.weight, icon: <Weight size={20} className="text-slate-500" /> },
+    { label: "Maletero", spec: specs.trunk, icon: <Maximize size={20} className="text-slate-500" /> },
+    { label: "Depósito", spec: specs.fuelTank, icon: <Fuel size={20} className="text-slate-500" /> },
+  ]);
+  const metrics = withValue([
+    { label: "Velocidad Máxima", spec: specs.topSpeed, icon: <TrendingUp className="w-5 h-5 text-sky-600" /> },
+    { label: "0-100 km/h", spec: specs.acceleration, icon: <Timer className="w-5 h-5 text-sky-600" /> },
+    { label: "Consumo Mixto", note: cycle, spec: specs.consumption, icon: <Droplets className="w-5 h-5 text-sky-600" /> },
+    { label: "Emisiones CO₂", note: cycle, spec: specs.co2, icon: <Sigma className="w-5 h-5 text-sky-600" /> },
+  ]);
+  const hasDimensions = hasFigures || capacities.length > 0;
 
-// La silueta es decorativa: el dato es la medida, que lleva su nombre («Longitud: …») para lectores de pantalla.
-const DimensionFigureWithCuesCSS: React.FC<{
-  svgSrc: string;
-  sizes: string;
-  dimensionLabel: string;
-  dimensionValue: string;
-  figureClasses: string;
-  aspectRatioClass: string;
-}> = ({ svgSrc, sizes, dimensionLabel, dimensionValue, figureClasses, aspectRatioClass }) => {
-  
-  const lineClasses = "absolute bg-slate-400";
-  const capThickness = "w-[1.5px]";
-
-  return (
-    <div className={`flex flex-col items-center ${figureClasses}`}>
-      <div className={`relative w-full ${aspectRatioClass} mb-1.5`}>
-        <Image
-          src={svgSrc}
-          alt=""
-          fill
-          sizes={sizes}
-          className="object-contain"
-        />
-        
-        <div className="absolute inset-x-0 bottom-[-4px] h-[8px]">
-          <div className={`${lineClasses} h-[1.5px] left-px right-px top-1/2 -translate-y-1/2`}></div>
-          <div className={`${lineClasses} ${capThickness} h-full left-0 top-0`}></div> 
-          <div className={`${lineClasses} ${capThickness} h-full right-0 top-0`}></div> 
-        </div>
-      </div>
-      <p className="text-sm font-medium text-slate-700 mt-1">
-        <span className="sr-only">{dimensionLabel}: </span>{dimensionValue}
-      </p>
-    </div>
-  );
-};
-
-export default function CarDimensionsPerformance({ car }: CarDimensionsPerformanceProps) {
-  const dimensions = {
-    length: `${(car.variant?.length || 4.86).toString().replace('.',',')}m`,
-    width: `${(car.bodyType === "SUV" ? 1.95 : 1.86).toString().replace('.',',')}m`,
-    height: `${(1.47).toString().replace('.',',')}m`, 
-    weight: `${(car.power ? (car.power * 9 + 500) : 1645).toLocaleString('es-ES')} Kg`,
-    trunk: `${car.variant?.toLowerCase().includes('familiar') ? "550" : "420"}L`,
-    fuelTank: car.fuel === "Eléctrico" ? "-" : `${car.power ? Math.round(car.power / 3) : "60"}L`,
-  };
-
-  const performance = {
-    maxSpeed: car.power ? (Math.round(car.power * 1.2 + 50)).toString() : "N/A",
-    zeroToHundred: car.power ? (15 - car.power / 50).toFixed(1) : "N/A",
-    fuelConsumption: car.fuel === "Eléctrico" ? (car.electricRange && car.batteryCapacity ? (car.batteryCapacity / (car.electricRange / 100)).toFixed(1) : "N/A") : (car.power ? (5 + car.power / 100).toFixed(1) : "N/A"),
-    co2Emissions: car.fuel === "Eléctrico" ? "0" : (car.power ? Math.round(car.power * 0.8 + 20) : "N/A").toString(),
-  };
-
-  const lineClasses = "absolute bg-slate-400";
+  if (!hasDimensions && metrics.length === 0) return null;
 
   return (
     <div className="py-8 bg-slate-50 rounded-xl my-8 shadow-lg border border-slate-200">
@@ -87,74 +33,100 @@ export default function CarDimensionsPerformance({ car }: CarDimensionsPerforman
         <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8 text-slate-800">
           Descubre tu próximo vehículo
         </h2>
-        
+
         <div className="grid md:grid-cols-2 gap-y-16 gap-x-6 lg:gap-x-10 items-start">
-          
-          <div className="flex flex-col items-center">
-            <div className="relative w-full text-center mb-10">
-              <hr className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-slate-300/80" />
-              <h3 className="relative inline-block text-sm font-semibold uppercase tracking-wider text-muted-foreground bg-slate-50 px-4">Dimensiones</h3>
-            </div>
-            
-            <div className="flex flex-row justify-center items-end w-full max-w-lg mx-auto gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12 mb-6 px-8">
-              <DimensionFigureWithCuesCSS
-                svgSrc="/icons/car-side-silhouette.svg"
-                sizes="(max-width: 767px) 55vw, 200px"
-                dimensionLabel="Longitud"
-                dimensionValue={dimensions.length}
-                aspectRatioClass="aspect-[2.5/1]" 
-                figureClasses="w-[60%] xs:w-[55%]" 
-              />
-              
-              <div className="relative flex items-center w-[40%] xs:w-[45%]"> 
-                <DimensionFigureWithCuesCSS
-                  svgSrc="/icons/car-front-silhouette.svg"
-                  sizes="(max-width: 767px) 40vw, 160px"
-                  dimensionLabel="Anchura"
-                  dimensionValue={dimensions.width}
-                  aspectRatioClass="aspect-[1.5]" 
-                  figureClasses="w-full" 
-                />
-                <div className="absolute top-[calc(5%)] bottom-[calc(22%)] right-[-12px] w-[6px] "> 
-                  <div className={`${lineClasses} h-full w-[1.5px] left-1/2 -translate-x-1/2`}></div>
-                  <div className={`${lineClasses} w-full h-[1.5px] top-0 left-0`}></div>
-                  <div className={`${lineClasses} w-full h-[1.5px] bottom-0 left-0`}></div>
-                </div>
-                <p className="text-sm font-medium text-slate-700 transform -rotate-90 absolute top-1/2 -translate-y-1/2 right-[-39px] sm:right-[-45px] origin-center whitespace-nowrap">
-                    <span className="sr-only">Altura: </span>{dimensions.height}
-                </p>
-              </div>
-            </div>
+          {hasDimensions && (
+            <SpecColumn title="Dimensiones">
+              {hasFigures && <CarDimensionFigures lengthMm={car.lengthMm} widthMm={car.widthMm} heightMm={car.heightMm} />}
+              {capacities.length > 0 && (
+                <dl
+                  className={cn(
+                    "flex gap-4 w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto",
+                    hasFigures && "pt-6 border-t border-slate-300/70 mt-4",
+                  )}
+                >
+                  {capacities.map((item) => (
+                    <Capacity key={item.label} {...item} />
+                  ))}
+                </dl>
+              )}
+            </SpecColumn>
+          )}
 
-            <div className="grid grid-cols-3 gap-4 w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto pt-6 border-t border-slate-300/70 mt-4">
-              <InfoItem icon={<Weight size={20} className="text-slate-500"/>} label="Peso" value={dimensions.weight} />
-              <InfoItem icon={<Maximize size={20} className="text-slate-500"/>} label="Maletero" value={dimensions.trunk} />
-              <InfoItem icon={<Fuel size={20} className="text-slate-500"/>} label="Depósito" value={dimensions.fuelTank} />
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <div className="relative w-full text-center mb-10">
-              <hr className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-slate-300/80" />
-              <h3 className="relative inline-block text-sm font-semibold uppercase tracking-wider text-muted-foreground bg-slate-50 px-4">Prestaciones y Consumo</h3>
-            </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-6 w-full max-w-xs sm:max-w-sm mx-auto">
-              <PerformanceMetric icon={<TrendingUp className="w-5 h-5 text-sky-600"/>} value={performance.maxSpeed} unit="km/h" label="Velocidad Máxima" />
-              <PerformanceMetric icon={<Timer className="w-5 h-5 text-sky-600"/>} value={performance.zeroToHundred} unit="seg" label="0-100km/h" />
-              <PerformanceMetric icon={<Droplets className="w-5 h-5 text-sky-600"/>} value={performance.fuelConsumption} unit={car.fuel === "Eléctrico" ? "kWh/100" : "L/100"} label="Consumo Mixto" />
-              <PerformanceMetric icon={<Sigma className="w-5 h-5 text-sky-600"/>} value={performance.co2Emissions} unit="g/km CO₂" label="Emisiones" />
-            </div>
-          </div>
+          {metrics.length > 0 && (
+            <SpecColumn title="Prestaciones y Consumo">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-6 w-full max-w-xs sm:max-w-sm mx-auto">
+                {metrics.map((item) => (
+                  <PerformanceMetric key={item.label} {...item} />
+                ))}
+              </dl>
+            </SpecColumn>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-const InfoItem: React.FC<{icon: React.ReactNode, value: string, label: string}> = ({icon, value, label}) => (
-  <div className="text-center flex flex-col items-center">
-    <div className="mb-1.5">{icon}</div>
-    <p className="font-semibold text-sm sm:text-base text-slate-700 leading-tight sm:leading-6">{value}</p>
-    <p className="text-xs text-muted-foreground uppercase tracking-wide mt-0.5">{label}</p>
-  </div>
-);
+interface SpecItem {
+  label: string;
+  /** Segunda línea de la etiqueta: el ciclo de homologación. */
+  note?: string;
+  spec: CarSpec;
+  icon: ReactNode;
+}
+
+function withValue(items: (Omit<SpecItem, "spec"> & { spec?: CarSpec })[]): SpecItem[] {
+  return items.filter((item): item is SpecItem => item.spec !== undefined);
+}
+
+function SpecColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center md:only:col-span-2">
+      <div className="relative w-full text-center mb-10">
+        <hr className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-slate-300/80" />
+        <h3 className="relative inline-block text-sm font-semibold uppercase tracking-wider text-muted-foreground bg-slate-50 px-4">
+          {title}
+        </h3>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// En las dos listas la etiqueta (<dt>) va antes que el valor en el HTML y debajo en pantalla (flex-col-reverse).
+function Capacity({ icon, label, spec }: SpecItem) {
+  return (
+    <div className="flex-1 flex flex-col-reverse justify-end items-center text-center">
+      <dt className="text-xs text-muted-foreground uppercase tracking-wide mt-0.5">{label}</dt>
+      <dd className="font-semibold text-sm sm:text-base text-slate-700 leading-tight sm:leading-6">
+        <span className="flex justify-center mb-1.5">{icon}</span>
+        {spec.value} {spec.unit}
+      </dd>
+    </div>
+  );
+}
+
+function PerformanceMetric({ icon, label, note, spec }: SpecItem) {
+  return (
+    <div className="flex flex-col-reverse justify-end items-center text-center last:odd:col-span-2">
+      <dt className="text-sm font-semibold text-slate-600 uppercase tracking-wider mt-1">
+        {label}
+        {note && <span className="block text-xs font-medium normal-case tracking-normal"> {note}</span>}
+      </dt>
+      <dd className="relative w-24 h-24 sm:w-28 sm:h-28 mb-2 group">
+        <div className="absolute inset-0 border-2 border-sky-500 rounded-full flex items-center justify-center transition-all duration-300 group-hover:border-sky-600 motion-safe:group-hover:scale-105">
+          <div className="text-center">
+            <div className="text-2xl sm:text-3xl font-bold text-sky-600 group-hover:text-sky-700 transition-colors">
+              {spec.value}
+            </div>{" "}
+            <div className="text-xs sm:text-sm text-muted-foreground -mt-1">{spec.unit}</div>
+          </div>
+        </div>
+        <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-slate-50 p-1 rounded-full shadow-xs border border-slate-200">
+          {icon}
+        </div>
+      </dd>
+    </div>
+  );
+}

@@ -59,6 +59,8 @@ contra estos criterios en las zonas que toque.
     base de datos y corresponden a la ficha publicada de esa versión, con el ciclo de homologación (WLTP, NEDC o
     EPA). El dato que falte no se muestra: nunca se estima ni se rellena.
   - *Dashboard (T-22g4)*: el administrador puede ver y editar esos datos técnicos en el formulario de vehículos.
+    Un campo vacío se guarda sin dato (no como 0). La cuota mensual no se escribe a mano: se calcula al guardar con la
+    misma fórmula que la ficha.
 - AC-10 Metadatos SEO propios (título y descripción del coche). Un slug inexistente devuelve la página 404 **con estado HTTP 404** **[mejora, T-19]**.
 
 ### Cargadores (`/cargadores`, `/cargadores/[slug]`)

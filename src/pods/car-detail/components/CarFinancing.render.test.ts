@@ -8,7 +8,7 @@ import CarFinancingSimulator from "./CarFinancingSimulator";
 // T-22g1 · AC-9 (specs/001-lebauto.md): la tarjeta de precio y el simulador dan la misma cuota y la misma TAE.
 const car: CarDetail = {
   brand: "Tesla", model: "Model 3", condition: "Seminuevo", images: [], features: [], year: 2021, mileage: 38500,
-  fuel: "Eléctrico", transmission: "Automático", color: "Blanco", doors: 4, bodyType: "Berlina",
+  fuel: "Eléctrico", transmission: "Automático", color: "Blanco", doors: 4,
   environmentalTag: "CERO", price: 31900, financePrice: 30900, ivaDeductible: false,
 };
 const textOf = (html: string) => html.replace(/<[^>]+>/g, "").replaceAll("\u00a0", " ");

@@ -30,15 +30,6 @@ export interface Car {
   features?: string[];
   description?: string;
   slug?: string;
-  // dimensions?: { length?: string; width?: string; height?: string };
-  // weight_kg?: number;
-  // trunk_capacity_liters?: string | number; // Puede ser string como "-" o un número
-  // fuel_tank_capacity_liters?: string | number;
-  // max_speed_kmh?: string | number;
-  // acceleration_0_100_sec?: string | number;
-  // fuel_consumption_combined_l_100km?: string | number;
-  // co2_emissions_g_km?: string | number;
-  //location?: string; // Nombre general de la ciudad/zona
   dealership_name?: string; // Nombre específico del concesionario
   dealership_address?: string; // Dirección completa del concesionario
   latitude?: number;          // Para el mapa
@@ -83,6 +74,18 @@ export interface CarRow {
   finance_price: number | null;
   description: string | null;
   slug: string | null;
+  // Datos técnicos (migración 0007).
+  length_mm: number | null;
+  width_mm: number | null;
+  height_mm: number | null;
+  weight_kg: number | null;
+  trunk_liters: number | null;
+  fuel_tank_liters: number | null;
+  top_speed_kmh: number | null;
+  acceleration_0_100: number | null;
+  consumption_combined: number | null;
+  co2_g_km: number | null;
+  consumption_cycle: "WLTP" | "NEDC" | "EPA" | null;
   // Concesionario de la ficha.
   dealership_name: string | null;
   dealership_address: string | null;

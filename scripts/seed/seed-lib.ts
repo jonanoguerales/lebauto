@@ -1,5 +1,6 @@
 /** Lógica pura del seed de demostración (spec 002, AC-6/AC-7). Probada en seed-lib.test.ts. */
 import { generateChargerSlug, generateVehicleSlug } from "../../src/common/helpers/slug";
+import { CAR_SPECS, type CarSpecs } from "./car-specs";
 import {
   DEALERSHIPS,
   type BodyType,
@@ -56,7 +57,7 @@ export interface SeedCar {
   features: string[];
 }
 
-export type CarRow = Omit<SeedCar, "images" | "features"> & Dealership & { slug: string };
+export type CarRow = Omit<SeedCar, "images" | "features"> & CarSpecs & Dealership & { slug: string };
 
 export interface SeedCharger {
   id: string;
@@ -97,11 +98,14 @@ export function resolveImageUrl(supabaseUrl: string, ref: ImageRef): string {
   return ref.path;
 }
 
-/** Fila de `cars`: datos del coche + concesionario de su ubicación + slug como lo genera la app. */
+/** Fila de `cars`: datos del coche + datos técnicos + concesionario de su ubicación + slug como lo genera la app. */
 export function buildCarRow(car: SeedCar): CarRow {
   const { images: _images, features: _features, ...columns } = car;
+  const specs = CAR_SPECS[car.id];
+  if (!specs) throw new Error(`Faltan los datos técnicos de ${car.brand} ${car.model} (${car.id}) en car-specs.ts`);
   return {
     ...columns,
+    ...specs,
     ...DEALERSHIPS[car.location],
     slug: generateVehicleSlug(car),
   };

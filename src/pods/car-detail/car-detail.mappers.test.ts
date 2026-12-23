@@ -15,15 +15,23 @@ const row: CarDetailRow = {
   location: "Madrid",
   year: 2021,
   mileage: 38500,
-  body_type: "Berlina",
   fuel: "Eléctrico",
   transmission: "Automático",
   environmental_tag: "0",
   power: 283,
   color: "Blanco",
   doors: 4,
-  electric_range: 491,
-  battery_capacity: 75,
+  length_mm: 4694,
+  width_mm: 1849,
+  height_mm: 1443,
+  weight_kg: 1919,
+  trunk_liters: 561,
+  fuel_tank_liters: null,
+  top_speed_kmh: 233,
+  acceleration_0_100: 4.4,
+  consumption_combined: 14.7,
+  co2_g_km: 0,
+  consumption_cycle: "WLTP",
   iva_deductible: false,
   finance_price: null,
   description: null,
@@ -48,10 +56,7 @@ describe("mapCarDetailRowToVm", () => {
       model: "Model 3",
       year: 2021,
       mileage: 38500,
-      bodyType: "Berlina",
       environmentalTag: "0",
-      electricRange: 491,
-      batteryCapacity: 75,
       price: 31900,
       ivaDeductible: false,
       images: ["a.webp", "b.webp"],
@@ -95,6 +100,19 @@ describe("mapCarDetailRowToVm", () => {
     expect(car.dealershipPhone).toBeUndefined();
     expect(car.dealershipHoursSaturday).toBeUndefined();
     expect(Object.values(car)).not.toContain(null);
+  });
+
+  it("AC-9 (T-22g3): los datos técnicos llegan tal cual, el 0 de CO2 se conserva y lo que falta queda sin definir", () => {
+    const car = mapCarDetailRowToVm(row);
+    expect(car).toMatchObject({
+      lengthMm: 4694, widthMm: 1849, heightMm: 1443, weightKg: 1919, trunkLiters: 561, topSpeedKmh: 233,
+      acceleration0To100: 4.4, consumptionCombined: 14.7, co2GKm: 0, consumptionCycle: "WLTP",
+    });
+    expect(car.fuelTankLiters).toBeUndefined();
+  });
+
+  it("AC-9 (T-22g3): sin potencia (null, o 0 desde el dashboard) no hay dato", () => {
+    for (const power of [null, 0]) expect(mapCarDetailRowToVm({ ...row, power }).power).toBeUndefined();
   });
 
   it("AC-9: no expone columnas de la BD en snake_case", () => {

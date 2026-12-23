@@ -11,7 +11,7 @@ vi.mock("../api/car-contact.actions", () => ({ submitCarContactForm: vi.fn() }))
 const car: CarDetail = {
   slug: "tesla-model-3-1b3715a1", brand: "Tesla", model: "Model 3", condition: "Seminuevo", images: [], features: [],
   year: 2021, mileage: 38500, fuel: "Eléctrico", transmission: "Automático", color: "Blanco", doors: 4,
-  bodyType: "Berlina", environmentalTag: "CERO", price: 31900, ivaDeductible: false,
+  environmentalTag: "CERO", price: 31900, ivaDeductible: false,
   dealershipName: "Lebauto Centro", dealershipPhone: "+34 912 34 56 78",
 };
 const render = (data: CarDetail = car) => renderToStaticMarkup(createElement(CarContact, { car: data }));
