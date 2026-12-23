@@ -1,16 +1,11 @@
 "use client";
-import React, { useEffect, useRef, useCallback, useState, useTransition } from "react";
-import { Button } from "@/common/components/ui/button";
-import { Input } from "@/common/components/ui/input";
-import { CardContent, CardFooter } from "@/common/components/ui/card";
-import { Send, UserCircle2, ArrowLeft, BotMessageSquare, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { chatFlow } from "../chatbot.flow";
+import { focusChatStep, holdChatFocus, scrollToLatest } from "../chatbot.dialog";
 import { useChatStore } from "../chatbot.store";
-import type { ChatMessageInStore, ChatButtonOption, UserData } from "../chatbot.vm";
-
-interface ChatMessageWithLoading extends ChatMessageInStore {
-  isLoadingAction?: boolean;
-}
+import type { ChatButtonOption, UserData } from "../chatbot.vm";
+import { ChatAnswerBar } from "./ChatAnswerBar";
+import { ChatMessages, type ChatMessageWithLoading } from "./ChatMessages";
 
 export default function ChatBotInternal() {
   const [isPending, startTransition] = useTransition();
@@ -23,8 +18,9 @@ export default function ChatBotInternal() {
   } = useChatStore();
 
   const [userInput, setUserInput] = useState("");
-  const chatContainerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  // Respuesta pendiente de llevar el foco al paso siguiente: escrita en el campo o elegida con un botón.
+  const answeredRef = useRef<"typed" | "pressed" | null>(null);
 
   const upsertMessage = (message: ChatMessageWithLoading) => {
     setMessagesDirectlyInStore(prev => {
@@ -50,25 +46,39 @@ export default function ChatBotInternal() {
     const stepOptions = typeof step.options === 'function' ? step.options(currentData) : step.options;
     
     addMessageToStore("bot", botMessageText, stepOptions);
-
-    if (step.isUserInput && inputRef.current) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
   }, [addMessageToStore, setCurrentStepIdInStore]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isChatInitialized) {
       processStep("start", {});
       setIsChatInitializedInStore(true);
     }
   }, [isChatInitialized, setIsChatInitializedInStore, processStep]);
 
-  useEffect(() => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+  // Tras cada cambio de la conversación, con el DOM ya actualizado: el foco pasa al paso nuevo y se baja al último
+  // mensaje. Con el diálogo aún cerrado no hace nada: el foco inicial lo pone el popup al abrirlo.
+  useLayoutEffect(() => {
+    const log = logRef.current;
+    const dialog = log?.closest("dialog");
+    if (!log || !dialog?.open) return;
+    if (isPending) {
+      if ((messages.at(-1) as ChatMessageWithLoading | undefined)?.isLoadingAction) holdChatFocus(dialog);
+    } else if (answeredRef.current || !dialog.contains(document.activeElement)) {
+      focusChatStep(dialog, answeredRef.current === "typed");
+      answeredRef.current = null;
     }
-  }, [messages]);
-  
+    scrollToLatest(log);
+  }, [messages, currentStepId, isPending]);
+
+  // Al abrir, compactar o expandir cambia el alto del chat: se mantiene a la vista el último mensaje.
+  useEffect(() => {
+    const log = logRef.current;
+    if (!log) return;
+    const observer = new ResizeObserver(() => scrollToLatest(log, "instant"));
+    observer.observe(log);
+    return () => observer.disconnect();
+  }, []);
+
   const handleUserResponse = (value: string, isButtonClick = false) => {
     const currentStep = chatFlow[currentStepId];
     if (!currentStep) return;
@@ -81,6 +91,7 @@ export default function ChatBotInternal() {
         }
     }
     setErrorMessageInStore(null);
+    answeredRef.current = isButtonClick ? "pressed" : "typed";
 
     clearButtonsFromBotMessagesInStore();
     
@@ -145,16 +156,20 @@ export default function ChatBotInternal() {
     });
   };
 
-  const handleSubmitInput = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmitInput = () => {
     const currentStep = chatFlow[currentStepId];
-    if (currentStep?.isUserInput) {
-      if (userInput.trim() || (!currentStep.validation || currentStep.validation("", userData) === null)) {
-        handleUserResponse(userInput.trim(), false);
-      } else if (currentStep.validation) {
-        setErrorMessageInStore(currentStep.validation(userInput.trim(), userData));
-      }
+    if (isPending || !currentStep?.isUserInput) return;
+    const value = userInput.trim();
+    if (value || (!currentStep.validation || currentStep.validation("", userData) === null)) {
+      handleUserResponse(value, false);
+    } else if (currentStep.validation) {
+      setErrorMessageInStore(currentStep.validation(value, userData));
     }
+  };
+
+  const handleInputChange = (value: string) => {
+    setUserInput(value);
+    setErrorMessageInStore(null);
   };
 
   const handleOptionClick = (option: ChatButtonOption) => {
@@ -173,7 +188,8 @@ export default function ChatBotInternal() {
 
         setErrorMessageInStore(null);
         setCurrentStepIdInStore(targetStepId);
-        setTimeout(() => processStep(targetStepId, useChatStore.getState().userData), 50);
+        answeredRef.current = "pressed";
+        processStep(targetStepId, useChatStore.getState().userData);
     }
   };
 
@@ -184,44 +200,21 @@ export default function ChatBotInternal() {
 
   return (
     <>
-      <CardContent ref={chatContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 scroll-smooth bg-white dark:bg-gray-900">
-        {(messages as ChatMessageWithLoading[]).map((m) => (
-          <div key={m.id} className={`flex gap-2.5 ${m.sender === "user" ? "justify-end" : "justify-start"}`}>
-            {m.sender === "bot" && (<BotMessageSquare className="h-6 w-6 text-primary shrink-0 mt-1" />)}
-            <div className={`max-w-[85%] p-3 rounded-xl shadow-xs wrap-break-word ${m.sender === "user" ? "bg-slate-600 text-white rounded-br-none" : "bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100 rounded-bl-none"}`}>
-              {m.isLoadingAction ? (
-                <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{m.text}</span>
-                </div>
-              ) : (
-                <p className="text-sm leading-relaxed whitespace-pre-wrap">{m.text}</p>
-              )}
-
-              {m.sender === "bot" && m.buttons && m.buttons.length > 0 && !m.isLoadingAction && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {m.buttons.map((button, btnIdx) => ( 
-                    <Button key={`${button.value || button.label}-${btnIdx}`} variant="default" size="sm" className="h-auto py-2 px-3 text-sm text-center bg-[#708BA0] hover:bg-[#5c7081] text-white border-0 grow basis-[calc(50%-0.25rem)]" onClick={() => handleOptionClick(button)} disabled={isPending}>
-                      {button.label}
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </div>
-            {m.sender === "user" && (<UserCircle2 className="h-6 w-6 text-gray-400 shrink-0 mt-1" />)}
-          </div>
-        ))}
-      </CardContent>
-      <CardFooter className="border-t p-3 sm:p-4 bg-gray-50 dark:bg-gray-800 shrink-0 w-full flex flex-col items-start">
-        {errorMessage && (<p className="text-red-500 text-xs mb-2 w-full text-left">{errorMessage}</p>)}
-        {currentStepDef?.isUserInput ? (
-          <form onSubmit={handleSubmitInput} className="flex w-full items-center space-x-2">
-            {canGoBack && (<Button type="button" variant="ghost" size="icon" onClick={handleGoBack} aria-label="Atrás" className="shrink-0" disabled={isPending}><ArrowLeft className="h-4 w-4" /></Button>)}
-            <Input ref={inputRef} type={currentStepDef.inputType || "text"} value={userInput} onChange={(e) => setUserInput(e.target.value)} placeholder={currentStepDef.inputPlaceholder || "Escribe tu mensaje..."} className="flex-1 h-10 text-[16px] sm:text-sm min-w-0" aria-label="Escribe tu respuesta" disabled={isPending}/>
-            <Button type="submit" size="icon" disabled={isSubmitDisabled} aria-label="Enviar respuesta" className="shrink-0 bg-[#708BA0] hover:bg-[#5c7081]"><Send className="h-4 w-4" /></Button>
-          </form>
-        ) : (canGoBack && (<div className="w-full flex"><Button type="button" variant="outline" onClick={handleGoBack} aria-label="Atrás" className="gap-2" disabled={isPending}><ArrowLeft className="h-4 w-4" /> Atrás</Button></div>))}
-      </CardFooter>
+      <ChatMessages ref={logRef} messages={messages} disabled={isPending} onOptionClick={handleOptionClick} />
+      <ChatAnswerBar
+        step={currentStepDef}
+        value={userInput}
+        error={errorMessage}
+        isPending={isPending}
+        isSubmitDisabled={!!isSubmitDisabled}
+        canGoBack={canGoBack}
+        onChange={handleInputChange}
+        onInvalid={(value, browserMessage) =>
+          setErrorMessageInStore(currentStepDef?.validation?.(value.trim(), userData) ?? browserMessage)
+        }
+        onSubmit={handleSubmitInput}
+        onGoBack={handleGoBack}
+      />
     </>
   );
 }

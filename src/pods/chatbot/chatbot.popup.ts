@@ -18,16 +18,8 @@ export const CHAT_POPUP_FRAME =
   "flex-col overflow-hidden overscroll-contain sm:inset-auto sm:bottom-4 sm:right-4 sm:w-[400px] sm:max-h-[650px] sm:rounded-xl " +
   "motion-safe:transition-[height] motion-safe:duration-300 motion-safe:ease-out";
 
-// Cabecera común (mismo alto en el skeleton y en el popup).
+// Cabecera común (mismo alto en el skeleton y en el popup, con botones de 44 px).
 export const CHAT_POPUP_HEADER =
-  "flex flex-row items-center justify-between p-3 sm:p-4 border-b bg-gray-100 dark:bg-gray-800 shrink-0";
+  "flex flex-row items-center justify-between space-y-0 min-h-16 sm:min-h-19 py-0 pl-3 pr-1.5 sm:pl-4 sm:pr-3 border-b bg-gray-100 dark:bg-gray-800 shrink-0";
 export const CHAT_POPUP_TITLE =
-  "text-base sm:text-lg font-semibold flex items-center gap-2 text-gray-800 dark:text-gray-100";
-
-/**
- * Un clic cierra el popup solo si se pulsó y se soltó sobre el fondo (el propio <dialog>, fuera de su
- * contenido). Así, seleccionar texto dentro del chat y soltar fuera no lo cierra.
- */
-export function isBackdropClick(pressTarget: EventTarget | null, clickTarget: EventTarget | null, dialog: EventTarget): boolean {
-  return pressTarget === dialog && clickTarget === dialog;
-}
+  "text-base sm:text-lg font-semibold tracking-tight flex items-center gap-2 text-gray-800 dark:text-gray-100";

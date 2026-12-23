@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/common/components/ui/button";
-import { CardHeader, CardTitle } from "@/common/components/ui/card";
+import { CardHeader } from "@/common/components/ui/card";
+import { cn } from "@/common/helpers/cn";
 import { Bot as BotIcon, X as XIcon, ChevronsDownUp } from "lucide-react";
 import ChatBotInternal from "./ChatBot";
 import { useChatStore } from "../chatbot.store";
 import { chatFlow } from "../chatbot.flow";
+import { CHAT_QUESTION_ID, focusChatStep, isBackdropClick } from "../chatbot.dialog";
 import { useMediaQuery } from "@/common/hooks/useMediaQuery";
 import {
   CHAT_DIALOG_ID,
@@ -14,7 +16,6 @@ import {
   CHAT_POPUP_TITLE,
   CHAT_TITLE_ID,
   chatPopupHeightClass,
-  isBackdropClick,
 } from "../chatbot.popup";
 
 interface ChatBotPopupWrapperProps {
@@ -27,17 +28,22 @@ interface ChatBotPopupWrapperProps {
 // El scroll de la página no se bloquea tocando <body>: `overscroll-contain` en el dialog y en `::backdrop`.
 export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProps) {
   const currentStepId = useChatStore((state) => state.currentStepId);
+  const isChatInitialized = useChatStore((state) => state.isChatInitialized);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const pressTargetRef = useRef<EventTarget | null>(null);
+  const pressedOnBackdropRef = useRef(false);
 
   const [isCompactMode, setIsCompactMode] = useState(false);
   const [hasNavigated, setHasNavigated] = useState(false);
   const isSmallScreen = useMediaQuery("(max-width: 639px)");
 
-  useEffect(() => {
+  // Se abre con el saludo (o la conversación anterior) ya pintado, antes de que el navegador pinte: así el foco va
+  // al control principal del paso y no a la cabecera, y la región viva no anuncia lo que ya estaba.
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+    if (!dialog || dialog.open || !isChatInitialized) return;
+    dialog.showModal();
+    focusChatStep(dialog);
+  }, [isChatInitialized]);
 
   // Estado ajustado durante el render (sin efectos): cuando el flujo del chat navega a otra página, en móvil se
   // compacta el popup para dejar ver la página. Al cerrar, el popup se desmonta y el modo compacto se reinicia.
@@ -59,6 +65,8 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
       ref={dialogRef}
       id={CHAT_DIALOG_ID}
       aria-labelledby={CHAT_TITLE_ID}
+      aria-describedby={CHAT_QUESTION_ID}
+      closedby="any"
       className={`${CHAT_POPUP_FRAME} ${chatPopupHeightClass(isCompactMode)} open:flex backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/30 backdrop:backdrop-blur-xs`}
       onClose={onClose}
       onKeyDown={(event) => {
@@ -67,29 +75,36 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
         if (event.key === "Escape" && event.nativeEvent.defaultPrevented) close();
       }}
       onPointerDown={(event) => {
-        pressTargetRef.current = event.target;
+        pressedOnBackdropRef.current = event.target === event.currentTarget;
       }}
       onClick={(event) => {
-        if (isBackdropClick(pressTargetRef.current, event.target, event.currentTarget)) close();
+        // Alternativa a `closedby` donde no existe (Safari).
+        if ("closedBy" in HTMLDialogElement.prototype) return;
+        const pressedOnBackdrop = pressedOnBackdropRef.current;
+        pressedOnBackdropRef.current = false; // un clic posterior con el teclado no trae pulsación
+        if (isBackdropClick(pressedOnBackdrop, event, event.currentTarget.getBoundingClientRect())) close();
       }}
     >
       <CardHeader className={CHAT_POPUP_HEADER}>
-        <CardTitle id={CHAT_TITLE_ID} className={CHAT_POPUP_TITLE}>
+        {/* h1: el modal deja inerte la página, así que es el primer encabezado de su ámbito (guía `dialog`). */}
+        <h1 id={CHAT_TITLE_ID} className={CHAT_POPUP_TITLE}>
           <BotIcon aria-hidden="true" className="text-primary h-5 w-5" /> Agente Virtual Lebi
-        </CardTitle>
+        </h1>
         <div className="flex items-center gap-1">
-          {isCompactMode && isSmallScreen && (
-            <Button variant="ghost" size="icon" onClick={() => setIsCompactMode(false)} aria-label="Expandir chat" className="h-8 w-8 sm:h-9 sm:w-9">
-              <ChevronsDownUp className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-300 rotate-180" />
+          {/* Un solo botón que cambia de nombre: al compactar o expandir conserva el foco. */}
+          {isSmallScreen && (isCompactMode || hasNavigated) && (
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              onClick={() => setIsCompactMode(!isCompactMode)}
+              aria-label={isCompactMode ? "Expandir chat" : "Minimizar chat"}
+              className="focus-visible:ring-foreground"
+            >
+              <ChevronsDownUp aria-hidden="true" className={cn("h-4 w-4 text-gray-600 dark:text-gray-300", isCompactMode && "rotate-180")} />
             </Button>
           )}
-          {!isCompactMode && hasNavigated && isSmallScreen && (
-            <Button variant="ghost" size="icon" onClick={() => setIsCompactMode(true)} aria-label="Minimizar chat" className="h-8 w-8 sm:h-9 sm:w-9">
-              <ChevronsDownUp className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-300" />
-            </Button>
-          )}
-          <Button variant="ghost" size="icon" onClick={close} aria-label="Cerrar chat" className="h-8 w-8 sm:h-9 sm:w-9">
-            <XIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-300" />
+          <Button variant="ghost" size="icon-lg" onClick={close} aria-label="Cerrar chat" className="focus-visible:ring-foreground">
+            <XIcon aria-hidden="true" className="h-4 w-4 text-gray-600 dark:text-gray-300" />
           </Button>
         </div>
       </CardHeader>

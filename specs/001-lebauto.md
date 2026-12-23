@@ -71,6 +71,8 @@ contra estos criterios en las zonas que toque.
 ### Chatbot guiado
 - AC-19 Un botón flotante abre el chatbot en todas las páginas públicas. Ofrece los flujos: comprar coche,
   vender coche, renting, recomendación y soporte (FAQ, petición de llamada, email).
+  **[mejora, T-22e2]** El chat se sigue con teclado y lector de pantalla: los mensajes nuevos se anuncian, el foco
+  no se pierde al elegir una opción, los errores se asocian al campo y todos los controles miden al menos 44 px.
 - AC-20 Los flujos que capturan datos (vender coche, valoración por teléfono, llamada de soporte, email de soporte)
   envían el lead por email igual que los formularios.
 - AC-21 **[mejora]** `/api/chat` (asistente con RAG) valida la entrada, tiene límite de peticiones y no devuelve
