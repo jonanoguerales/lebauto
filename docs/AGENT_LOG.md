@@ -481,4 +481,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-9 mejora T-22g, AC-23 a AC-26) · directrices D-03, D-12, D-20, D-21, D-26, D-31
 - Vuelta 1 · Develop: botones con `key` propia en `FeatureTable` (el lápiz ya no envía el formulario) y foco que va y vuelve; un coche no enchufable guarda sin datos eléctricos; `DecimalInput` y `parseDecimalInput` comunes; menú móvil cerrado con `visibility: hidden`; `InputTags` asociado a su etiqueta y error · Testing: PASS con build real y React Compiler (doble clic en el lápiz → PENDIENTES)
 - Con esto T-22g queda completa (T-22g1 a T-22g5)
-- Commit: pendiente
+- Commit: 6261c3b
