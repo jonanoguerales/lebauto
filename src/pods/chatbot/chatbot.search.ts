@@ -98,11 +98,10 @@ function modelPattern(model: string): string {
   return starts.filter((start) => start.length > 1).join("|");
 }
 
-/** Filtros reconocidos en lo escrito; vacío si no se reconoce nada. */
-export function parseCatalogSearch(text: string, stock: StockModel[] = []): CatalogSearch {
-  const wanted = wantedText(plainText(text));
-  const search: CatalogSearch = extractPrices(wanted.prices).prices;
-  const words = normalizeText(extractPrices(wanted.words).rest).replace(/\bvw\b/g, "volkswagen").replace(/\bmercedes(?! benz)\b/g, "mercedes benz");
+/** Marca, modelo y características que nombra un texto de `plainText`. */
+function readFilters(text: string, stock: StockModel[]): CatalogSearch {
+  const search: CatalogSearch = {};
+  const words = normalizeText(extractPrices(text).rest).replace(/\bvw\b/g, "volkswagen").replace(/\bmercedes(?! benz)\b/g, "mercedes benz");
 
   const stockBrands = new Map(stock.map(({ brand }) => [normalizeText(brand), brand]));
   const brands = new Map([...KNOWN_BRANDS.map((brand) => [normalizeText(brand), brand] as const), ...stockBrands]);
@@ -121,6 +120,18 @@ export function parseCatalogSearch(text: string, stock: StockModel[] = []): Cata
     if (values.length > 0) search[key] = values.join(",");
   }
   return search;
+}
+
+/** Filtros reconocidos en lo escrito; vacío si no se reconoce nada. */
+export function parseCatalogSearch(text: string, stock: StockModel[] = []): CatalogSearch {
+  const wanted = wantedText(plainText(text));
+  return { ...extractPrices(wanted.prices).prices, ...readFilters(wanted.words, stock) };
+}
+
+/** Si el texto habla de algún coche: marca, modelo, característica o precio, aunque sea para descartarlos. */
+export function mentionsCar(text: string, stock: StockModel[] = []): boolean {
+  const plain = plainText(text);
+  return Object.keys({ ...extractPrices(plain).prices, ...readFilters(plain, stock) }).length > 0;
 }
 
 /** Añade filtros a una búsqueda. Una marca o un modelo nuevos sustituyen a los dos anteriores; un precio nuevo, también. */

@@ -55,6 +55,24 @@ describe("formato de los mensajes (AC-19, AC-38)", () => {
   });
 });
 
+describe("respuesta de la IA (AC-21)", () => {
+  const render = (message: object) =>
+    renderToStaticMarkup(
+      createElement(ChatMessages, { ref: null, disabled: false, onOptionClick: noop, messages: [{ id: "1", sender: "bot" as const, text: "", question: "¿?", ...message }] }),
+    );
+
+  it("mientras llega, el lector oye que está respondiendo y no cada trozo; la espera tiene forma de mensaje", () => {
+    expect(render({ isTyping: true })).toMatch(/Lebi está respondiendo: <\/span><div aria-live="off"><div aria-hidden="true" class="[^"]*motion-safe:animate-pulse/);
+    expect(render({ isTyping: true, text: "Un **BMW" })).toContain('<div aria-live="off">Un <strong>BMW</strong></div>');
+  });
+
+  it("al acabar es un mensaje normal, con sus enlaces y, si no está entera, el aviso", () => {
+    const html = render({ text: "Mira [este](/coches-segunda-mano/a-1)", notice: "Respuesta incompleta." });
+    expect(html).toMatch(/<span class="sr-only">Lebi: <\/span>Mira <a [^>]*href="\/coches-segunda-mano\/a-1"[^>]*>este<\/a><p[^>]*>Respuesta incompleta\.<\/p>/);
+    expect(html).not.toContain('aria-live="off"');
+  });
+});
+
 describe("ChatAnswerBar (AC-19, D-21)", () => {
   const step: ChatStep = { id: "sellCar_askContactInfo", message: "", isUserInput: true, inputType: "email" };
   const render = (error: string | null, isInvalid = error !== null) =>
@@ -64,6 +82,20 @@ describe("ChatAnswerBar (AC-19, D-21)", () => {
         onChange: noop, onInvalid: noop, onSubmit: noop, onGoBack: noop,
       }),
     );
+
+  it("AC-21: «Detener» y «Atrás» se pueden usar mientras responde la IA, y no se puede enviar", () => {
+    const html = renderToStaticMarkup(
+      createElement(ChatAnswerBar, {
+        step, error: null, errorCount: 0, isInvalid: false, value: "", isPending: false, onStop: noop, isSubmitDisabled: true, canGoBack: true,
+        onChange: noop, onInvalid: noop, onSubmit: noop, onGoBack: noop,
+      }),
+    );
+    const button = (name: string) => html.match(new RegExp(`<button(?:(?!</button>).)*${name}`))?.[0] ?? "";
+    expect(button("Detener")).not.toContain(' disabled=""');
+    expect(button('aria-label="Atrás"')).not.toMatch(/<button[^>]* disabled=""/);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Enviar respuesta"/);
+    expect(html).toMatch(/<input[^>]*readOnly=""/i);
+  });
 
   it("asocia el error al campo y lo anuncia", () => {
     const html = render("Email inválido.");

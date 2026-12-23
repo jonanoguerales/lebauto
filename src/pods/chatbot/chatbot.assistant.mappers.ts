@@ -11,11 +11,14 @@ export function asData(text: string): string {
   return text.replaceAll("<", "‹").replaceAll(">", "›").replace(/\s+/g, " ").trim();
 }
 
-const carPath = (slug: string) => `/coches-segunda-mano/${encodeURIComponent(slug)}`;
+export const carPath = (slug: string) => `/coches-segunda-mano/${encodeURIComponent(slug)}`;
+
+/** Sin corchetes, que romperían el enlace del que es el texto. */
+export const carName = ({ brand, model, variant }: StockCarRow) => asData([brand, model, variant].filter(Boolean).join(" ")).replace(/[[\]]/g, "");
 
 /** El nombre va ya como enlace a su ficha: el modelo lo copia tal cual en vez de montarlo él (o de olvidarlo). */
 export function mapCarToLine(car: StockCarRow): string {
-  const name = [car.brand, car.model, car.variant].filter(Boolean).join(" ");
+  const name = carName(car);
   const parts = [
     car.slug ? `[${name}](${carPath(car.slug)})` : name,
     `año ${car.year}`,

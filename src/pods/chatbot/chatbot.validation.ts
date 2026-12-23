@@ -1,3 +1,5 @@
+import { MAX_QUESTION_LENGTH } from "./chatbot.assistant.limits";
+
 // Validaciones de los campos del chat: devuelven el aviso o `null` si el valor vale. Sin ellas, un dato vacío llegaría al
 // final del flujo y la solicitud se rechazaría (AC-38).
 type Validation = (input: string) => string | null;
@@ -9,6 +11,11 @@ export const required =
 export const optional =
   (validation: Validation): Validation =>
   (input) => (input.trim() ? validation(input) : null);
+
+export const validQuestion: Validation = (input) => {
+  if (!input.trim()) return "Escribe tu consulta.";
+  return input.trim().length > MAX_QUESTION_LENGTH ? `Acorta tu pregunta: como máximo ${MAX_QUESTION_LENGTH} caracteres.` : null;
+};
 
 export const validName = required("Escribe tu nombre.");
 

@@ -3,9 +3,15 @@ import {
   submitSupportEmailLead,
 } from "../api/chatbot.actions";
 import { ensureLeadSent } from "../chatbot.lead";
-import { findFAQAnswer } from "../chatbot.faq";
-import { optional, required, validEmail, validName, validPhone } from "../chatbot.validation";
+import { readFAQAnswer } from "../chatbot.lookup";
+import { optional, required, validEmail, validName, validPhone, validQuestion } from "../chatbot.validation";
 import type { ChatStep, ChatButtonOption, UserData } from "../chatbot.vm";
+
+const CONTACT_OPTIONS: ChatButtonOption[] = [
+  { label: 'Contactar por email', nextStepId: 'support_collectEmail_name' },
+  { label: 'Solicitar una llamada', nextStepId: 'support_collectCallback_name_noFaq' },
+  { label: 'Volver al inicio', nextStepId: 'start' },
+];
 
 /** Solo se promete la confirmación por email si se va a mandar. */
 const confirmationNote = ({ email }: UserData) => (email ? ` También recibirás una confirmación en ${email}.` : "");
@@ -70,24 +76,32 @@ export const supportFlowSteps: Record<string, ChatStep> = {
   // --- FLUJO: "Tengo una pregunta" ---
   support_askQuestion: { 
     id: 'support_askQuestion', 
-    message: 'Claro, escribe tu pregunta. Intentaré responderla.',
+    message: 'Claro, escribe tu pregunta. Si no está entre las frecuentes, te responde un asistente con **inteligencia artificial**, que puede equivocarse. No escribas datos personales.',
     isUserInput: true, inputType: 'text', inputPlaceholder: 'Escribe tu duda aquí...',
-    validation: required("Escribe tu consulta."),
-    action: async (input) => ({ faqAnswer: findFAQAnswer(input), userQuestion: input, formSubmitted: false }), 
-    nextStepIdAfterInput: 'support_showAnswerOrContactOptions', 
+    validation: validQuestion,
+    action: async (input) => ({ faqAnswer: await readFAQAnswer(input), userQuestion: input, formSubmitted: false }), 
+    nextStepIdAfterInput: ({ faqAnswer }) => (faqAnswer ? 'support_showFaqAnswer' : 'support_assistant'),
   },
   
-  support_showAnswerOrContactOptions: { 
-    id: 'support_showAnswerOrContactOptions', 
-    message: (userData) => (userData.faqAnswer ? `Sobre tu pregunta "${userData.userQuestion || ''}":\n\n${userData.faqAnswer}\n\n¿Te ha sido útil?` : `Lo siento, no tengo una respuesta para "${userData.userQuestion || ''}".\n¿Cómo prefieres que te ayudemos?`), 
-    options: (userData): ChatButtonOption[] => (userData.faqAnswer ? 
-      [ { label: 'Sí, ¡gracias!', nextStepId: 'support_anotherQuestion_or_end' }, { label: 'No, necesito más ayuda', nextStepId: 'support_offerContactAfterFaq' } ] : 
-      [ 
-        { label: 'Contactar por Email', nextStepId: 'support_collectEmail_name', value: 'contact_via_email' }, 
-        { label: 'Solicitar una llamada', nextStepId: 'support_collectCallback_name_noFaq', value: 'request_call_no_faq' }, 
-        { label: 'Volver al inicio', nextStepId: 'start', value: 'back_to_start_no_answer' } 
-      ]
-    ), 
+  support_showFaqAnswer: {
+    id: 'support_showFaqAnswer',
+    message: ({ userQuestion, faqAnswer }) => `Sobre tu pregunta "${userQuestion || ''}":\n\n${faqAnswer || ''}\n\n¿Te ha sido útil?`,
+    options: [
+      { label: 'Sí, ¡gracias!', nextStepId: 'support_anotherQuestion_or_end' },
+      { label: 'No, necesito más ayuda', nextStepId: 'support_offerContactAfterFaq' },
+    ],
+  },
+
+  // Se queda en este paso mientras se siga preguntando. Las preguntas siguientes van todas a la IA: dependen de lo hablado con ella.
+  support_assistant: {
+    id: 'support_assistant',
+    asksAssistant: true,
+    message: 'Tu pregunta sigue escrita abajo, por si quieres volver a enviarla.',
+    isUserInput: true, inputType: 'text', inputPlaceholder: 'Escribe otra pregunta...',
+    validation: validQuestion,
+    action: async (input) => ({ userQuestion: input, formSubmitted: false }),
+    nextStepIdAfterInput: 'support_assistant',
+    options: CONTACT_OPTIONS,
   },
 
   support_anotherQuestion_or_end: {
@@ -104,13 +118,7 @@ export const supportFlowSteps: Record<string, ChatStep> = {
     id: "support_offerContactAfterFaq",
     message:
       "Entendido. ¿Cómo prefieres que te ayudemos con tu consulta original?",
-    options: [
-      { label: "Contactar por Email", nextStepId: "support_collectEmail_name" },
-      {
-        label: "Solicitar una llamada",
-        nextStepId: "support_collectCallback_name_noFaq",
-      },
-    ],
+    options: [{ label: 'Preguntar al asistente con IA', nextStepId: 'support_assistant' }, ...CONTACT_OPTIONS],
   },
 
   // --- Sub-flujo: Recolectar datos para Email (si no hubo respuesta a FAQ) ---

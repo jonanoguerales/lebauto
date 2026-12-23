@@ -44,9 +44,10 @@ export async function updateCarDocument(car: Car): Promise<{ success: boolean; m
     return { success: false, message: "El ID del vehículo es necesario." };
   }
   const content = formatCarDocument(car);
-  
+  const limit = abortAfter(EMBEDDING_TIMEOUT_MS);
+
   try {
-    const embedding = await getEmbedding(content, abortAfter(EMBEDDING_TIMEOUT_MS).signal);
+    const embedding = await getEmbedding(content, limit.signal);
     
     const documentToUpsert = {
       car_id: car.id,
@@ -72,5 +73,7 @@ export async function updateCarDocument(car: Car): Promise<{ success: boolean; m
     console.error(`[updateCarDocument] Excepción al procesar car_id ${car.id}:`, err);
     const reason = err instanceof Error ? err.message : String(err);
     return { success: false, message: `Excepción al actualizar documento: ${reason}` };
+  } finally {
+    limit.clearTimer();
   }
 }

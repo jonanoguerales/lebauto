@@ -37,10 +37,11 @@ describe("flujo general (AC-19)", () => {
   });
 
   it("AC-38: todos los pasos existen, se llega a todos y ninguno es un callejón", () => {
-    const targets = (s: ChatStep) => [
-      ...(s.nextStepIdAfterInput ? [s.nextStepIdAfterInput] : []),
-      ...[{}, { faqAnswer: "x" }].flatMap((ud) => resolve(s.options ?? [], ud).map((o) => o.nextStepId)),
-    ];
+    const targets = (s: ChatStep) =>
+      [{}, { faqAnswer: "x" }].flatMap((ud) => [
+        ...(s.nextStepIdAfterInput ? [resolve(s.nextStepIdAfterInput, ud)] : []),
+        ...resolve(s.options ?? [], ud).map((o) => o.nextStepId),
+      ]);
     const reached = new Set(["start"]);
     for (const id of reached) {
       expect(chatFlow[id], `no existe el paso «${id}»`).toBeDefined();
@@ -61,7 +62,7 @@ describe("flujo general (AC-19)", () => {
 describe("flujo comprar coche (AC-19, AC-38)", () => {
   const search = async (id: string, input: string, before: UserData = {}) => {
     const data = { ...before, ...(await run(id, input, before)) };
-    const next = step(step(id).nextStepIdAfterInput!);
+    const next = step(resolve(step(id).nextStepIdAfterInput!, data));
     return { data, href: resolve(next.navigateTo!, data), message: resolve(next.message, data) };
   };
 
@@ -167,12 +168,39 @@ describe("flujo recomendación (AC-19, AC-38)", () => {
 });
 
 describe("flujo soporte (AC-19, AC-20)", () => {
-  it("sin respuesta ofrece email, llamada o volver", () => {
-    expect(optionTargets("support_showAnswerOrContactOptions", { faqAnswer: null })).toEqual([
-      "support_collectEmail_name",
-      "support_collectCallback_name_noFaq",
-      "start",
-    ]);
+  const contact = ["support_collectEmail_name", "support_collectCallback_name_noFaq", "start"];
+
+  it("AC-21: contestan primero las respuestas frecuentes y, si no hay, el asistente con IA", async () => {
+    const next = async (question: string) => {
+      const data = await run("support_askQuestion", question);
+      expect(data).toMatchObject({ userQuestion: question, formSubmitted: false });
+      return resolve(step("support_askQuestion").nextStepIdAfterInput!, data);
+    };
+    expect(await next("¿Qué garantía tienen?")).toBe("support_showFaqAnswer");
+    expect(await next("¿Cuál es el coche más barato?")).toBe("support_assistant");
+    expect(getStockModels).toHaveBeenCalledTimes(1); // solo si hay una respuesta que descartar
+    getStockModels.mockResolvedValue([{ brand: "Aiways", model: "U5" }]);
+    expect(await next("¿Qué garantía tiene el Aiways?")).toBe("support_assistant");
+    getStockModels.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect(await next("¿Qué garantía tienen?")).toBe("support_showFaqAnswer");
+    expect(optionTargets("support_offerContactAfterFaq")).toEqual(["support_assistant", ...contact]);
+  });
+
+  it("AC-21: con el asistente se puede seguir preguntando o elegir email, llamada o volver", async () => {
+    expect(step("support_assistant")).toMatchObject({ asksAssistant: true, isUserInput: true, nextStepIdAfterInput: "support_assistant" });
+    expect(optionTargets("support_assistant")).toEqual(contact);
+    // La última pregunta es el motivo de un email o una llamada, aunque antes ya se enviara otra.
+    await expect(run("support_assistant", "¿Y en rojo?", { formSubmitted: true })).resolves.toEqual({ userQuestion: "¿Y en rojo?", formSubmitted: false });
+  });
+
+  it("AC-21: antes de escribir avisa de que contesta una IA que puede equivocarse y de no dar datos personales", () => {
+    expect(step("support_askQuestion").message).toMatch(/inteligencia artificial.*puede equivocarse.*No escribas datos personales/);
+  });
+
+  it.each(["support_askQuestion", "support_assistant"])("AC-21: %s no admite preguntas vacías ni de más de 500 caracteres", (id) => {
+    expect(validate(id, "  ")).toBe("Escribe tu consulta.");
+    expect(validate(id, "a".repeat(501))).toMatch(/como máximo 500/);
+    expect(validate(id, ` ${"a".repeat(500)} `)).toBeNull();
   });
 
   it("el teléfono es opcional en la consulta por email", async () => {

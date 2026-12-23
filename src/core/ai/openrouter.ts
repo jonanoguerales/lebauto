@@ -31,8 +31,11 @@ interface ChatRequest {
   signal: AbortSignal;
 }
 
+// El código llega a los registros: solo si es un número o un identificador corto, nunca un texto cualquiera.
+const errorCodeSchema = z.union([z.number(), z.string().regex(/^[\w.-]{1,40}$/)]).optional().catch(undefined);
+
 const chunkSchema = z.object({
-  error: z.object({ code: z.union([z.number(), z.string()]).optional() }).nullish(),
+  error: z.object({ code: errorCodeSchema }).nullish(),
   choices: z
     .array(
       z.object({

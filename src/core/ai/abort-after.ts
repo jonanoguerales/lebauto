@@ -4,7 +4,10 @@
  */
 export function abortAfter(ms: number, parent?: AbortSignal): { signal: AbortSignal; clearTimer: () => void } {
   const controller = new AbortController();
-  const abort = () => controller.abort();
+  const abort = () => {
+    clearTimeout(timer);
+    controller.abort();
+  };
   const timer = setTimeout(abort, ms);
   if (parent?.aborted) abort();
   parent?.addEventListener("abort", abort, { once: true });

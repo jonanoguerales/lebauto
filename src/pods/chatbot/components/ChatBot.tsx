@@ -2,8 +2,9 @@
 import type { Route } from "next";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { askAssistant, stopAssistant } from "../chatbot.assistant.conversation";
 import { chatFlow } from "../chatbot.flow";
-import { focusChatStep, holdChatFocus, isInChatField, scrollToLatest } from "../chatbot.dialog";
+import { focusChatStep, holdChatFocus, isFollowing, isInChatField, scrollToLatest } from "../chatbot.dialog";
 import { rejectedFieldMessage } from "../chatbot.field";
 import { quoteUserData } from "../chatbot.markup";
 import { openChatPage, watchPage } from "../chatbot.navigation";
@@ -13,22 +14,35 @@ import type { ChatButtonOption, ChatStep, UserData } from "../chatbot.vm";
 import { ChatAnswerBar } from "./ChatAnswerBar";
 import { ChatMessages, type ChatMessageWithLoading } from "./ChatMessages";
 
-export default function ChatBotInternal() {
+const stepText = ({ message }: ChatStep, data: UserData) => (typeof message === "function" ? message(quoteUserData(data)) : message);
+const stepOptions = ({ options }: ChatStep, data: UserData) => (typeof options === "function" ? options(data) : options);
+
+interface ChatBotInternalProps {
+  /** Se ha pulsado un enlace de una respuesta: la página se abre detrás del chat. */
+  onLinkOpen: () => void;
+}
+
+export default function ChatBotInternal({ onLinkOpen }: ChatBotInternalProps) {
   const router = useRouter();
 
   // `isPending` y no `useTransition`: React agrupa las transiciones asíncronas, y ni la página que abre el chat ni un enlace
   // pulsado tras cerrarlo se verían hasta acabar la petición.
   const {
-    messages, currentStepId, userData, history, draft, isPending, errorMessage, errorCount, failureMessage, isChatInitialized,
+    messages, currentStepId, userData, history, draft, isPending, assistantRequest, errorMessage, errorCount, failureMessage,
+    isChatInitialized,
     addMessageToStore, setCurrentStepIdInStore, setUserDataInStore,
     pushHistoryInStore, clearHistoryInStore, goBackInStore, setErrorMessageInStore,
     setMessagesDirectlyInStore, setIsChatInitializedInStore, clearButtonsFromBotMessagesInStore,
     setDraftInStore, beginAnswerInStore, endAnswerInStore, restoreFailedAnswerInStore,
   } = useChatStore();
 
+  const isAnswering = assistantRequest !== null;
+
   const logRef = useRef<HTMLDivElement>(null);
+  // La conversación baja sola con la respuesta de la IA, salvo que la persona haya subido a leer.
+  const followingRef = useRef(true);
   // Respuesta pendiente de llevar el foco al paso siguiente: desde el campo o con un botón. Al reabrir el chat puede seguir en curso.
-  const answeredRef = useRef<"typed" | "pressed" | null>(isPending ? "pressed" : null);
+  const answeredRef = useRef<"typed" | "pressed" | "held" | null>(isPending ? "pressed" : null);
 
   const upsertMessage = (message: ChatMessageWithLoading) => {
     setMessagesDirectlyInStore(prev => {
@@ -50,10 +64,7 @@ export default function ChatBotInternal() {
       setCurrentStepIdInStore("start");
       return;
     }
-    const botMessageText = typeof step.message === "function" ? step.message(quoteUserData(currentData)) : step.message;
-    const stepOptions = typeof step.options === 'function' ? step.options(currentData) : step.options;
-    
-    addMessageToStore("bot", botMessageText, stepOptions);
+    addMessageToStore("bot", stepText(step, currentData), stepOptions(step, currentData));
   }, [addMessageToStore, setCurrentStepIdInStore]);
 
   useLayoutEffect(() => {
@@ -69,22 +80,44 @@ export default function ChatBotInternal() {
     const log = logRef.current;
     const dialog = log?.closest("dialog");
     if (!log || !dialog?.open) return;
-    if (isPending) {
+    const active = document.activeElement;
+    // Mientras responde la IA el foco espera en la conversación («held»). Si la persona se va a otro control, ya no se le mueve.
+    const isElsewhere = dialog.contains(active) && active !== log;
+    if (isAnswering) {
+      if (isElsewhere) answeredRef.current = null;
+      else if (active !== log) {
+        holdChatFocus(dialog);
+        answeredRef.current = "held";
+      } else if (answeredRef.current) answeredRef.current = "held";
+    } else if (isPending) {
       if ((messages.at(-1) as ChatMessageWithLoading | undefined)?.isLoadingAction) holdChatFocus(dialog);
-    } else if (answeredRef.current || !dialog.contains(document.activeElement)) {
+    } else if (answeredRef.current === "held" && isElsewhere) {
+      answeredRef.current = null;
+    } else if (answeredRef.current || !dialog.contains(active)) {
       focusChatStep(dialog, answeredRef.current === "typed");
       answeredRef.current = null;
     }
-    scrollToLatest(log);
-  }, [messages, currentStepId, isPending]);
+    const isAnswer = messages.at(-1)?.question !== undefined;
+    if (!isAnswer) scrollToLatest(log);
+    else if (followingRef.current) scrollToLatest(log, "instant");
+  }, [messages, currentStepId, isPending, isAnswering]);
 
   // Al abrir, compactar o expandir cambia el alto del chat: se mantiene a la vista el último mensaje.
   useEffect(() => {
     const log = logRef.current;
     if (!log) return;
-    const observer = new ResizeObserver(() => scrollToLatest(log, "instant"));
+    const observer = new ResizeObserver(() => followingRef.current && scrollToLatest(log, "instant"));
     observer.observe(log);
-    return () => observer.disconnect();
+    let lastTop = log.scrollTop;
+    const onScroll = () => {
+      followingRef.current = isFollowing(followingRef.current, log, lastTop);
+      lastTop = log.scrollTop;
+    };
+    log.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      log.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const stepPage = ({ navigateTo }: ChatStep, data: UserData) =>
@@ -114,14 +147,15 @@ export default function ChatBotInternal() {
     }
     if (!beginAnswerInStore()) return;
     answeredRef.current = isInChatField() ? "typed" : "pressed";
+    followingRef.current = true;
 
+    const isRetry = currentStep.asksAssistant && !isButtonClick && messages.at(-1)?.isFailure;
+    if (isRetry) setMessagesDirectlyInStore((prev) => prev.slice(0, -1));
     const { messages: messagesBefore, userData: userDataBefore } = useChatStore.getState();
     clearButtonsFromBotMessagesInStore();
     
     const responseTextForChat = isButtonClick 
-        ? (typeof currentStep.options === 'function' 
-            ? currentStep.options(userData) 
-            : currentStep.options)?.find(opt => opt.value === value || opt.label === value)?.label || value
+        ? stepOptions(currentStep, userData)?.find(opt => opt.value === value || opt.label === value)?.label || value
         : value || "(Omitido)";
     
     addMessageToStore("user", responseTextForChat);
@@ -133,8 +167,7 @@ export default function ChatBotInternal() {
         let newDataFromCurrentStep: Partial<UserData> = {};
 
         if (isButtonClick) {
-            const stepOptions = typeof currentStep.options === 'function' ? currentStep.options(userDataSnapshot) : currentStep.options;
-            const selectedOption = stepOptions?.find(opt => opt.value === value || opt.label === value);
+            const selectedOption = stepOptions(currentStep, userDataSnapshot)?.find(opt => opt.value === value || opt.label === value);
             
             if (selectedOption) {
                 nextStepIdToGo = selectedOption.nextStepId;
@@ -147,7 +180,8 @@ export default function ChatBotInternal() {
                 if (currentStep.action) {
                     newDataFromCurrentStep = await currentStep.action(value, userDataSnapshot);
                 }
-                nextStepIdToGo = currentStep.nextStepIdAfterInput;
+                const next = currentStep.nextStepIdAfterInput;
+                nextStepIdToGo = typeof next === "function" ? next({ ...userDataSnapshot, ...newDataFromCurrentStep }) : next;
             }
         }
         
@@ -164,12 +198,21 @@ export default function ChatBotInternal() {
                 const finalDataUpdate = await nextStep.action("", fullyUpdatedUserData); 
                 setUserDataInStore(finalDataUpdate);
 
-                const finalMessageText = typeof nextStep.message === 'function' ? nextStep.message(quoteUserData({...fullyUpdatedUserData, ...finalDataUpdate})) : nextStep.message;
-                const finalOptions = typeof nextStep.options === 'function' ? nextStep.options({...fullyUpdatedUserData, ...finalDataUpdate}) : nextStep.options;
-                upsertMessage({ id: loadingMessageId, sender: 'bot', text: finalMessageText, buttons: finalOptions, isLoadingAction: false });
+                const finalData = { ...fullyUpdatedUserData, ...finalDataUpdate };
+                upsertMessage({ id: loadingMessageId, sender: 'bot', text: stepText(nextStep, finalData), buttons: stepOptions(nextStep, finalData), isLoadingAction: false });
 
                 setCurrentStepIdInStore(nextStepIdToGo);
                 clearHistoryInStore(); // ya está enviado: volver atrás no lo cambiaría
+            } else if (nextStep?.asksAssistant) {
+                // Al reintentar no hay pregunta nueva a la que volver.
+                if (!isRetry) pushHistoryInStore({ stepId: currentStepId, userData: userDataBefore, messages: messagesBefore });
+                setCurrentStepIdInStore(nextStepIdToGo);
+                // Sin esperarla: la respuesta tiene su propio estado (`assistantRequest`), que se puede descartar.
+                void askAssistant({
+                  question: fullyUpdatedUserData.userQuestion ?? "",
+                  buttons: stepOptions(nextStep, fullyUpdatedUserData),
+                  retryHint: stepText(nextStep, fullyUpdatedUserData),
+                });
             } else {
                 pushHistoryInStore({ stepId: currentStepId, userData: userDataBefore, messages: messagesBefore });
                 setCurrentStepIdInStore(nextStepIdToGo);
@@ -198,7 +241,7 @@ export default function ChatBotInternal() {
 
   const handleSubmitInput = () => {
     const currentStep = chatFlow[currentStepId];
-    if (isPending || !currentStep?.isUserInput) return;
+    if (isPending || isAnswering || !currentStep?.isUserInput) return;
     const value = draft.trim();
     if (value || (!currentStep.validation || currentStep.validation("", userData) === null)) {
       handleUserResponse(value, false);
@@ -216,18 +259,24 @@ export default function ChatBotInternal() {
     const previous = goBackInStore();
     if (!previous) return;
     answeredRef.current = "pressed";
+    followingRef.current = true;
     const href = stepPage(chatFlow[previous.stepId], previous.userData);
     if (href) openStepPage(href);
+  };
+
+  const handleStop = () => {
+    answeredRef.current = "pressed";
+    stopAssistant();
   };
 
   const currentStepDef = chatFlow[currentStepId];
   const canGoBack = history.length > 0;
 
-  const isSubmitDisabled = isPending || (currentStepDef?.isUserInput && !draft.trim() && !!currentStepDef.validation && currentStepDef.validation("", userData) !== null);
+  const isSubmitDisabled = isPending || isAnswering || (currentStepDef?.isUserInput && !draft.trim() && !!currentStepDef.validation && currentStepDef.validation("", userData) !== null);
 
   return (
     <>
-      <ChatMessages ref={logRef} messages={messages} disabled={isPending} onOptionClick={handleOptionClick} />
+      <ChatMessages ref={logRef} messages={messages} disabled={isPending || isAnswering} onOptionClick={handleOptionClick} onLinkOpen={onLinkOpen} />
       <ChatAnswerBar
         step={currentStepDef}
         value={draft}
@@ -235,6 +284,7 @@ export default function ChatBotInternal() {
         errorCount={errorCount}
         isInvalid={errorMessage !== null}
         isPending={isPending}
+        onStop={isAnswering ? handleStop : undefined}
         isSubmitDisabled={!!isSubmitDisabled}
         canGoBack={canGoBack}
         onChange={setDraftInStore}

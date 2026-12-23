@@ -45,6 +45,9 @@ describe("streamChat (AC-21)", () => {
   it.each([
     ["HTTP 429", () => new Response('{"error":{"message":"interno"}}', { status: 429 })],
     ["error a mitad \\(502\\)", () => sse(text("Ho"), { error: { code: 502, message: "interno" }, choices: [] })],
+    ["error a mitad \\(sin código\\)", () => sse(text("Ho"), { choices: [{ delta: { content: "" }, finish_reason: "error" }] })],
+    ["error a mitad \\(rate_limited\\)", () => sse({ error: { code: "rate_limited" } })],
+    ["error a mitad \\(sin código\\)", () => sse({ error: { code: "texto interno con lo preguntado" } })],
     ["formato inesperado", () => sse("{roto")],
     ["cortada", () => sse(text("Ho"))],
     ["vacía", () => sse(text("", "stop"), "[DONE]")],
@@ -89,6 +92,27 @@ describe("streamChat (AC-21)", () => {
     const result = expect(ask()).rejects.toThrow("tiempo agotado");
     await vi.advanceTimersByTimeAsync(45_000);
     await result;
+  });
+
+  it("con el primer texto ya recibido, el límite del primero no corta la respuesta", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let body!: ReadableStreamDefaultController<Uint8Array>;
+    const send = (event: unknown) => body.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`));
+    fetchMock.mockImplementation(async (_url, init) => {
+      init?.signal?.addEventListener("abort", () => body.error(init.signal?.reason));
+      return new Response(new ReadableStream<Uint8Array>({ start: (controller) => void (body = controller) }));
+    });
+    const answer = streamChat({ messages: [], maxTokens: 100, signal: new AbortController().signal });
+    const first = answer.next();
+    await vi.advanceTimersByTimeAsync(0);
+    send(text("Ho"));
+    await expect(first).resolves.toMatchObject({ value: "Ho" });
+    const second = answer.next();
+    await vi.advanceTimersByTimeAsync(30_000);
+    send(text("la", "stop"));
+    await expect(second).resolves.toMatchObject({ value: "la" });
+    await answer.return();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("corta la petición cuando el usuario se va", async () => {

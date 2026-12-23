@@ -39,7 +39,9 @@ export interface ChatStep {
   validation?: (input: string, userData: UserData) => string | null;
   action?: (input: string, userData: UserData) => Promise<Partial<UserData>> | Partial<UserData>;
   options?: ChatButtonOption[] | ((userData: Readonly<UserData>) => ChatButtonOption[]);
-  nextStepIdAfterInput?: string; 
+  nextStepIdAfterInput?: string | ((userData: Readonly<UserData>) => string);
+  /** Contesta la IA a `userQuestion`. `message` se usa solo si no hay respuesta. */
+  asksAssistant?: boolean;
   endFlow?: boolean;
   /** Página que se abre detrás del chat al llegar al paso. */
   navigateTo?: Route | ((userData: Readonly<UserData>) => Route);
@@ -53,6 +55,12 @@ export interface ChatMessageInStore {
   buttons?: ChatButtonOption[];
   /** El texto aún está llegando: puede acabar con una marca de formato a medias. */
   isTyping?: boolean;
+  /** Respuesta de la IA a esta pregunta. */
+  question?: string;
+  /** Aviso bajo el texto: la respuesta no está entera. */
+  notice?: string;
+  /** La IA no ha respondido: al reintentar, este mensaje desaparece. */
+  isFailure?: boolean;
 }
 
 export interface FailedAnswer {
@@ -79,6 +87,8 @@ export interface ChatState {
   draft: string;
   /** Hay una respuesta en curso. Está aquí, y no en el componente, para que siga al cerrar y reabrir el chat. */
   isPending: boolean;
+  /** Respuesta de la IA que está llegando. Se cancela con «Detener», «Atrás» o al reiniciar. */
+  assistantRequest: AbortController | null;
   /** Error del valor escrito. */
   errorMessage: string | null;
   /** Cambia con cada error, para volver a anunciarlo aunque el texto sea el mismo. */
@@ -91,7 +101,7 @@ export interface ChatState {
   setUserDataInStore: (data: Partial<UserData> | ((prev: UserData) => Partial<UserData>)) => void;
   pushHistoryInStore: (entry: ChatHistoryEntry) => void;
   clearHistoryInStore: () => void;
-  /** Deja la conversación como estaba en la pregunta anterior y la devuelve. Con una respuesta en curso no hace nada. */
+  /** Deja la conversación como estaba en la pregunta anterior y la devuelve. Descarta la respuesta de la IA; con otra en curso no hace nada. */
   goBackInStore: () => ChatHistoryEntry | undefined;
   setErrorMessageInStore: (message: string | null) => void;
   /** Guarda lo escrito y quita los avisos. */

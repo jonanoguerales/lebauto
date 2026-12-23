@@ -27,6 +27,18 @@ it("AC-21: rechaza un vector de otro tamaño, que la base no admitiría", async 
   await expect(getEmbedding("hola", signal)).rejects.toThrow("formato inesperado");
 });
 
+it("AC-21: todas las peticiones de la biblioteca llevan la señal, para poder cancelarlas", async () => {
+  const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response());
+  vi.stubGlobal("fetch", fetchMock);
+  featureExtraction.mockImplementation(async (_args, options: { fetch: typeof fetch }) => {
+    await options.fetch("https://hf.test/modelo", { method: "POST" });
+    return vector;
+  });
+  await getEmbedding("hola", signal);
+  vi.unstubAllGlobals();
+  expect(fetchMock).toHaveBeenCalledWith("https://hf.test/modelo", { method: "POST", signal });
+});
+
 it("AC-21: el error del proveedor no sale en el nuestro", async () => {
   featureExtraction.mockRejectedValue(new Error("token interno"));
   await expect(getEmbedding("hola", signal)).rejects.toMatchObject({

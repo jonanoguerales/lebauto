@@ -24,6 +24,7 @@ const initialChatStoreState: Omit<ChatState,
   history: [],
   draft: '',
   isPending: false,
+  assistantRequest: null,
   errorMessage: null,
   errorCount: 0,
   failureMessage: null,
@@ -53,11 +54,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
   pushHistoryInStore: (entry) => set(state => ({ history: [...state.history, entry] })),
   clearHistoryInStore: () => set({ history: [] }),
   goBackInStore: () => {
-    const { history, isPending } = get();
+    const { history, isPending, assistantRequest } = get();
     // La respuesta en curso continúa esta conversación al llegar: volver ahora la descolocaría.
     const previous = isPending ? undefined : history.at(-1);
     if (previous) {
+      assistantRequest?.abort();
       set({
+        assistantRequest: null,
         messages: previous.messages,
         userData: previous.userData,
         currentStepId: previous.stepId,
@@ -73,7 +76,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   setErrorMessageInStore: (message) => set(state => ({ errorMessage: message, errorCount: state.errorCount + 1 })),
   setDraftInStore: (draft) => set({ draft, errorMessage: null, failureMessage: null }),
   beginAnswerInStore: () => {
-    if (get().isPending) return false;
+    if (get().isPending || get().assistantRequest) return false;
     set({ isPending: true, draft: '', errorMessage: null, failureMessage: null });
     return true;
   },
@@ -90,6 +93,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   // Deja la conversación como antes de contestar: misma pregunta, mismas opciones y lo escrito en el campo.
   restoreFailedAnswerInStore: (messages, { text, message }) => set({ messages, draft: text, failureMessage: message }),
   resetChatInStore: () => {
+    get().assistantRequest?.abort();
     set(initialChatStoreState);
     set({ isChatInitialized: false });
   },

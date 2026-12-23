@@ -51,7 +51,7 @@ export function buildAssistantMessages(
   if (documents.length > 0) system.push(block("detalle", mapDocumentsToText(documents)));
   return [
     { role: "system", content: system.join("\n\n") },
-    ...history,
+    ...history.map(({ role, content }) => ({ role, content: asData(content) })),
     { role: "user", content: `${block("pregunta", asData(question))}\n\n${REMINDER}` },
   ];
 }

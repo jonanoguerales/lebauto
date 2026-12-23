@@ -32,6 +32,9 @@ describe("origen de la petición (AC-21)", () => {
     [{ origin: "https://lebauto.test", host: "lebauto.test" }, true],
     [{ origin: "https://lebauto.test", host: "interno:3000", "x-forwarded-host": "lebauto.test" }, true],
     [{ origin: "https://otra.test", host: "lebauto.test" }, false],
+    [{ origin: "https://lebauto.test:8443", host: "lebauto.test" }, false],
+    [{ origin: "http://localhost:3101", host: "localhost:3102" }, false],
+    [{ origin: "http://localhost:3101", host: "localhost:3101" }, true],
     [{ origin: "null", host: "lebauto.test" }, false],
     [{ host: "lebauto.test" }, false],
   ])("%j → %s", (headers, expected) => {

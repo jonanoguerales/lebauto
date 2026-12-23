@@ -47,12 +47,11 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
 
   // Estado ajustado durante el render (sin efectos): cuando el flujo del chat navega a otra página, en móvil se
   // compacta el popup para dejar ver la página, y en todos los tamaños el fondo deja de desenfocarla. Al cerrar, el popup se desmonta y el modo compacto se reinicia.
-  if (chatFlow[currentStepId]?.navigateTo && !hasNavigated) {
-    if (isSmallScreen) {
-      setIsCompactMode(true);
-    }
+  const showPageBehind = () => {
+    if (isSmallScreen) setIsCompactMode(true);
     setHasNavigated(true);
-  }
+  };
+  if (chatFlow[currentStepId]?.navigateTo && !hasNavigated) showPageBehind();
   if (currentStepId === "start" && hasNavigated) {
     setIsCompactMode(false);
     setHasNavigated(false);
@@ -108,7 +107,7 @@ export default function ChatBotPopupWrapper({ onClose }: ChatBotPopupWrapperProp
           </Button>
         </div>
       </CardHeader>
-      <ChatBotInternal />
+      <ChatBotInternal onLinkOpen={showPageBehind} />
     </dialog>
   );
 }

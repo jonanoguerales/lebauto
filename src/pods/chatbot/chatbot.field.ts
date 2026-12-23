@@ -17,6 +17,7 @@ const LABELS: Record<string, string> = {
   support_callback_askEmail: "Tu email (opcional)",
   support_callback_askReason: "Resumen de tu consulta",
   support_askQuestion: "Tu pregunta",
+  support_assistant: "Otra pregunta para el asistente",
   support_collectEmail_phone: "Tu teléfono (opcional)",
   support_rewriteQuestionForEmail: "Tu consulta",
   support_rewriteQuestionForCallback: "Motivo de la llamada",

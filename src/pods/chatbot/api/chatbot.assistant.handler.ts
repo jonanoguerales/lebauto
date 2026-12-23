@@ -3,6 +3,7 @@ import { AiUnavailableError, streamChat } from "@/core/ai";
 import { checkRateLimit, type RateLimit } from "@/core/rate-limit/rate-limit";
 import { getClientIp, isSameOrigin } from "@/core/rate-limit/request-origin";
 import { buildAssistantMessages } from "../chatbot.assistant.prompt";
+import { linkStockCars } from "../chatbot.assistant.links";
 import { assistantRequestSchema, type AssistantRequest } from "../chatbot.assistant.schema";
 import { getCachedStock, searchCarDocuments } from "./chatbot.assistant.api";
 
@@ -26,20 +27,37 @@ const fail = (status: keyof typeof ERRORS, headers?: HeadersInit) =>
 const logFailure = (error: unknown) =>
   console.error("Asistente no disponible:", error instanceof AiUnavailableError ? error.message : "error al preparar la respuesta");
 
+/** Cuerpo como texto, o `null` si pasa del tope. Se cuenta al leerlo: `Content-Length` puede faltar. */
+async function readBody(request: Request): Promise<string | null> {
+  const reader = request.body?.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  for (let chunk = await reader?.read(); chunk?.value; chunk = await reader?.read()) {
+    bytes += chunk.value.byteLength;
+    if (bytes > MAX_BODY_BYTES) {
+      await reader?.cancel();
+      return null;
+    }
+    text += decoder.decode(chunk.value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 async function readRequest(request: Request): Promise<AssistantRequest | null> {
   const isJson = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "application/json";
   if (!isJson || Number(request.headers.get("content-length")) > MAX_BODY_BYTES) return null;
-  const body: unknown = await request.json().catch(() => null);
-  return assistantRequestSchema.safeParse(body).data ?? null;
+  try {
+    return assistantRequestSchema.safeParse(JSON.parse((await readBody(request)) ?? "")).data ?? null;
+  } catch {
+    return null; // JSON roto o conexión cortada
+  }
 }
 
 async function* answerQuestion(input: AssistantRequest, signal: AbortSignal) {
   const [stock, documents] = await Promise.all([getCachedStock(), searchCarDocuments(input.question, signal)]);
-  yield* streamChat({
-    messages: buildAssistantMessages(input, stock, documents),
-    maxTokens: MAX_ANSWER_TOKENS,
-    signal,
-  });
+  const answer = streamChat({ messages: buildAssistantMessages(input, stock, documents), maxTokens: MAX_ANSWER_TOKENS, signal });
+  yield* linkStockCars(answer, stock.rows);
 }
 
 export async function handleAssistantRequest(request: Request): Promise<Response> {
@@ -53,6 +71,7 @@ export async function handleAssistantRequest(request: Request): Promise<Response
   const reading = new AbortController();
   const { signal } = reading;
   request.signal.addEventListener("abort", () => reading.abort(), { once: true });
+  if (request.signal.aborted) reading.abort();
   const answer = answerQuestion(input, signal);
   let first: IteratorResult<string, void>;
   try {

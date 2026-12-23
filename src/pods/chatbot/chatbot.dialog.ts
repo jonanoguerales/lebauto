@@ -64,6 +64,12 @@ export function holdChatFocus(dialog: HTMLElement): void {
   if (document.activeElement !== find(dialog, "field")) find(dialog, "log")?.focus({ preventScroll: true });
 }
 
+/** Sigue si la persona está abajo del todo; deja de estarlo al subir. Bajar a medias (desplazamiento suave) no cuenta. */
+export function isFollowing(wasFollowing: boolean, log: Pick<HTMLElement, "scrollTop" | "scrollHeight" | "clientHeight">, lastTop: number): boolean {
+  if (log.scrollHeight - log.clientHeight - log.scrollTop < 32) return true;
+  return wasFollowing && log.scrollTop >= lastTop;
+}
+
 /** Baja al último mensaje, sin dejar fuera de la vista la opción que tiene el foco. */
 export function scrollToLatest(log: HTMLElement, behavior?: ScrollBehavior): void {
   const focused = document.activeElement;

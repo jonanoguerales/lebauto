@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatFocusTarget, isBackdropClick } from "./chatbot.dialog";
+import { chatFocusTarget, isBackdropClick, isFollowing } from "./chatbot.dialog";
 
 // T-22e2 · AC-19 (specs/001-lebauto.md): el foco no se pierde al contestar; pasa al control principal del paso nuevo.
 describe("chatFocusTarget (AC-19)", () => {
@@ -18,6 +18,21 @@ describe("chatFocusTarget (AC-19)", () => {
   it("sin campo ni opciones (error del flujo), «Atrás» y, si tampoco está, la conversación", () => {
     expect(chatFocusTarget(step)).toBe("back");
     expect(chatFocusTarget({ ...step, hasBack: false })).toBe("log");
+  });
+});
+
+// T-24b · AC-21: la conversación baja con la respuesta solo si la persona está abajo.
+describe("isFollowing (AC-21)", () => {
+  const log = (scrollTop: number) => ({ scrollTop, scrollHeight: 1000, clientHeight: 400 });
+
+  it("deja de seguir al subir y vuelve al llegar abajo", () => {
+    expect(isFollowing(true, log(500), 600)).toBe(false);
+    expect(isFollowing(false, log(550), 500)).toBe(false);
+    expect(isFollowing(false, log(590), 550)).toBe(true);
+  });
+
+  it("bajar a medias, como en un desplazamiento suave, no lo cambia", () => {
+    expect(isFollowing(true, log(300), 200)).toBe(true);
   });
 });
 

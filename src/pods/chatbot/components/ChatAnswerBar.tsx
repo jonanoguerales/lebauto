@@ -1,4 +1,4 @@
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, Send, Square } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { CardFooter } from "@/common/components/ui/card";
 import { Input } from "@/common/components/ui/input";
@@ -17,6 +17,8 @@ interface ChatAnswerBarProps {
   /** El error es del valor escrito (no de la red). */
   isInvalid: boolean;
   isPending: boolean;
+  /** Responde la IA: se puede detener, y «Atrás» la descarta. */
+  onStop?: () => void;
   isSubmitDisabled: boolean;
   canGoBack: boolean;
   onChange: (value: string) => void;
@@ -28,7 +30,7 @@ interface ChatAnswerBarProps {
 
 // Pie del chat: campo de texto del paso (si lo pide) y «Atrás».
 export function ChatAnswerBar({
-  step, value, error, errorCount, isInvalid, isPending, isSubmitDisabled, canGoBack, onChange, onInvalid, onSubmit, onGoBack,
+  step, value, error, errorCount, isInvalid, isPending, onStop, isSubmitDisabled, canGoBack, onChange, onInvalid, onSubmit, onGoBack,
 }: ChatAnswerBarProps) {
   const field = step?.isUserInput ? chatFieldHints(step) : null;
 
@@ -73,8 +75,14 @@ export function ChatAnswerBar({
             aria-describedby={error ? ERROR_ID : undefined}
             data-chat-focus="field"
             className="flex-1 text-[16px] sm:text-sm min-w-0 focus-visible:ring-foreground"
-            readOnly={isPending}
+            readOnly={isPending || onStop !== undefined}
           />
+          {/* Al lado de «Enviar», no en su sitio: un doble clic al enviar la detendría. */}
+          {onStop && (
+            <Button type="button" variant="outline" size="sm" onClick={onStop} className="focus-visible:ring-foreground">
+              <Square aria-hidden="true" className="size-3.5 fill-current" /> Detener
+            </Button>
+          )}
           <Button type="submit" size="icon" disabled={isSubmitDisabled} aria-label="Enviar respuesta" className="bg-[#5c7081] hover:bg-[#4c5d6b] focus-visible:ring-foreground">
             <Send aria-hidden="true" className="h-4 w-4" />
           </Button>

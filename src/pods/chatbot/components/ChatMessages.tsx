@@ -15,12 +15,23 @@ interface ChatMessagesProps {
   messages: ChatMessageWithLoading[];
   disabled: boolean;
   onOptionClick: (option: ChatButtonOption) => void;
+  onLinkOpen?: () => void;
+}
+
+// Espera de la IA con la forma de un mensaje (D-22). En colores forzados el fondo desaparecería: por eso `forced-color-adjust`.
+function AnswerSkeleton() {
+  return (
+    <div aria-hidden="true" className="space-y-2 py-1.5 motion-safe:animate-pulse *:h-3 *:rounded-full *:bg-slate-400 *:forced-color-adjust-none dark:*:bg-slate-500">
+      <div className="w-48" />
+      <div className="w-32" />
+    </div>
+  );
 }
 
 // Conversación: `role="log"` (técnica ARIA23 de las WCAG para chats) anuncia solo lo que se añade, sin interrumpir.
 // Se enfoca con el tabulador para recorrerla con las flechas. `relative`: contiene los textos `sr-only`, que son
 // `absolute` y, si no, desbordarían el diálogo.
-export function ChatMessages({ ref, messages, disabled, onOptionClick }: ChatMessagesProps) {
+export function ChatMessages({ ref, messages, disabled, onOptionClick, onLinkOpen }: ChatMessagesProps) {
   const lastBotIndex = messages.findLastIndex((message) => message.sender === "bot");
 
   return (
@@ -33,7 +44,9 @@ export function ChatMessages({ ref, messages, disabled, onOptionClick }: ChatMes
       className="relative flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-4 motion-safe:scroll-smooth bg-white dark:bg-gray-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
     >
       {messages.map((m, index) => (
-        <div key={m.id} className={cn("flex gap-2.5", m.sender === "user" ? "justify-end" : "justify-start")}>
+        // La respuesta de la IA no se lee a trozos: el texto que llega no se anuncia y, al acabar, otra `key` pone un elemento
+        // nuevo, que el registro anuncia entero.
+        <div key={m.isTyping ? `${m.id}-typing` : m.id} className={cn("flex gap-2.5", m.sender === "user" ? "justify-end" : "justify-start")}>
           {m.sender === "bot" && <BotMessageSquare aria-hidden="true" className="h-6 w-6 text-primary shrink-0 mt-1" />}
           <div
             className={cn(
@@ -51,8 +64,16 @@ export function ChatMessages({ ref, messages, disabled, onOptionClick }: ChatMes
             ) : (
               // `div` y no `p`: el mensaje puede llevar listas.
               <div id={index === lastBotIndex ? CHAT_QUESTION_ID : undefined} className="text-sm leading-relaxed whitespace-pre-wrap">
-                <span className="sr-only">{m.sender === "bot" ? "Lebi: " : "Tú: "}</span>
-                {m.sender === "bot" ? <ChatText text={m.text} partial={m.isTyping} /> : m.text}
+                <span className="sr-only">{m.sender === "user" ? "Tú: " : m.isTyping ? "Lebi está respondiendo: " : "Lebi: "}</span>
+                {m.isTyping ? (
+                  <div aria-live="off">{m.text ? <ChatText text={m.text} partial onLinkOpen={onLinkOpen} /> : <AnswerSkeleton />}</div>
+                ) : m.sender === "bot" ? (
+                  // La de la IA puede quedarse a medias también al acabar: detenida, cortada o por su longitud.
+                  <ChatText text={m.text} partial={m.question !== undefined} onLinkOpen={onLinkOpen} />
+                ) : (
+                  m.text
+                )}
+                {m.notice && <p className="mt-2 border-t border-slate-400 pt-2 text-xs italic">{m.notice}</p>}
               </div>
             )}
 
