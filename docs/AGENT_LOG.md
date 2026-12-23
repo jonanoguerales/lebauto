@@ -537,4 +537,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: respuestas en streaming en «Tengo una pregunta», aviso de IA, «Detener», errores con reintento, historial solo con la conversación con la IA, enlaces a fichas completados en el servidor · Testing: FAIL (D-33: enlace codificado fuera de la lista; D-31: dos comportamientos sin test)
 - Vuelta 2 · Develop: enlaces sin `%`, tests, y las preguntas sobre coches van directas a la IA (petición del humano) · Testing: FAIL (D-22/AC-38: una respuesta fija espera sin límite a la consulta de marcas)
 - Vuelta 3 · Develop: tope común de 1,5 s · Testing: PASS
-- Commit: pendiente
+- Commit: 261d6a7
