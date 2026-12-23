@@ -12,9 +12,9 @@ export function ChargersAdvisorBanner() {
               <div className="inline-flex items-center justify-center p-2 bg-blue-100 rounded-full">
                 <Zap className="h-5 w-5 text-blue-600" />
               </div>
-              <h3 className="text-2xl md:text-3xl font-bold">
+              <h2 className="text-2xl md:text-3xl font-bold">
                 Asesoramiento personalizado en soluciones de carga
-              </h3>
+              </h2>
             </div>
             <p className="text-gray-600 mb-6">
               Nuestros expertos te ayudarán a encontrar la solución de carga

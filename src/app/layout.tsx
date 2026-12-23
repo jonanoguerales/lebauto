@@ -39,7 +39,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
+    // `data-scroll-behavior`: Next desactiva el scroll suave de global.css al cambiar de página (no en las anclas).
+    <html lang="es" data-scroll-behavior="smooth">
       <body
         className={`${inter.className} antialiased flex flex-col min-h-screen overflow-x-hidden bg-background text-foreground`}
       >

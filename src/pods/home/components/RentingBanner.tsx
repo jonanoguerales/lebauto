@@ -9,9 +9,9 @@ export function RentingBanner() {
       <div className="bg-linear-to-r from-[#708ba0] to-[#193f58] rounded-xl overflow-hidden shadow-lg w-[400px] md:w-[1440px]">
         <div className="relative flex flex-col md:flex-row items-center">
           <div className="p-8 lg:pr-16 md:px-12 md:w-1/2 lg:w-2/3">
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
+            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">
               ¡Renting a tu medida sin entrada inicial!
-            </h3>
+            </h2>
             <p className="text-blue-100 mb-6">
               Disfruta de tu vehículo con todo incluido: seguro, mantenimiento,
               asistencia y mucho más por una cuota mensual fija.

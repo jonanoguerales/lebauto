@@ -10,17 +10,10 @@ export function BrandGrid({ brands }: { brands: HomeBrand[] }) {
       aria-labelledby="brand-grid-title"
     >
       <div className="container mx-auto flex flex-col items-center gap-8">
-        <h2 className="text-2xl md:text-3xl font-bold text-center">
+        <h2 id="brand-grid-title" className="text-2xl md:text-3xl font-bold text-center">
           Encuentra tu marca favorita
         </h2>
-        <div
-          className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-6 xl:p-4"
-          role="region"
-          aria-labelledby="brand-grid-title"
-        >
-          <h2 id="brand-grid-title" className="sr-only">
-            Marcas de coches disponibles
-          </h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-6 xl:p-4">
           {brands.map((brand, index) => (
             <BrandCard key={brand.name} brand={brand} hidden={index >= 6}  />
           ))}

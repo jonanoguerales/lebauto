@@ -17,7 +17,7 @@ export function SellCarBenefits({ benefits }: Props) {
               <div className="bg-primary/10 p-3 rounded-full w-14 h-14 flex items-center justify-center mb-6">
                 <benefit.icon className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="text-xl font-bold mb-3">{benefit.title}</h3>
+              <h2 className="text-xl font-bold mb-3">{benefit.title}</h2>
               <p className="text-gray-600">{benefit.description}</p>
             </div>
           ))}

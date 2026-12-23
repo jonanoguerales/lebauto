@@ -22,21 +22,21 @@ export function RentingHero() {
           <div className="flex items-center gap-4 p-4 bg-white/10 rounded-lg">
             <ShieldCheck className="h-8 w-8 text-green-400" />
             <div>
-              <h3 className="font-semibold">Todo Incluido</h3>
+              <h2 className="font-semibold">Todo Incluido</h2>
               <p className="text-sm text-white/70">Seguro, mantenimiento y más.</p>
             </div>
           </div>
           <div className="flex items-center gap-4 p-4 bg-white/10 rounded-lg">
             <CheckCircle className="h-8 w-8 text-blue-400" />
             <div>
-              <h3 className="font-semibold">Sin Entrada</h3>
+              <h2 className="font-semibold">Sin Entrada</h2>
               <p className="text-sm text-white/70">Empieza a conducir sin grandes pagos.</p>
             </div>
           </div>
           <div className="flex items-center gap-4 p-4 bg-white/10 rounded-lg">
             <Wrench className="h-8 w-8 text-orange-400" />
             <div>
-              <h3 className="font-semibold">Mantenimiento Cubierto</h3>
+              <h2 className="font-semibold">Mantenimiento Cubierto</h2>
               <p className="text-sm text-white/70">Nos encargamos de todo por ti.</p>
             </div>
           </div>

@@ -20,7 +20,11 @@ export function ChargerList({ chargers }: ChargerListProps) {
 
   return (
     <div className="flex flex-col lg:flex-row gap-8">
-      <section className="flex-1">
+      <section className="flex-1" aria-labelledby="charger-list-title">
+        {/* Título solo para lectores de pantalla: las tarjetas son `h3` y sin él el orden saltaría de h1 a h3. */}
+        <h2 id="charger-list-title" className="sr-only">
+          Cargadores disponibles
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {chargers.map((charger) => (
             <ChargerCard key={charger.id} charger={charger} />

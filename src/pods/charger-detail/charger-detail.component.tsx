@@ -5,6 +5,7 @@ import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { Zap, Settings, ShieldCheck, Package, Home, Building2, Tag, CalendarDays, Palette } from "lucide-react";
+import { formatMeasure } from "@/common/helpers/format-measure";
 import { formatPrice } from "@/common/helpers/format-price";
 
 interface ChargerDetailViewProps {
@@ -79,13 +80,14 @@ export function ChargerDetailView({ charger }: ChargerDetailViewProps) {
           <div className="space-y-6">
             <div>
               <h2 className="text-xl font-semibold mb-3 border-b pb-2">Especificaciones Técnicas</h2>
+              {/* `!!`: un 0 guardado no se pinta como «0» suelto; la fila se oculta como si no hubiera dato. */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
-                <SpecItem icon={<Zap className="text-primary"/>} label="Potencia" value={`${charger.powerKw} kW`} />
+                <SpecItem icon={<Zap className="text-primary"/>} label="Potencia" value={formatMeasure(charger.powerKw, "kW")} />
                 <SpecItem icon={<Settings className="text-primary"/>} label="Tipo de Conector" value={charger.connectorType} />
-                {charger.efficiency && <SpecItem icon={<ShieldCheck className="text-primary"/>} label="Eficiencia" value={`${charger.efficiency}%`} />}
+                {!!charger.efficiency && <SpecItem icon={<ShieldCheck className="text-primary"/>} label="Eficiencia" value={formatMeasure(charger.efficiency, "%")} />}
                 {charger.dimensions && <SpecItem icon={<Package className="text-primary"/>} label="Dimensiones" value={charger.dimensions} />}
-                {charger.weightKg && <SpecItem icon={<Palette className="text-primary"/>} label="Peso" value={`${charger.weightKg} kg`} />}
-                {charger.warrantyYears && <SpecItem icon={<CalendarDays className="text-primary"/>} label="Garantía" value={`${charger.warrantyYears} años`} />}
+                {!!charger.weightKg && <SpecItem icon={<Palette className="text-primary"/>} label="Peso" value={formatMeasure(charger.weightKg, "kg")} />}
+                {!!charger.warrantyYears && <SpecItem icon={<CalendarDays className="text-primary"/>} label="Garantía" value={formatMeasure(charger.warrantyYears, charger.warrantyYears === 1 ? "año" : "años")} />}
               </div>
             </div>
 

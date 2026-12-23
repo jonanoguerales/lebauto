@@ -438,3 +438,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-19, AC-20, AC-31) · directrices D-20 a D-24, D-26, D-28, D-35, D-37
 - Vuelta 1 · Develop: `ChatMessages` y `ChatAnswerBar` extraídos de `ChatBot`; foco inicial en la primera opción o el campo y foco que pasa al paso nuevo tras responder, Atrás, procesar y compactar (`useLayoutEffect` en vez de `setTimeout`; antes caía a `body`); conversación en `role="log"` con «Lebi:»/«Tú:»; error en `role="alert"` asociado al campo, nombres de campo por paso y `autocomplete`; título `h1`; controles de 44 px; `closedby="any"` con alternativa; contraste de opciones 3,57 → 5,13:1; skeleton con el alto real; −0,3 KiB de primera carga. ~385 líneas de código (exceso aceptado: JSX extraído por D-35) · Testing: PASS (86 combinaciones de validación iguales a HEAD; la caída de la página si falla la red y el doble envío al reabrir son heredados → PENDIENTES)
 - Commit: 1cc4ee5
+
+## T-22e3 · Páginas de contenido: encabezados en orden, FAQ sin JS y potencia en español
+- Spec: specs/001-lebauto.md (AC-1, AC-11 a AC-14, AC-31) · directrices D-03, D-20, D-22, D-23, D-24, D-26, D-28, D-32, D-37
+- Vuelta 1 · Develop: un `h1` y sin saltos en portada, renting, contacto, venta, cargadores y ficha de cargador (en `/cargadores`, `h2` oculto nuevo «Cargadores disponibles»); FAQ de contacto y renting con `<details name>` en `FaqAccordion` común (se leen sin JS; las preguntas dejan de ser `h3` según la guía `accordion`); `data-scroll-behavior="smooth"` (al cambiar de página ya no se anima el scroll); `formatMeasure` («7,4 kW») y ceros que ya no se pintan; no pedidos y aceptados: «1 años» → «1 año» y `scroll-smooth` inútil fuera de `/gestion-de-venta`; JS −6,0 kB gzip en `/renting` y −5,5 en `/contacto` · Testing: PASS (capturas idénticas a HEAD salvo la coma decimal)
+- Con esto T-22e queda completa (T-22e1 a T-22e3).
+- Commit: pendiente

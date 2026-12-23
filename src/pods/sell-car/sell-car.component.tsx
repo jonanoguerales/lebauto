@@ -10,7 +10,7 @@ import { sellBenefits, sellCarJsonLd, sellFaqItems, sellSteps } from "./sell-car
 // resultado del envío se muestra en el propio formulario, sin toasts (T-21b).
 export function SellCar() {
   return (
-    <div className="min-h-screen bg-background scroll-smooth">
+    <div className="min-h-screen bg-background">
       <SellCarHero />
       <SellCarBenefits benefits={sellBenefits} />
       <SellCarSteps steps={sellSteps} />

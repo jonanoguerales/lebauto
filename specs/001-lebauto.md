@@ -57,6 +57,8 @@ contra estos criterios en las zonas que toque.
 ### Páginas de contenido
 - AC-13 `/renting` muestra hero, ofertas destacadas, servicios incluidos, proceso, FAQ y llamada a la acción.
 - AC-14 `/contacto` muestra el formulario de contacto, mapa y FAQ.
+  **[mejora, T-22e3]** Las preguntas frecuentes de `/contacto` y `/renting` se abren y se leen también sin JavaScript;
+  los encabezados de las páginas públicas van en orden y sin saltos; la potencia de los cargadores usa coma decimal («7,4 kW»).
 
 ### Formularios y leads
 - AC-15 Vender tu coche (`/gestion-de-venta`): nombre (≥2), email válido, teléfono (≥5), marca, modelo, año,

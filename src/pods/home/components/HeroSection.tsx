@@ -75,9 +75,9 @@ export function HeroSection({ links, highlights }: HeroSectionProps) {
                 <card.icon className="size-4 md:size-8 text-white" />
               </div>
               <div>
-                <h3 className="font-bold text-sm md:text-lg mb-1">
+                <h2 className="font-bold text-sm md:text-lg mb-1">
                   {card.title}
-                </h3>
+                </h2>
                 <p className="text-gray-300 text-xs md:text-sm">
                   {card.description}
                 </p>

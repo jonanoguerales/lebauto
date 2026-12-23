@@ -99,7 +99,7 @@ describe("buildChargerDetailMetadata", () => {
     expect(metadata).toEqual({
       title: "Pulsar Plus | Cargadores Lebauto",
       description:
-        "Detalles del cargador Pulsar Plus. Potencia: 7.4kW, Conector: Tipo 2. Disponible en Lebauto.",
+        "Detalles del cargador Pulsar Plus. Potencia: 7,4 kW, Conector: Tipo 2. Disponible en Lebauto.",
       openGraph: {
         title: "Pulsar Plus | Cargadores Lebauto",
         description: "Solución de carga Pulsar Plus para tu vehículo eléctrico.",

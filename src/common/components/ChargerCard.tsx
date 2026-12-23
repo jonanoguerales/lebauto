@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/common/components/ui/badge";
 import { Zap, Settings, Home, Building2 } from "lucide-react";
+import { formatMeasure } from "@/common/helpers/format-measure";
 import { formatPrice } from "@/common/helpers/format-price";
 
 // Tarjeta de cargador: la usan el listado de /cargadores y la portada, así que vive en common con su propio
@@ -74,7 +75,7 @@ export default function ChargerCard({ charger }: ChargerCardProps) {
         
         <div className="flex items-center text-sm text-muted-foreground mb-3">
           <Zap className="h-4 w-4 mr-1.5 text-primary" />
-          <span>{charger.powerKw} kW</span>
+          <span>{formatMeasure(charger.powerKw, "kW")}</span>
           <span className="mx-1.5">|</span>
           <Settings className="h-4 w-4 mr-1.5 text-primary" />
           <span>{charger.connectorType}</span>
