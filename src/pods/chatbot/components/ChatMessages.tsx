@@ -4,6 +4,7 @@ import { CardContent } from "@/common/components/ui/card";
 import { cn } from "@/common/helpers/cn";
 import { CHAT_QUESTION_ID } from "../chatbot.dialog";
 import type { ChatButtonOption, ChatMessageInStore } from "../chatbot.vm";
+import { ChatText } from "./ChatText";
 
 export interface ChatMessageWithLoading extends ChatMessageInStore {
   isLoadingAction?: boolean;
@@ -48,9 +49,11 @@ export function ChatMessages({ ref, messages, disabled, onOptionClick }: ChatMes
                 <p><span className="sr-only">Lebi: </span>{m.text}</p>
               </div>
             ) : (
-              <p id={index === lastBotIndex ? CHAT_QUESTION_ID : undefined} className="text-sm leading-relaxed whitespace-pre-wrap">
-                <span className="sr-only">{m.sender === "bot" ? "Lebi: " : "Tú: "}</span>{m.text}
-              </p>
+              // `div` y no `p`: el mensaje puede llevar listas.
+              <div id={index === lastBotIndex ? CHAT_QUESTION_ID : undefined} className="text-sm leading-relaxed whitespace-pre-wrap">
+                <span className="sr-only">{m.sender === "bot" ? "Lebi: " : "Tú: "}</span>
+                {m.sender === "bot" ? <ChatText text={m.text} partial={m.isTyping} /> : m.text}
+              </div>
             )}
 
             {m.sender === "bot" && m.buttons && m.buttons.length > 0 && !m.isLoadingAction && (

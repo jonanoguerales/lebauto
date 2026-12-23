@@ -31,6 +31,7 @@ export interface ChatButtonOption {
 
 export interface ChatStep {
   id: string;
+  /** Admite el formato de `chatbot.markup.ts`. Los datos de `userData` llegan escapados, para citarlos tal cual. */
   message: string | ((userData: Readonly<UserData>) => string);
   isUserInput?: boolean;
   inputType?: 'text' | 'email' | 'tel' | 'number'; 
@@ -47,8 +48,10 @@ export interface ChatStep {
 export interface ChatMessageInStore {
   id: string;
   sender: "user" | "bot";
+  /** De Lebi, con formato (`chatbot.markup.ts`); del usuario, tal cual lo escribió. */
   text: string;
   buttons?: ChatButtonOption[];
+  /** El texto aún está llegando: puede acabar con una marca de formato a medias. */
   isTyping?: boolean;
 }
 
@@ -72,20 +75,31 @@ export interface ChatState {
   userData: UserData;
   /** Preguntas a las que se puede volver con «Atrás», de la primera a la última. */
   history: ChatHistoryEntry[];
+  /** Lo escrito y sin enviar. Solo en memoria: puede llevar datos personales. */
+  draft: string;
+  /** Hay una respuesta en curso. Está aquí, y no en el componente, para que siga al cerrar y reabrir el chat. */
+  isPending: boolean;
+  /** Error del valor escrito. */
   errorMessage: string | null;
-  /** Respuesta que no se pudo enviar. `null` si no hay fallo. */
-  failedAnswer: FailedAnswer | null;
+  /** Cambia con cada error, para volver a anunciarlo aunque el texto sea el mismo. */
+  errorCount: number;
+  /** Aviso de que la última respuesta no se pudo enviar. */
+  failureMessage: string | null;
   isChatInitialized: boolean;
   addMessageToStore: (sender: "user" | "bot", text: string, buttons?: ChatButtonOption[]) => void;
   setCurrentStepIdInStore: (stepId: string) => void;
   setUserDataInStore: (data: Partial<UserData> | ((prev: UserData) => Partial<UserData>)) => void;
   pushHistoryInStore: (entry: ChatHistoryEntry) => void;
   clearHistoryInStore: () => void;
-  /** Deja la conversación como estaba en la pregunta anterior y la devuelve. */
+  /** Deja la conversación como estaba en la pregunta anterior y la devuelve. Con una respuesta en curso no hace nada. */
   goBackInStore: () => ChatHistoryEntry | undefined;
   setErrorMessageInStore: (message: string | null) => void;
+  /** Guarda lo escrito y quita los avisos. */
+  setDraftInStore: (draft: string) => void;
+  /** Empieza a procesar una respuesta y vacía el campo. `false`, sin cambiar nada, si ya hay otra en curso. */
+  beginAnswerInStore: () => boolean;
+  endAnswerInStore: () => void;
   restoreFailedAnswerInStore: (messages: ChatMessageInStore[], failed: FailedAnswer) => void;
-  clearFailedAnswerInStore: () => void;
   resetChatInStore: () => void;
   clearButtonsFromBotMessagesInStore: () => void;
   setMessagesDirectlyInStore: (messagesUpdater: ChatMessageInStore[] | ((prevMessages: ChatMessageInStore[]) => ChatMessageInStore[])) => void;

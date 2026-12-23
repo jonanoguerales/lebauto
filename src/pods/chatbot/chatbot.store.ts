@@ -9,8 +9,10 @@ const initialChatStoreState: Omit<ChatState,
   'clearHistoryInStore' |
   'goBackInStore' |
   'setErrorMessageInStore' |
+  'setDraftInStore' |
+  'beginAnswerInStore' |
+  'endAnswerInStore' |
   'restoreFailedAnswerInStore' |
-  'clearFailedAnswerInStore' |
   'resetChatInStore' |
   'clearButtonsFromBotMessagesInStore' |
   'setMessagesDirectlyInStore' |
@@ -20,8 +22,11 @@ const initialChatStoreState: Omit<ChatState,
   currentStepId: 'start',
   userData: {},
   history: [],
+  draft: '',
+  isPending: false,
   errorMessage: null,
-  failedAnswer: null,
+  errorCount: 0,
+  failureMessage: null,
   isChatInitialized: false,
 };
 
@@ -48,22 +53,31 @@ export const useChatStore = create<ChatState>((set, get) => ({
   pushHistoryInStore: (entry) => set(state => ({ history: [...state.history, entry] })),
   clearHistoryInStore: () => set({ history: [] }),
   goBackInStore: () => {
-    const { history } = get();
-    const previous = history.at(-1);
+    const { history, isPending } = get();
+    // La respuesta en curso continúa esta conversación al llegar: volver ahora la descolocaría.
+    const previous = isPending ? undefined : history.at(-1);
     if (previous) {
       set({
         messages: previous.messages,
         userData: previous.userData,
         currentStepId: previous.stepId,
         history: history.slice(0, -1),
+        draft: '', // era para la pregunta que se deja
         errorMessage: null,
-        failedAnswer: null,
+        failureMessage: null,
       });
     }
     return previous;
   },
 
-  setErrorMessageInStore: (message) => set({ errorMessage: message }),
+  setErrorMessageInStore: (message) => set(state => ({ errorMessage: message, errorCount: state.errorCount + 1 })),
+  setDraftInStore: (draft) => set({ draft, errorMessage: null, failureMessage: null }),
+  beginAnswerInStore: () => {
+    if (get().isPending) return false;
+    set({ isPending: true, draft: '', errorMessage: null, failureMessage: null });
+    return true;
+  },
+  endAnswerInStore: () => set({ isPending: false }),
   setIsChatInitializedInStore: (isInitialized) => set({ isChatInitialized: isInitialized }),
   clearButtonsFromBotMessagesInStore: () => set(state => ({
     messages: state.messages.map(msg => 
@@ -73,9 +87,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
   setMessagesDirectlyInStore: (messagesUpdater) => set(state => ({
     messages: typeof messagesUpdater === 'function' ? messagesUpdater(state.messages) : messagesUpdater
   })),
-  // Deja la conversación como antes de contestar: misma pregunta, mismas opciones.
-  restoreFailedAnswerInStore: (messages, failedAnswer) => set({ messages, failedAnswer }),
-  clearFailedAnswerInStore: () => set({ failedAnswer: null }),
+  // Deja la conversación como antes de contestar: misma pregunta, mismas opciones y lo escrito en el campo.
+  restoreFailedAnswerInStore: (messages, { text, message }) => set({ messages, draft: text, failureMessage: message }),
   resetChatInStore: () => {
     set(initialChatStoreState);
     set({ isChatInitialized: false });

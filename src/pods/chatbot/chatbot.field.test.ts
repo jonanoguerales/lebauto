@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { chatFieldHints } from "./chatbot.field";
+import { chatFieldHints, rejectedFieldMessage } from "./chatbot.field";
 
 // Los flujos importan las Server Actions que envían emails: aquí no se cargan.
 vi.mock("./api/chatbot.actions", () => ({}));
@@ -25,4 +25,11 @@ describe("chatFieldHints (AC-19, D-20)", () => {
   it("un paso nuevo sin etiqueta usa la genérica", () => {
     expect(chatFieldHints({ id: "otro_paso" })).toEqual({ label: "Tu respuesta", autoComplete: "off" });
   });
+});
+
+// Chatbot-2: el navegador es más estricto que nuestra validación y su aviso sale en su idioma.
+it("AC-19: cada tipo de campo tiene su aviso en español si el navegador rechaza el valor", () => {
+  expect(rejectedFieldMessage("email")).toMatch(/email.*nombre@dominio\.es/);
+  expect(rejectedFieldMessage("number")).toMatch(/número entero/);
+  expect(rejectedFieldMessage(undefined)).toBe("Revisa lo que has escrito.");
 });

@@ -51,7 +51,7 @@ describe("chatbot.store (AC-19)", () => {
     store().restoreFailedAnswerInStore(before, { text: "x", message: "No enviado" });
 
     store().goBackInStore();
-    expect(store()).toMatchObject({ messages: before, currentStepId: "start", failedAnswer: null });
+    expect(store()).toMatchObject({ messages: before, currentStepId: "start", failureMessage: null, draft: "" });
   });
 
   it("reiniciar vuelve al estado inicial", () => {
@@ -71,16 +71,61 @@ describe("chatbot.store (AC-19)", () => {
 
     store().restoreFailedAnswerInStore(before, { text: "Mi consulta", message: "No enviado" });
 
-    expect(store()).toMatchObject({ messages: before, failedAnswer: { text: "Mi consulta", message: "No enviado" }, userData: { name: "Ana" } });
+    expect(store()).toMatchObject({ messages: before, draft: "Mi consulta", failureMessage: "No enviado", userData: { name: "Ana" } });
     expect(store().messages[0].buttons).toHaveLength(1);
   });
 
   it("T-22f2: el aviso de fallo se quita al volver a contestar y al reiniciar", () => {
     store().restoreFailedAnswerInStore([], { text: "x", message: "No enviado" });
-    store().clearFailedAnswerInStore();
-    expect(store().failedAnswer).toBeNull();
+    store().beginAnswerInStore();
+    expect(store().failureMessage).toBeNull();
     store().restoreFailedAnswerInStore([], { text: "x", message: "No enviado" });
     store().resetChatInStore();
-    expect(store().failedAnswer).toBeNull();
+    expect(store().failureMessage).toBeNull();
+  });
+});
+
+// Chatbot-2: el estado de la respuesta en curso está en el store, así que cerrar y reabrir el chat no lo cambia.
+describe("respuesta en curso y borrador (AC-38)", () => {
+  it("mientras se espera una respuesta no se puede contestar otra vez ni ir «Atrás»", () => {
+    store().addMessageToStore("bot", "¿Teléfono?");
+    store().pushHistoryInStore({ stepId: "start", userData: {}, messages: [] });
+    expect(store().beginAnswerInStore()).toBe(true);
+    const { messages, history } = store();
+
+    expect(store().beginAnswerInStore()).toBe(false);
+    expect(store().goBackInStore()).toBeUndefined();
+    expect(store()).toMatchObject({ messages, history, isPending: true });
+
+    store().endAnswerInStore();
+    expect(store().goBackInStore()?.stepId).toBe("start");
+    expect(store().beginAnswerInStore()).toBe(true);
+  });
+
+  it("lo escrito se guarda y se vacía al contestar, al ir «Atrás» y al reiniciar", () => {
+    const clears = {
+      contestar: () => store().beginAnswerInStore(),
+      atrás: () => store().goBackInStore(),
+      reiniciar: () => store().resetChatInStore(),
+    };
+    for (const [name, clear] of Object.entries(clears)) {
+      store().resetChatInStore();
+      store().pushHistoryInStore({ stepId: "start", userData: {}, messages: [] });
+      store().setDraftInStore("600 000");
+      expect(store().draft).toBe("600 000");
+      clear();
+      expect(store().draft, name).toBe("");
+    }
+  });
+
+  it("escribir quita los avisos, y repetir el mismo error cuenta como un aviso nuevo", () => {
+    store().setErrorMessageInStore("Escribe un email válido.");
+    const first = store().errorCount;
+    store().setErrorMessageInStore("Escribe un email válido.");
+    expect(store().errorCount).not.toBe(first);
+
+    store().restoreFailedAnswerInStore([], { text: "x", message: "No enviado" });
+    store().setDraftInStore("y");
+    expect(store()).toMatchObject({ errorMessage: null, failureMessage: null });
   });
 });

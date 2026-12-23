@@ -37,12 +37,30 @@ describe("ChatMessages (AC-19)", () => {
   });
 });
 
+describe("formato de los mensajes (AC-19, AC-38)", () => {
+  const text = "Revisa:\n\n- **Km:** 80\n\n<b>Uno</b>\n_Dos_";
+  const render = (message: { sender: "bot" | "user"; isTyping?: boolean; text: string }) =>
+    renderToStaticMarkup(createElement(ChatMessages, { ref: null, disabled: false, onOptionClick: noop, messages: [{ id: "1", ...message }] }));
+
+  it("los de Lebi llevan negrita, cursiva, saltos y listas, y el HTML sale como texto", () => {
+    expect(render({ sender: "bot", text })).toMatch(
+      /Lebi: <\/span>Revisa:<ul[^>]*><li><strong>Km:<\/strong> 80<\/li><\/ul>&lt;b&gt;Uno&lt;\/b&gt;<br\/><em>Dos<\/em><\/div>/,
+    );
+    expect(render({ sender: "bot", text: "2. Dos" })).toMatch(/<ol start="2"[^>]*><li>Dos<\/li><\/ol>/);
+    expect(render({ sender: "bot", text: "un **BMW", isTyping: true })).toContain("un <strong>BMW</strong>");
+  });
+
+  it("los del usuario salen tal cual", () => {
+    expect(render({ sender: "user", text: "**hola** _x_" })).toContain("Tú: </span>**hola** _x_</div>");
+  });
+});
+
 describe("ChatAnswerBar (AC-19, D-21)", () => {
   const step: ChatStep = { id: "sellCar_askContactInfo", message: "", isUserInput: true, inputType: "email" };
   const render = (error: string | null, isInvalid = error !== null) =>
     renderToStaticMarkup(
       createElement(ChatAnswerBar, {
-        step, error, isInvalid, value: "", isPending: false, isSubmitDisabled: false, canGoBack: true,
+        step, error, errorCount: 1, isInvalid, value: "", isPending: false, isSubmitDisabled: false, canGoBack: true,
         onChange: noop, onInvalid: noop, onSubmit: noop, onGoBack: noop,
       }),
     );

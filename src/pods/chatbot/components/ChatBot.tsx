@@ -1,9 +1,11 @@
 "use client";
 import type { Route } from "next";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { chatFlow } from "../chatbot.flow";
-import { focusChatStep, holdChatFocus, scrollToLatest } from "../chatbot.dialog";
+import { focusChatStep, holdChatFocus, isInChatField, scrollToLatest } from "../chatbot.dialog";
+import { rejectedFieldMessage } from "../chatbot.field";
+import { quoteUserData } from "../chatbot.markup";
 import { openChatPage, watchPage } from "../chatbot.navigation";
 import { leadFailureMessage } from "../chatbot.lead";
 import { useChatStore } from "../chatbot.store";
@@ -13,22 +15,20 @@ import { ChatMessages, type ChatMessageWithLoading } from "./ChatMessages";
 
 export default function ChatBotInternal() {
   const router = useRouter();
-  // Estado normal y no `useTransition`: React agrupa las transiciones asíncronas, y ni la página que abre el chat ni un enlace
-  // pulsado tras cerrarlo se verían hasta acabar la petición.
-  const [isPending, setIsPending] = useState(false);
 
+  // `isPending` y no `useTransition`: React agrupa las transiciones asíncronas, y ni la página que abre el chat ni un enlace
+  // pulsado tras cerrarlo se verían hasta acabar la petición.
   const {
-    messages, currentStepId, userData, history, errorMessage, failedAnswer, isChatInitialized,
+    messages, currentStepId, userData, history, draft, isPending, errorMessage, errorCount, failureMessage, isChatInitialized,
     addMessageToStore, setCurrentStepIdInStore, setUserDataInStore,
     pushHistoryInStore, clearHistoryInStore, goBackInStore, setErrorMessageInStore,
     setMessagesDirectlyInStore, setIsChatInitializedInStore, clearButtonsFromBotMessagesInStore,
-    restoreFailedAnswerInStore, clearFailedAnswerInStore,
+    setDraftInStore, beginAnswerInStore, endAnswerInStore, restoreFailedAnswerInStore,
   } = useChatStore();
 
-  const [userInput, setUserInput] = useState(failedAnswer?.text ?? "");
   const logRef = useRef<HTMLDivElement>(null);
-  // Respuesta pendiente de llevar el foco al paso siguiente: escrita en el campo o elegida con un botón.
-  const answeredRef = useRef<"typed" | "pressed" | null>(null);
+  // Respuesta pendiente de llevar el foco al paso siguiente: desde el campo o con un botón. Al reabrir el chat puede seguir en curso.
+  const answeredRef = useRef<"typed" | "pressed" | null>(isPending ? "pressed" : null);
 
   const upsertMessage = (message: ChatMessageWithLoading) => {
     setMessagesDirectlyInStore(prev => {
@@ -50,7 +50,7 @@ export default function ChatBotInternal() {
       setCurrentStepIdInStore("start");
       return;
     }
-    const botMessageText = typeof step.message === "function" ? step.message(currentData) : step.message;
+    const botMessageText = typeof step.message === "function" ? step.message(quoteUserData(currentData)) : step.message;
     const stepOptions = typeof step.options === 'function' ? step.options(currentData) : step.options;
     
     addMessageToStore("bot", botMessageText, stepOptions);
@@ -112,9 +112,8 @@ export default function ChatBotInternal() {
             return;
         }
     }
-    setErrorMessageInStore(null);
-    clearFailedAnswerInStore();
-    answeredRef.current = isButtonClick ? "pressed" : "typed";
+    if (!beginAnswerInStore()) return;
+    answeredRef.current = isInChatField() ? "typed" : "pressed";
 
     const { messages: messagesBefore, userData: userDataBefore } = useChatStore.getState();
     clearButtonsFromBotMessagesInStore();
@@ -126,7 +125,6 @@ export default function ChatBotInternal() {
         : value || "(Omitido)";
     
     addMessageToStore("user", responseTextForChat);
-    setUserInput("");
 
     // Ejecuta la acción del paso contestado, pasa al siguiente y devuelve la página que abre. Lanza si una Server Action no responde.
     const advance = async () => {
@@ -166,7 +164,7 @@ export default function ChatBotInternal() {
                 const finalDataUpdate = await nextStep.action("", fullyUpdatedUserData); 
                 setUserDataInStore(finalDataUpdate);
 
-                const finalMessageText = typeof nextStep.message === 'function' ? nextStep.message({...fullyUpdatedUserData, ...finalDataUpdate}) : nextStep.message;
+                const finalMessageText = typeof nextStep.message === 'function' ? nextStep.message(quoteUserData({...fullyUpdatedUserData, ...finalDataUpdate})) : nextStep.message;
                 const finalOptions = typeof nextStep.options === 'function' ? nextStep.options({...fullyUpdatedUserData, ...finalDataUpdate}) : nextStep.options;
                 upsertMessage({ id: loadingMessageId, sender: 'bot', text: finalMessageText, buttons: finalOptions, isLoadingAction: false });
 
@@ -183,19 +181,16 @@ export default function ChatBotInternal() {
 
     const answer = async () => {
       const page = watchPage();
-      setIsPending(true);
       try {
         const href = await advance();
         // También si se ha cerrado el chat mientras tanto.
         if (href) openStepPage(href, page.hasLeft());
       } catch (error) {
         // Red cortada, fallo del servidor o lead no enviado: se vuelve a la pregunta para reintentar.
-        const text = isButtonClick ? "" : value;
-        restoreFailedAnswerInStore(messagesBefore, { text, message: leadFailureMessage(error) });
-        setUserInput(text);
+        restoreFailedAnswerInStore(messagesBefore, { text: isButtonClick ? "" : value, message: leadFailureMessage(error) });
       } finally {
         page.stop();
-        setIsPending(false);
+        endAnswerInStore();
       }
     };
     void answer();
@@ -204,18 +199,12 @@ export default function ChatBotInternal() {
   const handleSubmitInput = () => {
     const currentStep = chatFlow[currentStepId];
     if (isPending || !currentStep?.isUserInput) return;
-    const value = userInput.trim();
+    const value = draft.trim();
     if (value || (!currentStep.validation || currentStep.validation("", userData) === null)) {
       handleUserResponse(value, false);
     } else if (currentStep.validation) {
       setErrorMessageInStore(currentStep.validation(value, userData));
     }
-  };
-
-  const handleInputChange = (value: string) => {
-    setUserInput(value);
-    setErrorMessageInStore(null);
-    clearFailedAnswerInStore();
   };
 
   const handleOptionClick = (option: ChatButtonOption) => {
@@ -226,7 +215,6 @@ export default function ChatBotInternal() {
   const handleGoBack = () => {
     const previous = goBackInStore();
     if (!previous) return;
-    setUserInput(""); // lo escrito era para la pregunta que se deja
     answeredRef.current = "pressed";
     const href = stepPage(chatFlow[previous.stepId], previous.userData);
     if (href) openStepPage(href);
@@ -235,22 +223,23 @@ export default function ChatBotInternal() {
   const currentStepDef = chatFlow[currentStepId];
   const canGoBack = history.length > 0;
 
-  const isSubmitDisabled = isPending || (currentStepDef?.isUserInput && !userInput.trim() && !!currentStepDef.validation && currentStepDef.validation("", userData) !== null);
+  const isSubmitDisabled = isPending || (currentStepDef?.isUserInput && !draft.trim() && !!currentStepDef.validation && currentStepDef.validation("", userData) !== null);
 
   return (
     <>
       <ChatMessages ref={logRef} messages={messages} disabled={isPending} onOptionClick={handleOptionClick} />
       <ChatAnswerBar
         step={currentStepDef}
-        value={userInput}
-        error={errorMessage ?? failedAnswer?.message ?? null}
+        value={draft}
+        error={errorMessage ?? failureMessage}
+        errorCount={errorCount}
         isInvalid={errorMessage !== null}
         isPending={isPending}
         isSubmitDisabled={!!isSubmitDisabled}
         canGoBack={canGoBack}
-        onChange={handleInputChange}
-        onInvalid={(value, browserMessage) =>
-          setErrorMessageInStore(currentStepDef?.validation?.(value.trim(), userData) ?? browserMessage)
+        onChange={setDraftInStore}
+        onInvalid={(value) =>
+          setErrorMessageInStore(currentStepDef?.validation?.(value.trim(), userData) ?? rejectedFieldMessage(currentStepDef?.inputType))
         }
         onSubmit={handleSubmitInput}
         onGoBack={handleGoBack}

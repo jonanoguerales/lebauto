@@ -35,3 +35,10 @@ export function chatFieldHints(step: Pick<ChatStep, "id" | "inputType">): ChatFi
   if (!label && /name/i.test(step.id)) return { label: "Tu nombre", autoComplete: "name" };
   return { label: label ?? "Tu respuesta", autoComplete: "off" };
 }
+
+/** Aviso si el navegador rechaza un valor que nuestra validación admite (p. ej. un email con tildes): el suyo sale en su idioma. */
+export function rejectedFieldMessage(inputType: ChatStep["inputType"]): string {
+  if (inputType === "email") return "Revisa el email: escríbelo sin tildes ni espacios, por ejemplo nombre@dominio.es.";
+  if (inputType === "number") return "Escribe un número entero, sin decimales.";
+  return "Revisa lo que has escrito.";
+}

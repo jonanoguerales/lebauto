@@ -42,14 +42,19 @@ export function chatFocusTarget({ hasField, hasOption, hasBack, opensKeyboard }:
 const find = (dialog: HTMLElement, target: ChatFocusTarget) =>
   dialog.querySelector<HTMLElement>(`[data-chat-focus="${target}"]:not(:disabled)`);
 
+/** En táctil, enfocar un campo abre el teclado en pantalla. */
+export const opensKeyboardOnFocus = () => window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+/** El usuario está en el campo de respuesta: en táctil, con el teclado abierto. */
+export const isInChatField = () => document.activeElement?.matches('[data-chat-focus="field"]') ?? false;
+
 /** Enfoca el control principal del paso. `typed`: el usuario ya estaba escribiendo (teclado en pantalla abierto). */
 export function focusChatStep(dialog: HTMLElement, typed = false): void {
-  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
   const target = chatFocusTarget({
     hasField: find(dialog, "field") !== null,
     hasOption: find(dialog, "option") !== null,
     hasBack: find(dialog, "back") !== null,
-    opensKeyboard: touch && !typed,
+    opensKeyboard: !typed && opensKeyboardOnFocus(),
   });
   find(dialog, target)?.focus({ preventScroll: true });
 }

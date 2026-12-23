@@ -2,6 +2,7 @@ import { ArrowLeft, Send } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { CardFooter } from "@/common/components/ui/card";
 import { Input } from "@/common/components/ui/input";
+import { opensKeyboardOnFocus } from "../chatbot.dialog";
 import { chatFieldHints } from "../chatbot.field";
 import type { ChatStep } from "../chatbot.vm";
 
@@ -11,6 +12,8 @@ interface ChatAnswerBarProps {
   step: ChatStep | undefined;
   value: string;
   error: string | null;
+  /** Cambia con cada error: el mismo texto se vuelve a anunciar. */
+  errorCount: number;
   /** El error es del valor escrito (no de la red). */
   isInvalid: boolean;
   isPending: boolean;
@@ -18,14 +21,14 @@ interface ChatAnswerBarProps {
   canGoBack: boolean;
   onChange: (value: string) => void;
   /** El navegador rechaza el valor (p. ej. un email sin @): se muestra junto al campo en vez de en su globo. */
-  onInvalid: (value: string, browserMessage: string) => void;
+  onInvalid: (value: string) => void;
   onSubmit: () => void;
   onGoBack: () => void;
 }
 
 // Pie del chat: campo de texto del paso (si lo pide) y «Atrás».
 export function ChatAnswerBar({
-  step, value, error, isInvalid, isPending, isSubmitDisabled, canGoBack, onChange, onInvalid, onSubmit, onGoBack,
+  step, value, error, errorCount, isInvalid, isPending, isSubmitDisabled, canGoBack, onChange, onInvalid, onSubmit, onGoBack,
 }: ChatAnswerBarProps) {
   const field = step?.isUserInput ? chatFieldHints(step) : null;
 
@@ -33,15 +36,15 @@ export function ChatAnswerBar({
     <CardFooter className="border-t p-3 sm:p-4 bg-gray-50 dark:bg-gray-800 shrink-0 w-full flex flex-col items-start">
       {/* Siempre en el DOM: una región viva que aparece ya con texto no se anuncia de forma fiable. */}
       <div id={ERROR_ID} role="alert" className="w-full text-left text-xs text-destructive-text">
-        {error && <p className="mb-2">{error}</p>}
+        {error && <p key={errorCount} className="mb-2">{error}</p>}
       </div>
       {step && field ? (
         <form
           onSubmit={(event) => {
             event.preventDefault();
             // Si el valor no es válido, el error se lee al estar en el campo. Con un valor válido, el foco lo decide
-            // el paso siguiente.
-            event.currentTarget.querySelector("input")?.focus();
+            // el paso siguiente. Al omitir un campo en táctil no se enfoca: abriría el teclado un instante.
+            if (value || !opensKeyboardOnFocus()) event.currentTarget.querySelector("input")?.focus();
             onSubmit();
           }}
           className="flex w-full items-center space-x-2"
@@ -59,7 +62,7 @@ export function ChatAnswerBar({
             onChange={(event) => onChange(event.target.value)}
             onInvalid={(event) => {
               event.preventDefault();
-              onInvalid(event.currentTarget.value, event.currentTarget.validationMessage);
+              onInvalid(event.currentTarget.value);
               event.currentTarget.focus();
             }}
             placeholder={step.inputPlaceholder || "Escribe tu mensaje..."}
