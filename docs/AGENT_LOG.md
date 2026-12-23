@@ -507,3 +507,8 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: menú móvil modal con `inert` y Escape, `useReturnFocus` común en `Dialog`/`AlertDialog`, foco en `InputTags`, `--destructive` a 5,89:1, cinco `ui/` sin uso borrados, `/gestion-de-venta` sin scroll a 320 px · Testing: FAIL (D-33/AC-36: en WebKit con ratón el foco vuelve a `<main>` y no al botón; D-31: `currentOpener` sin tests)
 - Vuelta 2 · Develop: `currentOpener` corregido y con tests, `aria-disabled` al guardar, «Eliminar» de confirmación en rojo · Testing: PASS (WebKit real con ratón nativo)
 - Commit: ce63ed2
+
+## T-23 · SEO: metadatos, JSON-LD, sitemap y robots
+- Spec: specs/001-lebauto.md (AC-37 nuevo, AC-10) · directrices D-01 a D-03, D-11, D-17, D-25 a D-29, D-31, D-36
+- Vuelta 1 · Develop: `core/seo` (dirección única, metadatos y organización), canónicas del catálogo, `noindex`, `sitemap.ts` (24 URL) y `robots.ts`, JSON-LD de portada, venta, coches y cargadores. Antes de Testing, el Orquestador añadió: sedes en `core/business/locations.ts` (fuera teléfonos y direcciones inventados de pie, navbar, contacto y venta) e imagen social de 45 KB · Testing: PASS
+- Commit: pendiente

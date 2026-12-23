@@ -1,10 +1,10 @@
 import { Card, CardContent } from "@/common/components/ui/card"
 import { MapPin, Phone, Clock } from "lucide-react"
-import type { HomeLocation } from "../home.vm"
+import type { BusinessLocation } from "@/core/business/locations"
 import { ScrollCarousel } from "./ScrollCarousel"
 
 // Server Component: las tarjetas de los centros van en el HTML; solo el carrusel (flechas y puntos) es isla.
-export function LocationsSection({ locations }: { locations: HomeLocation[] }) {
+export function LocationsSection({ locations }: { locations: BusinessLocation[] }) {
   return (
     <section className="pb-20">
       <div className="container mx-auto">
@@ -21,7 +21,7 @@ export function LocationsSection({ locations }: { locations: HomeLocation[] }) {
   )
 }
 
-function LocationCard({ location }: { location: HomeLocation }) {
+function LocationCard({ location }: { location: BusinessLocation }) {
   return (
     <Card className="h-full">
       <CardContent className="p-6">

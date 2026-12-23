@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { CarDetailRow } from "./api/car-detail.api-model";
+import { DEFAULT_SOCIAL_IMAGE } from "@/core/seo/metadata";
+import { absoluteUrl } from "@/core/seo/site";
+import { buildCarJsonLd } from "./car-detail.json-ld";
 import { mapCarDetailRowToVm } from "./car-detail.mappers";
 import { buildCarDetailMetadata } from "./car-detail.metadata";
 
@@ -137,24 +140,56 @@ describe("mapCarDetailRowToVm", () => {
 });
 
 describe("buildCarDetailMetadata", () => {
-  it("AC-10: título, descripción e imagen OG propios del coche", () => {
-    const metadata = buildCarDetailMetadata(mapCarDetailRowToVm(row));
-    expect(metadata.title).toBe("Tesla Model 3 - Lebauto");
-    expect(metadata.description).toContain("Descubre el Tesla Model 3 del año 2021");
-    expect(metadata.openGraph?.images).toBe("a.webp");
+  const slug = "tesla-model-3-c1";
+  const car = { ...mapCarDetailRowToVm(row), variant: "Gran Autonomía" };
+
+  it("AC-10, AC-37: título con versión y año, descripción, canónica e imagen social propias del coche", () => {
+    const metadata = buildCarDetailMetadata(car, slug);
+    expect(metadata.title).toBe("Tesla Model 3 Gran Autonomía 2021");
+    expect(metadata.description).toContain("Descubre el Tesla Model 3 Gran Autonomía del año 2021");
+    expect(metadata.alternates?.canonical).toBe("/coches-segunda-mano/tesla-model-3-c1");
+    expect(metadata.openGraph?.images).toEqual([{ url: "a.webp", alt: "Tesla Model 3 Gran Autonomía de 2021" }]);
   });
 
   it("AC-10: kilómetros y precio en formato español, sea cual sea el idioma del servidor", () => {
-    const car = { ...mapCarDetailRowToVm(row), mileage: 45000, price: 32500 };
-    expect(buildCarDetailMetadata(car).description).toContain("con 45.000 km, disponible por 32.500 €.");
+    const { description } = buildCarDetailMetadata({ ...car, mileage: 45000, price: 32500 }, slug);
+    expect(description).toContain("con 45.000 km, disponible por 32.500\u00a0€.");
   });
 
-  it("AC-10: sin imágenes usa el placeholder como imagen OG", () => {
-    const metadata = buildCarDetailMetadata(mapCarDetailRowToVm({ ...row, car_images: [] }));
-    expect(metadata.openGraph?.images).toBe("/placeholder.svg");
+  it("AC-37: sin fotos usa la imagen social por defecto", () => {
+    expect(buildCarDetailMetadata({ ...car, images: [] }, slug).openGraph?.images).toEqual([DEFAULT_SOCIAL_IMAGE]);
   });
 
-  it("AC-10: un slug inexistente da el título «Vehículo no encontrado»", () => {
-    expect(buildCarDetailMetadata(null).title).toBe("Vehículo no encontrado");
+  it("AC-10: un slug inexistente da el título «Vehículo no encontrado», sin canónica", () => {
+    const metadata = buildCarDetailMetadata(null, slug);
+    expect(metadata.title).toBe("Vehículo no encontrado");
+    expect(metadata.alternates).toBeUndefined();
+  });
+});
+
+describe("buildCarJsonLd (AC-37)", () => {
+  const car = { ...mapCarDetailRowToVm(row), images: ["/coches/a.jpg", "https://cdn.example.com/b.webp"], financePrice: 30900 };
+
+  it("publica el coche con su precio al contado en euros, kilómetros, año, combustible, fotos y URL absolutas", () => {
+    const url = absoluteUrl("/coches-segunda-mano/tesla-model-3-c1");
+    expect(buildCarJsonLd(car, "tesla-model-3-c1")).toMatchObject({
+      "@type": "Car",
+      name: "Tesla Model 3",
+      url,
+      image: [absoluteUrl("/coches/a.jpg"), "https://cdn.example.com/b.webp"],
+      vehicleModelDate: "2021",
+      mileageFromOdometer: { value: 38500, unitCode: "KMT" },
+      fuelType: "Eléctrico",
+      offers: { "@type": "Offer", url, price: 31900, priceCurrency: "EUR", availability: "https://schema.org/InStock" },
+    });
+  });
+
+  it("lo que falta en la ficha no se publica", () => {
+    const data = JSON.parse(JSON.stringify(buildCarJsonLd({ ...car, images: [], fuel: "" }, "a")));
+    for (const key of ["image", "description", "vehicleConfiguration", "fuelType"]) expect(data).not.toHaveProperty(key);
+  });
+
+  it.each([["Reservado", "Reserved"], ["Vendido", "SoldOut"], ["KM0", "InStock"]])("«%s» → %s", (condition, availability) => {
+    expect(buildCarJsonLd({ ...car, condition }, "a").offers.availability).toBe(`https://schema.org/${availability}`);
   });
 });

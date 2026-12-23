@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/common/components/ui/tooltip";
+import { mainPhoneHref } from "@/core/business/locations";
 import { NAV_ITEMS } from "./nav-items";
 import { NavbarLink } from "./NavbarLink";
 import { NavbarShell } from "./NavbarShell";
@@ -33,7 +34,7 @@ export function Navbar() {
 
       <div className="ml-auto flex items-center gap-x-2 lg:ml-4">
         <TooltipProvider delayDuration={0}>
-          <ContactButton href="tel:+34600000000" label="Llamar ahora">
+          <ContactButton href={mainPhoneHref} label="Llamar ahora">
             <Phone aria-hidden="true" className="h-5 w-5" />
           </ContactButton>
           <ContactButton href="https://wa.me/34600000000" label="Contactar por WhatsApp" external>

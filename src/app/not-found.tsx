@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+// `noindex` lo añade Next a toda respuesta 404 (docs: file-conventions/not-found).
+export const metadata: Metadata = { title: 'Página no encontrada' };
 
 export default function NotFound() {
   return (

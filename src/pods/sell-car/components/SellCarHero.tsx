@@ -1,4 +1,5 @@
 import { Button } from "@/common/components/ui/button";
+import { mainPhoneHref } from "@/core/business/locations";
 
 export function SellCarHero() {
   return (
@@ -23,7 +24,7 @@ export function SellCarHero() {
               className="bg-white text-primary hover:bg-white/90 font-semibold text-base"
               asChild
             >
-              <a href="tel:+34912345678">Llamar ahora</a>
+              <a href={mainPhoneHref}>Llamar ahora</a>
             </Button>
           </div>
         </div>

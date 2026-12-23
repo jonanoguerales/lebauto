@@ -46,16 +46,6 @@ export interface HomeTestimonial {
   rating: number;
 }
 
-export interface HomeLocation {
-  id: number;
-  city: string;
-  phone: string;
-  address: string;
-  addressLine2: string;
-  hours: string[];
-  hoursWeekend: string[];
-}
-
 /** Coche eléctrico de la portada: el contrato de CarCardGrid más el id para las claves de la lista. */
 export type HomeElectricVehicle = CarCardGridData & { id: string };
 

@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { ChargerDetailRow } from "./api/charger-detail.api-model";
+import { DEFAULT_SOCIAL_IMAGE } from "@/core/seo/metadata";
+import { absoluteUrl } from "@/core/seo/site";
+import { buildChargerJsonLd } from "./charger-detail.json-ld";
 import { mapChargerDetailRowToVm } from "./charger-detail.mappers";
 import { buildChargerDetailMetadata } from "./charger-detail.metadata";
 
 // T-09 · AC-12 (specs/001-lebauto.md): la ficha recibe descripción, características, eficiencia, dimensiones,
-// peso, garantía y compatibilidad en un VM camelCase, sin `null` de la BD, y sus metadatos SEO salen del mismo VM
-// con el mismo texto que antes del refactor.
+// peso, garantía y compatibilidad en un VM camelCase, sin `null` de la BD, y sus metadatos SEO salen del mismo VM,
+// igual que el JSON-LD (T-23, AC-37).
 const chargerDetailRow: ChargerDetailRow = {
   id: "ch1",
   slug: "wallbox-pulsar-plus",
@@ -76,42 +79,49 @@ describe("mapChargerDetailRowToVm", () => {
 
 describe("buildChargerDetailMetadata", () => {
   const charger = mapChargerDetailRowToVm(chargerDetailRow);
+  const slug = "wallbox-pulsar-plus";
 
-  it("AC-12: título con marca, descripción propia e imagen OG del cargador", () => {
-    expect(buildChargerDetailMetadata(charger)).toEqual({
-      title: "Pulsar Plus - Wallbox | Cargadores Lebauto",
+  it("AC-12, AC-37: título con marca, descripción, canónica e imagen social del cargador", () => {
+    expect(buildChargerDetailMetadata(charger, slug)).toMatchObject({
+      title: "Pulsar Plus - Wallbox",
       description: "Cargador compacto para garaje.",
-      openGraph: {
-        title: "Pulsar Plus | Cargadores Lebauto",
-        description: "Cargador compacto para garaje.",
-        images: ["https://example.com/pulsar.webp"],
-      },
+      alternates: { canonical: "/cargadores/wallbox-pulsar-plus" },
+      openGraph: { images: [{ url: "https://example.com/pulsar.webp", alt: "Pulsar Plus" }] },
     });
   });
 
-  it("AC-12: sin marca, descripción ni imagen usa los textos y la imagen OG por defecto", () => {
-    const metadata = buildChargerDetailMetadata({
-      ...charger,
-      brand: undefined,
-      description: undefined,
-      imageUrl: undefined,
-    });
-    expect(metadata).toEqual({
-      title: "Pulsar Plus | Cargadores Lebauto",
+  it("AC-12, AC-37: sin marca, descripción ni imagen usa los textos y la imagen social por defecto", () => {
+    const incomplete = { ...charger, brand: undefined, description: undefined, imageUrl: undefined };
+    expect(buildChargerDetailMetadata(incomplete, slug)).toMatchObject({
+      title: "Pulsar Plus",
       description:
         "Detalles del cargador Pulsar Plus. Potencia: 7,4 kW, Conector: Tipo 2. Disponible en Lebauto.",
-      openGraph: {
-        title: "Pulsar Plus | Cargadores Lebauto",
-        description: "Solución de carga Pulsar Plus para tu vehículo eléctrico.",
-        images: ["/cargadores/cargador-opengraph.png"],
-      },
+      openGraph: { images: [DEFAULT_SOCIAL_IMAGE] },
     });
   });
 
-  it("AC-12: un slug inexistente da «Cargador no encontrado»", () => {
-    expect(buildChargerDetailMetadata(null)).toEqual({
-      title: "Cargador no encontrado - Lebauto",
+  it("AC-12: un slug inexistente da «Cargador no encontrado», sin canónica", () => {
+    expect(buildChargerDetailMetadata(null, slug)).toEqual({
+      title: "Cargador no encontrado",
       description: "Este cargador no se encuentra disponible en nuestra base de datos.",
     });
+  });
+
+  it("AC-37: el JSON-LD es un producto con su precio en euros y URL absolutas", () => {
+    const url = absoluteUrl("/cargadores/wallbox-pulsar-plus");
+    expect(buildChargerJsonLd(charger, slug)).toMatchObject({
+      "@type": "Product",
+      name: "Pulsar Plus",
+      url,
+      brand: { name: "Wallbox" },
+      weight: { value: 1.2, unitCode: "KGM" },
+      offers: { "@type": "Offer", url, price: 699, priceCurrency: "EUR" },
+    });
+  });
+
+  it("AC-37: lo que falta en la ficha (o vale 0) no se publica en el JSON-LD", () => {
+    const incomplete = { ...charger, brand: undefined, description: undefined, imageUrl: undefined, weightKg: 0 };
+    const data = JSON.parse(JSON.stringify(buildChargerJsonLd(incomplete, slug)));
+    for (const key of ["brand", "description", "image", "weight"]) expect(data).not.toHaveProperty(key);
   });
 });

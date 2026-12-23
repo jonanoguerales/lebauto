@@ -4,7 +4,6 @@ import type {
   HomeCategory,
   HomeHeroHighlight,
   HomeHeroLink,
-  HomeLocation,
   HomeSubsidy,
   HomeTestimonial,
 } from "./home.vm";
@@ -126,80 +125,3 @@ export const testimonials: HomeTestimonial[] = [
     rating: 4,
   },
 ];
-
-export const locations: HomeLocation[] = [
-  {
-    id: 1,
-    city: "Madrid",
-    phone: "+34 919 49 48 25",
-    address: "Calle Límite 16",
-    addressLine2: "Torrejón de Ardoz",
-    hours: ["Lunes a viernes de 9:00 a 20:00"],
-    hoursWeekend: ["Sábados de 10:00 a 14:00 y 16:00 a 20:00"],
-  },
-  {
-    id: 2,
-    city: "Barcelona",
-    phone: "+34 932 71 33 33",
-    address: "Calle Binéfar número 21-25",
-    addressLine2: "Barcelona",
-    hours: ["Lunes a viernes de 9:00 a 21:00"],
-    hoursWeekend: ["Sábados de 10:00 a 14:00 y 16:00 a 21:00"],
-  },
-  {
-    id: 3,
-    city: "Valencia",
-    phone: "+34 963 22 44 55",
-    address: "Avenida del Puerto 45",
-    addressLine2: "Valencia",
-    hours: ["Lunes a viernes de 9:00 a 20:00"],
-    hoursWeekend: ["Sábados de 10:00 a 14:00"],
-  },
-  {
-    id: 4,
-    city: "Sevilla",
-    phone: "+34 954 33 22 11",
-    address: "Calle Luis Montoto 102",
-    addressLine2: "Sevilla",
-    hours: ["Lunes a viernes de 9:30 a 20:30"],
-    hoursWeekend: ["Sábados de 10:00 a 14:00"],
-  },
-  {
-    id: 5,
-    city: "Bilbao",
-    phone: "+34 944 27 88 99",
-    address: "Gran Vía Don Diego López de Haro 33",
-    addressLine2: "Bilbao",
-    hours: ["Lunes a viernes de 9:00 a 20:00"],
-    hoursWeekend: ["Sábados de 10:00 a 14:00"],
-  },
-];
-
-// Datos estructurados de la organización (de ejemplo hasta la Fase 5, que los sacará de datos reales).
-export const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Lebauto",
-  description:
-    "Concesionario de Coches Eléctricos y de Segunda Mano. Especialistas en vehículos eléctricos de segunda mano, km0 y nuevos. Ofrecemos soluciones de carga, financiación especializada y asesoramiento en ayudas y subvenciones para la movilidad sostenible.",
-  url: "https://lebauto.vercel.app",
-  telephone: "+34912345678",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Avenida de los Coches, 123",
-    addressLocality: "Madrid",
-    postalCode: "28001",
-    addressCountry: "ES",
-  },
-  geo: { "@type": "GeoCoordinates", latitude: "40.4168", longitude: "-3.7038" },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "09:00",
-      closes: "20:00",
-    },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "10:00", closes: "14:00" },
-  ],
-  sameAs: ["https://www.facebook.com/lebauto", "https://www.instagram.com/lebauto", "https://twitter.com/lebauto"],
-};

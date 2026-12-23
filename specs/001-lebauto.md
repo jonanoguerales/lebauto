@@ -135,6 +135,15 @@ contra estos criterios en las zonas que toque.
 - AC-34 **[mejora]** El catálogo filtra también por estado del vehículo (`condition`: Ocasión, Seminuevo, KM0…),
   con el parámetro `condition` en la URL (varios valores con coma, O dentro del filtro, Y con el resto). En la portada,
   las categorías «Km0» y «Ocasión» enlazan al catálogo filtrado por su estado.
+- AC-37 **[mejora, T-23]** SEO:
+  - Cada página pública tiene título y descripción propios, URL canónica e imagen social que existe. El catálogo filtrado u
+    ordenado apunta como canónica al catálogo sin filtros; cada página de la paginación, a sí misma.
+  - `/sitemap.xml` lista las páginas públicas y las fichas de coches y cargadores de la base de datos; `/robots.txt` lo
+    anuncia y excluye `/dashboard` y `/api`. El login no se excluye ahí, para que los buscadores puedan leer su `noindex`;
+    el dashboard también lo lleva.
+  - Los datos estructurados (JSON-LD) solo dicen lo que la página enseña: sedes y teléfonos de la portada, sin direcciones,
+    valoraciones ni perfiles sociales que no existan. La ficha de coche publica el coche con su precio al contado.
+  - La dirección del sitio sale de `NEXT_PUBLIC_SITE_URL` (con `https://lebauto.vercel.app` como valor por defecto).
 - AC-35 **[mejora]** La sección de ayudas de la portada no publica importes ni porcentajes concretos (cambian con la
   normativa): describe los tipos de ayuda de forma general y remite a contacto para el detalle.
 - AC-33 **[mejora]** Ningún enlace interno lleva a una página inexistente (404): Tasación → `/gestion-de-venta`;

@@ -71,29 +71,3 @@ export const sellFaqItems: SellCarFaqItem[] = [
       "No es necesario para la valoración inicial. Podemos hacer una primera valoración online o telefónica. Para la inspección final y formalización de la venta, sí sería necesario.",
   },
 ];
-
-/** Datos estructurados (schema.org) del servicio de compra de vehículos. */
-export const sellCarJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Servicio de compra de vehículos usados",
-  provider: {
-    "@type": "AutoDealer",
-    name: "Concesionario de Coches de Segunda Mano",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Avenida de los Coches, 123",
-      addressLocality: "Madrid",
-      postalCode: "28001",
-      addressCountry: "ES",
-    },
-    telephone: "+34912345678",
-    priceRange: "€€",
-  },
-  description:
-    "Servicio de compra de vehículos usados con tasación gratuita, gestión de documentación y pago inmediato.",
-  offers: {
-    "@type": "Offer",
-    description: "Tasación gratuita sin compromiso",
-  },
-};

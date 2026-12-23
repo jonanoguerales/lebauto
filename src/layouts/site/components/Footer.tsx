@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
+import { mainLocation, mainPhoneHref } from "@/core/business/locations";
 import { FacebookIcon, InstagramIcon, TwitterIcon } from "./SocialIcons";
 import { JSX } from "react";
 import { NoScriptNav } from "./navbar/NoScriptNav";
@@ -31,11 +32,11 @@ export default function Footer() {
           </FooterSection>
           <FooterSection title="Contacto">
             <address className="not-italic text-gray-400 flex flex-col">
-              <p className="mb-2">Avenida de los Coches, 123</p>
-              <p>28001 Madrid, España</p>
+              <p className="mb-2">{mainLocation.address}</p>
+              <p>{mainLocation.addressLine2}</p>
               <p>
-                <a href="tel:+34912345678" className={TEXT_LINK}>
-                  +34 91 234 56 78
+                <a href={mainPhoneHref} className={TEXT_LINK}>
+                  {mainLocation.phone}
                 </a>
               </p>
               <p>

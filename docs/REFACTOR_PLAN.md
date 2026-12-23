@@ -228,7 +228,7 @@ Al terminar cada fase:
     - [x] T-22f3 Tarjetas y ficha: nota de la cuota, textos del distintivo, visor, `<article>`
     - [x] T-22f4 Páginas públicas: menú móvil, catálogo, portada, skeletons y ficha a 320 px
     - [x] T-22f5 Limpieza de `ui/` y dashboard: componentes sin uso, foco al cerrar diálogos, menú móvil abierto
-- [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)
+- [x] T-23 SEO (JSON-LD real, sitemap, robots, OG)
 - [ ] T-24 IA (core/ai, /api/chat seguro, reindexado)
 - [ ] T-25 Seguridad (escapado emails, honeypot, límites, console.log, env)
 - [ ] Tarea correo: nuevo proveedor o biblioteca de correo (hoy no se envía ningún email)

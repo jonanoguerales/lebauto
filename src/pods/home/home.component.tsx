@@ -1,3 +1,5 @@
+import { JsonLd } from "@/common/components/JsonLd";
+import { locations } from "@/core/business/locations";
 import { BrandGrid } from "./components/BrandGrid";
 import { CategoriesSection } from "./components/CategoriesSection";
 import { ChargersAdvisorBanner } from "./components/ChargersAdvisorBanner";
@@ -16,12 +18,11 @@ import {
   categories,
   heroHighlights,
   heroLinks,
-  locations,
-  organizationJsonLd,
   sellYourCarBenefits,
   subsidies,
   testimonials,
 } from "./home.data";
+import { buildHomeJsonLd } from "./home.json-ld";
 import type { HomeCharger, HomeElectricVehicle } from "./home.vm";
 
 interface HomeProps {
@@ -46,11 +47,7 @@ export function Home({ electricVehicles, chargers }: HomeProps) {
       <DudasAdvisorBanner />
       <TestimonialsSection testimonials={testimonials} />
       <LocationsSection locations={locations} />
-      {/* Datos estructurados para SEO; se escapa «<» como indica la guía de JSON-LD de Next.js. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={buildHomeJsonLd(locations)} />
     </>
   );
 }

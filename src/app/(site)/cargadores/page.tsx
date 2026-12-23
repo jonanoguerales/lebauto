@@ -1,25 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { buildPageMetadata } from "@/core/seo/metadata";
 import { ChargerListContainer } from "@/pods/charger-list";
 
-export const metadata: Metadata = {
-  title: "Cargadores para Vehículos Eléctricos - Lebauto",
+export const metadata = buildPageMetadata({
+  title: "Cargadores para Vehículos Eléctricos",
   description:
     "Descubre nuestra gama de cargadores para vehículos eléctricos: domésticos, comunitarios y para empresas. Soluciones de carga eficientes y fiables.",
-  keywords: [
-    "cargadores eléctricos",
-    "puntos de carga",
-    "wallbox",
-    "carga vehículo eléctrico",
-    "Lebauto cargadores",
-    "cargador coche eléctrico",
-  ],
-  openGraph: {
-    title: "Cargadores para Vehículos Eléctricos - Lebauto",
-    description: "Encuentra la solución de carga perfecta para tu coche eléctrico en Lebauto.",
-    images: "/cargadores/cargador-opengraph.png", 
-  },
-};
+  path: "/cargadores",
+});
 
 export default async function ChargersCatalogPage() {
   return (

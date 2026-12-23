@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/common/components/JsonLd";
 import { getCarBySlug } from "./api/car-detail.api";
+import { buildCarJsonLd } from "./car-detail.json-ld";
 import { mapCarDetailRowToVm } from "./car-detail.mappers";
 import { buildCarDetailMetadata } from "./car-detail.metadata";
 import { CarDetailView } from "./car-detail.component";
@@ -15,10 +17,16 @@ export async function CarDetailContainer({ slug }: { slug: string }) {
     notFound();
   }
 
-  return <CarDetailView car={mapCarDetailRowToVm(row)} />;
+  const car = mapCarDetailRowToVm(row);
+  return (
+    <>
+      <CarDetailView car={car} />
+      <JsonLd data={buildCarJsonLd(car, slug)} />
+    </>
+  );
 }
 
 export async function getCarDetailMetadata(slug: string): Promise<Metadata> {
   const row = await getCarBySlug(slug);
-  return buildCarDetailMetadata(row ? mapCarDetailRowToVm(row) : null);
+  return buildCarDetailMetadata(row ? mapCarDetailRowToVm(row) : null, slug);
 }

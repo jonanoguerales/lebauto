@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/common/components/JsonLd";
 import { getChargerBySlug } from "./api/charger-detail.api";
+import { buildChargerJsonLd } from "./charger-detail.json-ld";
 import { mapChargerDetailRowToVm } from "./charger-detail.mappers";
 import { buildChargerDetailMetadata } from "./charger-detail.metadata";
 import { ChargerDetailView } from "./charger-detail.component";
@@ -15,10 +17,16 @@ export async function ChargerDetailContainer({ slug }: { slug: string }) {
     notFound();
   }
 
-  return <ChargerDetailView charger={mapChargerDetailRowToVm(row)} />;
+  const charger = mapChargerDetailRowToVm(row);
+  return (
+    <>
+      <ChargerDetailView charger={charger} />
+      <JsonLd data={buildChargerJsonLd(charger, slug)} />
+    </>
+  );
 }
 
 export async function getChargerDetailMetadata(slug: string): Promise<Metadata> {
   const row = await getChargerBySlug(slug);
-  return buildChargerDetailMetadata(row ? mapChargerDetailRowToVm(row) : null);
+  return buildChargerDetailMetadata(row ? mapChargerDetailRowToVm(row) : null, slug);
 }

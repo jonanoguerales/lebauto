@@ -1,20 +1,22 @@
 import { Clock, MapPin, Phone } from "lucide-react";
+import { mainLocation, mainPhoneHref } from "@/core/business/locations";
 import type { ContactDetail, ContactFaqItem } from "./contact.vm";
 
 // Contenido estático de la página de contacto (AC-14): no hay datos remotos, por eso no hay container.
 
-export const contactPhone = { label: "+34 91 234 56 78", href: "tel:+34912345678" };
+export const contactPhone = { label: mainLocation.phone, href: mainPhoneHref };
 
 export const contactEmailHref = "mailto:info@lebauto.com";
 
-export const contactMapEmbedUrl =
-  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d333.5164720776302!2d-6.03187583994248!3d37.31974455381533!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd126d2ca25916d7%3A0x88d6b95ede3fa002!2sTalleres%20Antonio%20Casado!5e0!3m2!1ses!2ses!4v1741708735939!5m2!1ses!2ses";
+const contactAddress = [mainLocation.address, mainLocation.addressLine2];
+
+export const contactMapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(contactAddress.join(", "))}&hl=es&z=15&output=embed`;
 
 export const contactDetails: ContactDetail[] = [
   {
     icon: MapPin,
     title: "Dirección",
-    lines: ["Avenida de los Coches, 123", "28001 Madrid, España"],
+    lines: contactAddress,
   },
   {
     icon: Phone,
