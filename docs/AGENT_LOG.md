@@ -475,4 +475,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-31, dashboard) · directrices D-20, D-21, D-22, D-23, D-24, D-26, D-28, D-37
 - Vuelta 1 · Develop: botones, campos, selects, pestañas, menús y cabeceras de `ui/` a 44 px (casilla y cerrar aviso con área ampliada); `--input` separado de `--border` (1,26 → 3,64 en claro, 1,32 → 4,28 en oscuro) y `--ring` más oscuro; `FormControl` sin ids rotos; precios de vehículos con coma o punto; skeletons y cabeceras del dashboard ajustados a 375 px; fuera `embla-carousel-react` y `ui/carousel.tsx` · Testing: PASS (pruebas de impacto a ±21 px, sin solapes; CLS igual)
 - Fallos heredados encontrados por Testing: no se pueden editar características; cerrar un aviso cierra el diálogo → PENDIENTES
-- Commit: pendiente
+- Commit: 20d36c2
