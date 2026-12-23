@@ -469,4 +469,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: sección «Medidas, prestaciones y consumo» (vacío → null, 0 real conservado, coma o punto, unidad según combustible); cuota calculada en el servidor y mostrada en vivo con `<output>`; precio máximo 999.999.999 €; restos de T-22g3 · Testing: FAIL (D-31: 11 mutaciones de la correspondencia de columnas sin detectar)
 - Vuelta 2 · Develop: tests con las 11 columnas y valores distintos en todo el recorrido; ampliado por el Orquestador, los campos eléctricos ocultos ya no bloquean «Guardar» sin avisar (heredado) · Testing: PASS
 - Con esto T-22g queda completa (T-22g1 a T-22g4). Sin probar: guardado real con sesión de administrador
-- Commit: pendiente
+- Commit: e27761d
