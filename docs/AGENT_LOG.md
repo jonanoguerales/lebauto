@@ -449,4 +449,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-9, mejora T-22g) · directrices D-03, D-04, D-14, D-26, D-28, D-32
 - Vuelta 1 · Develop: `common/helpers/financing.ts` (TAE 9,5 %, plazos y cuota desde la TAE) como único origen; tarjeta y simulador dan el mismo euro en los 12 coches; textos «Cuota orientativa: no es una oferta vinculante»; seed y migración 0006 (solo los 12 coches de demo que conserven la cuota antigua) · Testing: PASS
 - La migración 0006 no está aplicada (pendiente de permiso del humano → PENDIENTES)
-- Commit: pendiente
+- Commit: f631158
