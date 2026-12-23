@@ -1,3 +1,10 @@
+import {
+  CARD_FINANCING_MONTHS,
+  FINANCING_TAE,
+  formatMonthlyPayment,
+  formatTae,
+  getFinancedAmount,
+} from "@/common/helpers/financing";
 import { formatPrice } from "@/common/helpers/format-price";
 import type { CarDetail } from "../car-detail.vm";
 import { Button } from "@/common/components/ui/button";
@@ -45,10 +52,13 @@ function PriceDetails({ car }: { car: CarDetail }) {
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">Financiación desde</p>
         <div className="flex items-baseline gap-2">
-          <p className="text-2xl font-bold text-primary">{formatPrice(car?.monthlyPrice || 0)} €</p>
+          <p className="text-2xl font-bold text-primary">{formatMonthlyPayment(getFinancedAmount(car), CARD_FINANCING_MONTHS)}</p>
           <p className="text-sm text-muted-foreground">/mes*</p>
         </div>
-        <p className="text-sm text-muted-foreground mt-1">*Sin entrada · 120 meses · TAE 11,1%</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          *Sin entrada · {CARD_FINANCING_MONTHS} meses · TAE {formatTae(FINANCING_TAE)}. Cuota orientativa: no es una
+          oferta vinculante.
+        </p>
       </div>
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">Garantía</p>

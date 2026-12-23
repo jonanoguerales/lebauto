@@ -27,7 +27,6 @@ export function mapCarDetailRowToVm(row: CarDetailRow): CarDetail {
     batteryCapacity: row.battery_capacity ?? undefined,
     price: row.price,
     financePrice: row.finance_price ?? undefined,
-    monthlyPrice: row.monthly_price ?? undefined,
     ivaDeductible: row.iva_deductible,
     dealershipName: row.dealership_name ?? undefined,
     dealershipAddress: row.dealership_address ?? undefined,

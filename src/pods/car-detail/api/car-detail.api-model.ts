@@ -22,7 +22,6 @@ export const CAR_DETAIL_COLUMNS = [
   "battery_capacity",
   "price",
   "finance_price",
-  "monthly_price",
   "iva_deductible",
   "dealership_name",
   "dealership_address",

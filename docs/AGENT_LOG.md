@@ -444,3 +444,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: un `h1` y sin saltos en portada, renting, contacto, venta, cargadores y ficha de cargador (en `/cargadores`, `h2` oculto nuevo «Cargadores disponibles»); FAQ de contacto y renting con `<details name>` en `FaqAccordion` común (se leen sin JS; las preguntas dejan de ser `h3` según la guía `accordion`); `data-scroll-behavior="smooth"` (al cambiar de página ya no se anima el scroll); `formatMeasure` («7,4 kW») y ceros que ya no se pintan; no pedidos y aceptados: «1 años» → «1 año» y `scroll-smooth` inútil fuera de `/gestion-de-venta`; JS −6,0 kB gzip en `/renting` y −5,5 en `/contacto` · Testing: PASS (capturas idénticas a HEAD salvo la coma decimal)
 - Con esto T-22e queda completa (T-22e1 a T-22e3).
 - Commit: 078ee7e
+
+## T-22g1 · Ficha de coche: una sola TAE orientativa y cuotas coherentes
+- Spec: specs/001-lebauto.md (AC-9, mejora T-22g) · directrices D-03, D-04, D-14, D-26, D-28, D-32
+- Vuelta 1 · Develop: `common/helpers/financing.ts` (TAE 9,5 %, plazos y cuota desde la TAE) como único origen; tarjeta y simulador dan el mismo euro en los 12 coches; textos «Cuota orientativa: no es una oferta vinculante»; seed y migración 0006 (solo los 12 coches de demo que conserven la cuota antigua) · Testing: PASS
+- La migración 0006 no está aplicada (pendiente de permiso del humano → PENDIENTES)
+- Commit: pendiente

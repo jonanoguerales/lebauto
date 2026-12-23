@@ -45,7 +45,7 @@ export const LOCAL_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: false,
-    monthly_price: 459,
+    monthly_price: 419,
     finance_price: 32900,
     description:
       "Tesla Model 3 Performance en blanco con llantas de 20 pulgadas en gris oscuro y lunas traseras tintadas. Aceleración de 0 a 100 km/h en 3,3 segundos.",
@@ -83,7 +83,7 @@ export const LOCAL_CARS: SeedCar[] = [
     seats: 4,
     ...NO_ELECTRIC,
     iva_deductible: true,
-    monthly_price: 2890,
+    monthly_price: 2837,
     finance_price: 222900,
     description:
       "Porsche 911 Turbo S (992) en negro con llantas de 21 pulgadas en negro. Cambio PDK de 8 velocidades, tracción total y 650 CV. Garantía Porsche Approved.",
@@ -120,7 +120,7 @@ export const LOCAL_CARS: SeedCar[] = [
     seats: 5,
     ...NO_ELECTRIC,
     iva_deductible: true,
-    monthly_price: 589,
+    monthly_price: 533,
     finance_price: 41900,
     description:
       "Toyota Tacoma TRD Off-Road de doble cabina en color arena, con neumáticos todoterreno y barra de luces LED. Importado de EE. UU. y homologado en España.",
@@ -159,7 +159,7 @@ export const LOCAL_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: false,
-    monthly_price: 719,
+    monthly_price: 680,
     finance_price: 53400,
     description:
       "BMW i4 M50 en gris con paquete M. Tracción total, 544 CV y hasta 520 km de autonomía WLTP. Revisiones en servicio oficial.",
@@ -200,7 +200,7 @@ export const LOCAL_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: true,
-    monthly_price: 999,
+    monthly_price: 929,
     finance_price: 73000,
     description:
       "Porsche Taycan de tracción trasera en blanco, el más eficiente de la gama. Carga rápida de hasta 225 kW y cuatro plazas.",
@@ -240,7 +240,7 @@ export const LOCAL_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: true,
-    monthly_price: 1290,
+    monthly_price: 1246,
     finance_price: 97900,
     description:
       "Audi e-tron GT quattro kilómetro cero en gris oscuro, matriculado y sin uso. Dos años de garantía oficial Audi.",
@@ -279,7 +279,7 @@ export const LOCAL_CARS: SeedCar[] = [
     seats: 4,
     ...NO_ELECTRIC,
     iva_deductible: false,
-    monthly_price: 289,
+    monthly_price: 228,
     finance_price: 17900,
     description:
       "Audi A7 Sportback 3.0 TFSI quattro en negro. Motor de gasolina sobrealimentado de 300 CV y cambio S tronic. Historial de mantenimiento completo.",

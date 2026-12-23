@@ -34,7 +34,7 @@ export const BACKUP_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: false,
-    monthly_price: 429,
+    monthly_price: 393,
     finance_price: 30900,
     description:
       "Tesla Model 3 Gran Autonomía con doble motor en blanco perlado e interior negro. Pantalla central de 15 pulgadas, Autopilot de serie y bomba de calor. Un solo propietario y mantenimiento en servicio oficial.",
@@ -88,7 +88,7 @@ export const BACKUP_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: true,
-    monthly_price: 799,
+    monthly_price: 769,
     finance_price: 60400,
     description:
       "BMW i4 M50 en gris Brooklyn con paquete M y llantas de 19 pulgadas. Gran Coupé de cinco puertas con tracción total y 544 CV. Garantía oficial BMW vigente.",
@@ -133,7 +133,7 @@ export const BACKUP_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: true,
-    monthly_price: 1099,
+    monthly_price: 1036,
     finance_price: 81400,
     description:
       "Audi e-tron GT quattro en gris Kemora con llantas oscuras de 21 pulgadas. Arquitectura de 800 V que admite carga rápida de hasta 270 kW. Libro de mantenimiento al día.",
@@ -178,7 +178,7 @@ export const BACKUP_CARS: SeedCar[] = [
     fast_charge: true,
     charging_port: "CCS",
     iva_deductible: true,
-    monthly_price: 1149,
+    monthly_price: 1061,
     finance_price: 83400,
     description:
       "Porsche Taycan 4S en blanco con llantas de 21 pulgadas en negro. Cuatro plazas, tracción total y carga rápida en corriente continua. Revisado en Centro Porsche.",
@@ -223,7 +223,7 @@ export const BACKUP_CARS: SeedCar[] = [
     fast_charge: false,
     charging_port: null,
     iva_deductible: false,
-    monthly_price: 329,
+    monthly_price: 266,
     finance_price: 20900,
     description:
       "Audi A7 Sportback 3.0 TDI quattro en negro con llantas de 19 pulgadas. Cambio S tronic de doble embrague, portón eléctrico y suspensión neumática. Distribución y aceite recién cambiados.",

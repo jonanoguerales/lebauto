@@ -25,7 +25,6 @@ export interface CarDetail {
   // Precio y financiación
   price: number;
   financePrice?: number;
-  monthlyPrice?: number;
   ivaDeductible: boolean;
   // Concesionario y mapa
   dealershipName?: string;

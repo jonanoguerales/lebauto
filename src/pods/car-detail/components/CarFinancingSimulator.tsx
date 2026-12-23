@@ -2,35 +2,33 @@
 
 import { useState } from "react";
 import { Button } from "@/common/components/ui/button";
+import {
+  CARD_FINANCING_MONTHS,
+  FINANCING_TAE,
+  FINANCING_TERMS,
+  type FinancingTerm,
+  formatMonthlyPayment,
+  formatTae,
+  getFinancedAmount,
+} from "@/common/helpers/financing";
 import { formatPrice } from "@/common/helpers/format-price";
 import Link from "next/link";
-import { calculateMonthlyPayment } from "../car-detail.finance";
 
-// Isla de cliente (el plazo elegido cambia la cuota y la TAE de la nota). Recibe solo los dos precios que usa
+// Isla de cliente (el plazo elegido cambia la cuota y la nota). Recibe solo los dos precios que usa
 // para no serializar la ficha entera en el payload de la página.
 interface CarFinancingSimulatorProps {
   price: number;
   financePrice?: number;
 }
 
-const financingPeriods = [
-    { months: 72, interestRate: 0.0849, label: "72" },
-    { months: 84, interestRate: 0.0875, label: "84" },
-    { months: 96, interestRate: 0.0899, label: "96" },
-    { months: 120, interestRate: 0.0949, label: "120" },
-];
-
-const DEFAULT_PERIOD = financingPeriods[financingPeriods.length - 1];
-
 export default function CarFinancingSimulator({ price, financePrice }: CarFinancingSimulatorProps) {
   // Plazo elegido por el usuario; hasta entonces, el de partida (y no se anuncia nada).
-  const [chosenPeriod, setChosenPeriod] = useState<typeof DEFAULT_PERIOD | null>(null);
-  const selectedPeriod = chosenPeriod ?? DEFAULT_PERIOD;
-  const priceToFinance = financePrice || price;
+  const [chosenMonths, setChosenMonths] = useState<FinancingTerm | null>(null);
+  const selectedMonths = chosenMonths ?? CARD_FINANCING_MONTHS;
+  const priceToFinance = getFinancedAmount({ price, financePrice });
   const financingDiscount = price - priceToFinance;
   // Estado derivado: la cuota se calcula en render a partir del plazo elegido y del precio.
-  const monthlyPayment = calculateMonthlyPayment(priceToFinance, selectedPeriod.interestRate, selectedPeriod.months);
-  const paymentText = `${monthlyPayment > 0 ? formatPrice(Math.round(monthlyPayment)) : "---"} €`;
+  const paymentText = formatMonthlyPayment(priceToFinance, selectedMonths);
 
   return (
     <div className="space-y-6 pt-6 border-t">
@@ -42,16 +40,16 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
           <div className="flex flex-col items-center">
             <p id="financing-period-label" className="text-sm text-muted-foreground mb-2">Periodo de financiación:</p>
             <div role="group" aria-labelledby="financing-period-label" className="flex justify-center gap-2 mb-8 flex-wrap">
-              {financingPeriods.map((period) => (
+              {FINANCING_TERMS.map((months) => (
                 <Button
-                  key={period.months}
+                  key={months}
                   type="button"
-                  aria-pressed={selectedPeriod.months === period.months}
-                  variant={selectedPeriod.months === period.months ? "default" : "outline"}
-                  onClick={() => { if (period !== selectedPeriod) setChosenPeriod(period); }}
-                  className={`min-h-11 min-w-11 px-4 py-2 rounded-md ${selectedPeriod.months === period.months ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}
+                  aria-pressed={selectedMonths === months}
+                  variant={selectedMonths === months ? "default" : "outline"}
+                  onClick={() => { if (months !== selectedMonths) setChosenMonths(months); }}
+                  className={`min-h-11 min-w-11 px-4 py-2 rounded-md ${selectedMonths === months ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}
                 >
-                  {period.label}<span className="sr-only"> meses</span>
+                  {months}<span className="sr-only"> meses</span>
                 </Button>
               ))}
             </div>
@@ -62,12 +60,12 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
               </p>
             </div>
             <p role="status" className="sr-only">
-              {chosenPeriod && `Cuota mensual: ${paymentText} a ${chosenPeriod.months} meses`}
+              {chosenMonths && `Cuota mensual: ${paymentText} a ${chosenMonths} meses`}
             </p>
           </div>
 
           <div className="bg-white p-6 md:p-8 rounded-lg shadow-md border">
-            <h3 className="text-xl font-semibold mb-6">Tu oferta de financiación</h3>
+            <h3 className="text-xl font-semibold mb-6">Tu financiación orientativa</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span>Precio al contado</span>
@@ -85,7 +83,8 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-6">
-              *Oferta de financiación no vinculante y condicionada al previo estudio y aprobación por parte de la entidad financiera colaboradora. TAE {selectedPeriod ? (selectedPeriod.interestRate * 100).toFixed(2) : 'N/A'}% para {selectedPeriod?.months || 'N/A'} meses.
+              *Sin entrada · {selectedMonths} meses · TAE {formatTae(FINANCING_TAE)}. Cuota orientativa: no es una oferta
+              vinculante. La financiación está condicionada al estudio y la aprobación de la entidad financiera colaboradora.
             </p>
             <div className="mt-6 text-sm">
               <span>¿Qué es la garantía premium? </span>

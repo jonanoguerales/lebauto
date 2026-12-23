@@ -47,6 +47,18 @@ contra estos criterios en las zonas que toque.
   siempre en dispositivos sin hover; las flechas del teclado cambian de imagen sin quitarle esa tecla a otros
   controles; el visor devuelve el foco a quien lo abrió. El plazo de financiación elegido se comunica también a los
   lectores de pantalla, y los enlaces que abren otra pestaña lo avisan.
+  **[mejora, T-22g]** La ficha no inventa nada:
+  - *Financiación (T-22g1)*: una sola TAE orientativa, 9,5 %, para 72, 84, 96 y 120 meses, definida en un único sitio.
+    La cuota se calcula a partir de la TAE (tipo mensual = (1 + TAE)^(1/12) − 1) sobre el precio financiado; la cuota de
+    la tarjeta de precio, la del simulador a 120 meses y la guardada en la base de datos (catálogo y portada)
+    coinciden. Se dice que es orientativa y no una oferta. Referencia: tabla pública de un concesionario español
+    (forzauto.com, 84/96/120 meses, 100 % financiado, consultada el 23-12-2026).
+  - *Contacto (T-22g2)*: «Solicitar información» envía el lead como los demás formularios (AC-16, AC-17, AC-18) con el
+    coche identificado; «Llamar», «Email», «Reservar cita» y «Quiero esta financiación» llevan a algo que funciona.
+  - *Datos técnicos (T-22g3)*: medidas, peso, maletero, depósito, velocidad máxima, 0-100, consumo y CO2 salen de la
+    base de datos y corresponden a la ficha publicada de esa versión, con el ciclo de homologación (WLTP, NEDC o
+    EPA). El dato que falte no se muestra: nunca se estima ni se rellena.
+  - *Dashboard (T-22g4)*: el administrador puede ver y editar esos datos técnicos en el formulario de vehículos.
 - AC-10 Metadatos SEO propios (título y descripción del coche). Un slug inexistente devuelve la página 404 **con estado HTTP 404** **[mejora, T-19]**.
 
 ### Cargadores (`/cargadores`, `/cargadores/[slug]`)
