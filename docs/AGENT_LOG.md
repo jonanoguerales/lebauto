@@ -493,4 +493,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-1, AC-6, AC-9, AC-13) · directrices D-20 a D-24, D-26, D-28, D-29
 - Vuelta 1 · Develop: `FinancingNote` (una por listado), `EnvironmentalBadge` con `alt` concreto y sin peticiones rotas, `formatEuros` con espacio de no separación, `<article>` en las tarjetas, `LinkPendingHint` común en tarjetas y menú, pestañas solo si hay contenido, visor que anima la entrada y deja la galería en la foto vista · Testing: PASS
 - Decidido por el Orquestador: cuatro cifras sin punto («1250 €»), como el resto de la web
-- Commit: pendiente
+- Commit: 59c62f1
