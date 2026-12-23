@@ -67,23 +67,40 @@ const useFormField = () => {
 
 type FormItemContextValue = {
   id: string
+  hasDescription: boolean
+  hasMessage: boolean
 }
 
 const FormItemContext = React.createContext<FormItemContextValue>(
   {} as FormItemContextValue
 )
 
-function FormItem({ className, ...props }: React.ComponentProps<"div">) {
+// Busca un componente entre los hijos que se escriben dentro de FormItem (también dentro de otros elementos). Se sabe
+// al renderizar, sin efectos, así que el HTML del servidor ya sale bien. No ve lo que hay dentro de otro componente:
+// FormDescription y FormMessage van directamente en el JSX del FormItem.
+function containsElement(children: React.ReactNode, type: React.ElementType): boolean {
+  return React.Children.toArray(children).some(
+    (child) =>
+      React.isValidElement<{ children?: React.ReactNode }>(child) &&
+      (child.type === type || containsElement(child.props.children, type))
+  )
+}
+
+function FormItem({ className, children, ...props }: React.ComponentProps<"div">) {
   const id = React.useId()
+  const hasDescription = containsElement(children, FormDescription)
+  const hasMessage = containsElement(children, FormMessage)
 
   // `space-y-2` (no `grid gap-2`): la etiqueta sigue en línea y la separación con el campo es la de antes.
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={{ id, hasDescription, hasMessage }}>
       <div
         data-slot="form-item"
         className={cn("space-y-2", className)}
         {...props}
-      />
+      >
+        {children}
+      </div>
     </FormItemContext.Provider>
   )
 }
@@ -98,7 +115,7 @@ function FormLabel({
     <Label
       data-slot="form-label"
       data-error={!!error}
-      className={cn("data-[error=true]:text-destructive", className)}
+      className={cn("data-[error=true]:text-destructive-text", className)}
       htmlFor={formItemId}
       {...props}
     />
@@ -107,16 +124,18 @@ function FormLabel({
 
 function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+  const { hasDescription, hasMessage } = React.useContext(FormItemContext)
+  // Solo ids que están en la página: la ayuda si el campo la tiene y el mensaje mientras se muestra.
+  const describedBy = [
+    hasDescription && formDescriptionId,
+    hasMessage && error?.message && formMessageId,
+  ].filter(Boolean)
 
   return (
     <Slot.Root
       data-slot="form-control"
       id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
+      aria-describedby={describedBy.join(" ") || undefined}
       aria-invalid={!!error}
       {...props}
     />
@@ -148,7 +167,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn("text-sm font-medium text-destructive", className)}
+      className={cn("text-sm font-medium text-destructive-text", className)}
       {...props}
     >
       {body}

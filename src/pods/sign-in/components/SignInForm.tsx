@@ -45,7 +45,6 @@ export function SignInForm() {
         <Label htmlFor="email">Email</Label>
         <Input
           ref={emailRef}
-          className="h-11"
           id="email"
           type="email"
           name="email"
@@ -62,7 +61,6 @@ export function SignInForm() {
         <Label htmlFor="password">Contraseña</Label>
         <Input
           ref={passwordRef}
-          className="h-11"
           id="password"
           type="password"
           name="password"
@@ -74,7 +72,7 @@ export function SignInForm() {
         />
         <FieldError field="password" messages={fieldErrors.password} />
       </div>
-      <SubmitButton pendingText="Entrando..." className="mt-2 h-11">
+      <SubmitButton pendingText="Entrando..." className="mt-2">
         Entrar
       </SubmitButton>
       {error?.message && (

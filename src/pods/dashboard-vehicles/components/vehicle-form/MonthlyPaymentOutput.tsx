@@ -16,7 +16,7 @@ export function MonthlyPaymentOutput({ control }: VehicleFormSectionProps) {
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>Cuota mensual</Label>
-      <output id={id} aria-live="off" aria-describedby={`${id}-note`} className="flex min-h-10 items-center font-semibold">
+      <output id={id} aria-live="off" aria-describedby={`${id}-note`} className="flex min-h-11 items-center font-semibold">
         {payment > 0 ? formatPrice(payment) : "---"} €
       </output>
       <p id={`${id}-note`} className="text-sm text-muted-foreground">

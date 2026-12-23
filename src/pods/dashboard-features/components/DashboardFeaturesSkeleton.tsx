@@ -11,11 +11,11 @@ export function DashboardFeaturesSkeleton() {
       <DashboardHeader
         title="Gestión de Características"
         description="Administra las características disponibles"
-        action={<Skeleton aria-hidden="true" className="h-10 w-48" />}
+        action={<Skeleton aria-hidden="true" className="h-11 w-[205px]" />}
       />
       <div aria-hidden="true">
-        <div className="mb-4 flex items-center justify-between">
-          <Skeleton className="h-[2.2rem] w-full max-w-sm" />
+        <div className="mb-6 flex items-center justify-between">
+          <Skeleton className="h-11 w-full max-w-sm" />
         </div>
         <div className="overflow-x-auto rounded-md border">
           <div className="flex h-12 items-center gap-4 border-b px-4">
@@ -23,11 +23,11 @@ export function DashboardFeaturesSkeleton() {
             <Skeleton className="ml-auto h-4 w-[120px]" />
           </div>
           {Array.from({ length: ROWS }, (_, i) => (
-            <div key={i} className="flex items-center gap-4 border-b p-2 last:border-b-0">
-              <Skeleton className="h-10 flex-1" />
+            <div key={i} className="flex items-center gap-4 border-b p-4 last:border-b-0">
+              <Skeleton className="h-11 flex-1" />
               <div className="flex w-[120px] gap-2">
-                <Skeleton className="size-10" />
-                <Skeleton className="size-10" />
+                <Skeleton className="size-11" />
+                <Skeleton className="size-11" />
               </div>
             </div>
           ))}

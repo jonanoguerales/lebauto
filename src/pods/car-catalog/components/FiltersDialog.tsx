@@ -48,7 +48,7 @@ export function FiltersDialog({ open, onClose, total, pending, children }: Filte
           <div className="p-4 border-t bg-white">
             {/* Mientras llega la nueva búsqueda no se enseña el total anterior como si fuera el nuevo. El botón sigue
                 activo (cierra el panel y el listado muestra su skeleton). */}
-            <Button onClick={onClose} className="w-full bg-gray-900 text-white h-11">
+            <Button onClick={onClose} className="w-full bg-gray-900 text-white">
               {pending ? "Ver resultados (cargando…)" : `Ver resultados (${total})`}
             </Button>
           </div>

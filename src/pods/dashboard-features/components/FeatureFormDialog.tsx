@@ -78,7 +78,7 @@ export function FeatureFormDialog({ open, onOpenChange, onSave }: FeatureFormDia
               aria-describedby={error ? ERROR_ID : undefined}
             />
             {error && (
-              <p id={ERROR_ID} className="text-sm text-destructive">
+              <p id={ERROR_ID} className="text-sm text-destructive-text">
                 {error}
               </p>
             )}

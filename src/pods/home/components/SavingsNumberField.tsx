@@ -38,7 +38,7 @@ export function SavingsNumberField({ id, label, defaultValue, min, step, onValue
         step={step}
         value={raw}
         required
-        className="h-11 text-base"
+        className="text-base"
         aria-invalid={showError && !isValid}
         aria-describedby={showError && !isValid ? errorId : undefined}
         onChange={(e) => {

@@ -221,9 +221,9 @@ Al terminar cada fase:
     - [x] T-22g2 Formulario «Solicitar información» y botones que funcionan
     - [x] T-22g3 Datos técnicos en la base de datos y en la ficha
     - [x] T-22g4 Datos técnicos en el formulario de vehículos del dashboard
-    - [ ] T-22g5 Vaciar los datos eléctricos al guardar un coche que ya no es eléctrico
+    - [ ] T-22g5 Dashboard: vaciar datos eléctricos, editar características, decimales con coma, menú móvil cerrado
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
-    - [ ] T-22f1 `ui/`: controles de 44 px, borde de campos visible, quitar `carousel`/`embla`; dashboard
+    - [x] T-22f1 `ui/`: controles de 44 px, borde de campos visible, quitar `carousel`/`embla`; dashboard
     - [ ] T-22f2 Fallos de red: páginas de error en español y formularios que no pierden lo escrito
     - [ ] T-22f3 Tarjetas y ficha: nota de la cuota, textos del distintivo, visor, `<article>`
     - [ ] T-22f4 Menú móvil, catálogo, portada y skeletons: restos de accesibilidad y carga

@@ -11,11 +11,11 @@ export function DashboardVehiclesSkeleton() {
       <DashboardHeader
         title="Gestión de Vehículos"
         description="Administra tu inventario de vehículos"
-        action={<Skeleton aria-hidden="true" className="h-10 w-40" />}
+        action={<Skeleton aria-hidden="true" className="h-11 w-[168px]" />}
       />
       <div aria-hidden="true">
-        <div className="mb-4 flex items-center justify-between">
-          <Skeleton className="h-[2.2rem] w-full max-w-sm" />
+        <div className="mb-6 flex items-center justify-between">
+          <Skeleton className="h-11 w-full max-w-sm" />
         </div>
         <div className="overflow-x-auto rounded-md border">
           <div className="flex h-12 items-center gap-4 border-b px-4">
@@ -26,7 +26,7 @@ export function DashboardVehiclesSkeleton() {
             <div key={i} className="flex items-center gap-4 border-b p-4 last:border-b-0">
               <Skeleton className="h-4 flex-1" />
               <div className="w-[120px]">
-                <Skeleton className="size-10" />
+                <Skeleton className="size-11" />
               </div>
             </div>
           ))}

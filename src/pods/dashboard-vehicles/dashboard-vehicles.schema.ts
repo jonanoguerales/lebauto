@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { featureNameSchema } from "@/core/features/feature-name";
-import { hasElectricFields } from "./dashboard-vehicles.form";
+import { hasElectricFields, parsePrice } from "./dashboard-vehicles.form";
 import { CAR_IMAGE_MAX_BYTES, CAR_IMAGE_TYPES } from "./dashboard-vehicles.storage";
 import { CONSUMPTION_CYCLES } from "./dashboard-vehicles.vm";
 
@@ -20,6 +20,10 @@ const amount = (max: number, integer = false) => {
 const MAX_INTEGER = 2_147_483_647;
 // Más bajo que numeric(12, 2) para que la cuota que se calcula a partir del precio quepa en monthly_price, numeric(10, 2).
 const MAX_PRICE = 999_999_999;
+
+const PRICE_FORMAT = "Escribe solo el número, sin puntos de miles y con dos decimales como máximo";
+const price = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value: string | number | undefined) => parsePrice(value), schema);
 
 const formatLimit = (value: number) => new Intl.NumberFormat("es-ES").format(value);
 /**
@@ -50,7 +54,7 @@ export const vehicleFields = z.object({
   variant: text(80),
   condition: requiredText(30, "El estado es obligatorio"),
   // Mínimo 0,01: numeric(12, 2) redondearía un precio menor a 0 y violaría el CHECK price > 0.
-  price: z.coerce.number<number>().min(0.01, "El precio debe ser mayor a 0").max(MAX_PRICE, "El precio es demasiado alto"),
+  price: price(z.number(PRICE_FORMAT).min(0.01, "El precio debe ser mayor a 0").max(MAX_PRICE, "El precio es demasiado alto")),
   location: text(80),
   // El año máximo (el siguiente al actual) se calcula al validar, no al cargar el módulo.
   year: z.coerce
@@ -97,7 +101,9 @@ export const vehicleFields = z.object({
     .optional(),
   iva_deductible: z.boolean().optional(),
   // Sin monthly_price: la cuota no se escribe, se calcula al guardar (AC-9).
-  finance_price: amount(MAX_PRICE),
+  finance_price: price(
+    z.number(PRICE_FORMAT).nonnegative("No puede ser negativo").max(MAX_PRICE, "El valor es demasiado alto").optional(),
+  ).optional(),
   description: text(5000),
 });
 

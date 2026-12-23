@@ -18,6 +18,7 @@ import {
   Search,
   UploadCloud,
 } from "lucide-react";
+import { formatMeasure } from "@/common/helpers/format-measure";
 import { formatPrice } from "@/common/helpers/format-price";
 import {
   AlertDialog,
@@ -81,12 +82,12 @@ export function ChargersTable({
     <>
       <div className="flex items-center justify-between mb-4">
         <div className="relative w-full max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Buscar cargadores..."
             aria-label="Buscar cargadores"
-            className="pl-8 h-[2.2rem]"
+            className="pl-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -133,7 +134,7 @@ export function ChargersTable({
                   </TableCell>
                   <TableCell className="font-medium">{charger.name}</TableCell>
                   <TableCell>{charger.brand || "-"}</TableCell>
-                  <TableCell>{charger.power_kw} kW</TableCell>
+                  <TableCell>{formatMeasure(charger.power_kw, "kW")}</TableCell>
                   <TableCell>
                     <Badge variant="outline">{CHARGER_CATEGORY_LABELS[charger.category]}</Badge>
                   </TableCell>
@@ -154,7 +155,7 @@ export function ChargersTable({
                         size="icon"
                         onClick={() => handleDeleteClick(charger.id)}
                         disabled={isPending(charger.id)}
-                        className="text-destructive hover:text-destructive-foreground hover:bg-destructive"
+                        className="text-destructive-text hover:text-destructive-foreground hover:bg-destructive"
                         aria-label={`Eliminar ${charger.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

@@ -79,7 +79,7 @@ export default function SellCarForm() {
   const renderInput = ({ field, label, input }: FieldConfig) => (
     <div key={field} className="flex flex-col gap-2">
       <Label htmlFor={fieldId(field)}>{label}</Label>
-      <Input className="h-11" {...input} {...fieldProps(field)} />
+      <Input {...input} {...fieldProps(field)} />
       <FieldError field={field} messages={fieldErrors[field]} />
     </div>
   );
@@ -119,7 +119,7 @@ export default function SellCarForm() {
                     className={cn(
                       "flex h-11 w-full appearance-none rounded-md border border-input bg-background py-2 pr-9 pl-3 text-base ring-offset-background md:text-sm",
                       "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                      "aria-invalid:border-destructive invalid:text-muted-foreground",
+                      "aria-invalid:border-destructive-text invalid:text-muted-foreground",
                     )}
                     {...fieldProps("fuel")}
                   >

@@ -67,7 +67,7 @@ export function ChatAnswerBar({
             aria-invalid={error !== null}
             aria-describedby={error ? ERROR_ID : undefined}
             data-chat-focus="field"
-            className="flex-1 h-11 text-[16px] sm:text-sm min-w-0 focus-visible:ring-foreground"
+            className="flex-1 text-[16px] sm:text-sm min-w-0 focus-visible:ring-foreground"
             readOnly={isPending}
           />
           <Button type="submit" size="icon-lg" disabled={isSubmitDisabled} aria-label="Enviar respuesta" className="bg-[#5c7081] hover:bg-[#4c5d6b] focus-visible:ring-foreground">
@@ -76,7 +76,7 @@ export function ChatAnswerBar({
         </form>
       ) : (
         canGoBack && (
-          <Button type="button" variant="outline" onClick={onGoBack} data-chat-focus="back" className="h-11 gap-2 focus-visible:ring-foreground" disabled={isPending}>
+          <Button type="button" variant="outline" onClick={onGoBack} data-chat-focus="back" className="focus-visible:ring-foreground" disabled={isPending}>
             <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Atrás
           </Button>
         )

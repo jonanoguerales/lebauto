@@ -53,7 +53,7 @@ export function SpecsSection({ control }: VehicleFormSectionProps) {
                   <select
                     {...field}
                     value={field.value ?? ""}
-                    className="h-10 w-full appearance-none rounded-md border border-input bg-background bg-none py-2 pr-9 pl-3 text-base ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden aria-invalid:border-destructive md:text-sm"
+                    className="h-11 w-full appearance-none rounded-md border border-input bg-background bg-none py-2 pr-9 pl-3 text-base ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden aria-invalid:border-destructive-text md:text-sm"
                   >
                     <option value="">Sin indicar</option>
                     {CONSUMPTION_CYCLES.map((cycle) => (

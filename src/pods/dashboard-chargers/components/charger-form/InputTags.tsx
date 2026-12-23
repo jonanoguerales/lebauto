@@ -39,12 +39,12 @@ export function InputTags({ value = [], onChange, placeholder }: InputTagsProps)
     <div>
       <div className="flex flex-wrap gap-2 mb-2">
         {value.map((tag, index) => (
-          <Badge key={index} variant="secondary" className="flex items-center gap-1">
+          <Badge key={index} variant="secondary" className="flex min-h-11 items-center py-0 pr-0">
             {tag}
             <button
               type="button"
               onClick={() => handleRemoveTag(tag)}
-              className="ml-1 rounded-full hover:bg-muted-foreground/20 p-0.5"
+              className="flex size-11 items-center justify-center rounded-full hover:bg-muted-foreground/20"
               aria-label={`Eliminar característica ${tag}`}
             >
               <X className="h-3 w-3" />

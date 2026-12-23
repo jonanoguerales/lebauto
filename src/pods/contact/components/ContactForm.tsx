@@ -80,7 +80,6 @@ export function ContactForm() {
                   ref={(el) => {
                     fieldRefs.current[field] = el;
                   }}
-                  className="h-11"
                   {...input}
                   {...fieldProps(field)}
                 />

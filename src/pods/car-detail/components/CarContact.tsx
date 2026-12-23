@@ -28,13 +28,13 @@ export default function CarContact({ car }: CarContactProps) {
           <PriceDetails car={car} />
           <div className="flex gap-2 pt-4">
             {telHref && (
-              <Button className="h-11 flex-1" asChild>
+              <Button className="flex-1" asChild>
                 <a href={telHref} aria-label={`Llamar a ${car.dealershipName || "nuestro concesionario"}`}>
                   <Phone aria-hidden="true" className="mr-2 h-4 w-4" /> Llamar
                 </a>
               </Button>
             )}
-            <Button variant="outline" className="h-11 flex-1" asChild>
+            <Button variant="outline" className="flex-1" asChild>
               <ContactReasonLink reason="information" aria-label="Email: escríbenos con el formulario">
                 <Mail aria-hidden="true" className="mr-2 h-4 w-4" /> Email
               </ContactReasonLink>
@@ -93,7 +93,7 @@ function AppointmentCard() {
       <CardContent className="p-6">
         <h2 className="text-lg font-semibold mb-4">Concertar cita</h2>
         <p className="text-sm text-muted-foreground mb-4">Reserva una cita para ver este vehículo en nuestro concesionario.</p>
-        <Button variant="outline" className="h-11 w-full" asChild>
+        <Button variant="outline" className="w-full" asChild>
           <ContactReasonLink reason="appointment">
             <Calendar aria-hidden="true" className="mr-2 h-4 w-4" /> Reservar cita
           </ContactReasonLink>

@@ -99,7 +99,7 @@ export function CarContactForm({ slug, carName, titleId }: Props) {
             key={values.reason}
             className={cn(
               "flex h-11 w-full scroll-mt-40 appearance-none rounded-md border border-input bg-background py-2 pr-9 pl-3 text-base ring-offset-background md:text-sm",
-              "focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 aria-invalid:border-destructive",
+              "focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 aria-invalid:border-destructive-text",
             )}
             {...fieldProps("reason")}
           >
@@ -116,7 +116,7 @@ export function CarContactForm({ slug, carName, titleId }: Props) {
       {INPUTS.map(({ field, label, input }) => (
         <div key={field} className="flex flex-col gap-2">
           <Label htmlFor={fieldId(field)}>{label}</Label>
-          <Input className="h-11" {...input} {...fieldProps(field)} />
+          <Input {...input} {...fieldProps(field)} />
           <FieldError field={field} messages={fieldErrors[field]} />
         </div>
       ))}
@@ -131,7 +131,7 @@ export function CarContactForm({ slug, carName, titleId }: Props) {
         />
         <FieldError field="message" messages={fieldErrors.message} />
       </div>
-      <SubmitButton pendingText="Enviando..." className="h-11 w-full">
+      <SubmitButton pendingText="Enviando..." className="w-full">
         Enviar solicitud
       </SubmitButton>
       {/* Única región de resultado, siempre en el DOM para que el cambio se anuncie (role="status"). Sin

@@ -26,7 +26,7 @@ export function AuthButton({ email }: { email?: string }) {
         </div>
       </div>
       <form action={signOut}>
-        <SubmitButton variant="outline" className="w-full justify-start mt-2 h-11" pendingText="Cerrando sesión...">
+        <SubmitButton variant="outline" className="w-full justify-start mt-2" pendingText="Cerrando sesión...">
           <LogOut aria-hidden="true" className="mr-2 h-4 w-4" />
           Cerrar sesión
         </SubmitButton>

@@ -48,7 +48,7 @@ export function SubsidiesSection({ subsidies }: { subsidies: HomeSubsidy[] }) {
             de que obtengas el máximo beneficio posible.
           </p>
           <div className="flex justify-center">
-            <Button className="group h-11" asChild>
+            <Button className="group" asChild>
               <Link href="/contacto">
                 Más información sobre ayudas
                 <ArrowRight

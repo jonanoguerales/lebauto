@@ -49,9 +49,9 @@ export default function CarInfo({ car }: CarInfoProps) {
       </div>
 
       <Tabs defaultValue="descripcion">
-        <TabsList className="w-full h-auto grid grid-cols-2">
-          <TabsTrigger value="descripcion" className="min-h-11 text-slate-600">Descripción</TabsTrigger>
-          <TabsTrigger value="detalles" className="min-h-11 text-slate-600">Detalles técnicos</TabsTrigger>
+        <TabsList className="w-full grid grid-cols-2">
+          <TabsTrigger value="descripcion" className="text-slate-600">Descripción</TabsTrigger>
+          <TabsTrigger value="detalles" className="text-slate-600">Detalles técnicos</TabsTrigger>
         </TabsList>
         <TabsContent
           value="descripcion"

@@ -26,6 +26,21 @@ describe("vehicleSchema (AC-24)", () => {
     expect(result).toMatchObject({ price: 25000, year: 2020, mileage: 1000, doors: 3, condition: "Seminuevo" });
   });
 
+  it("los precios admiten coma decimal y «20.000» no se guarda como 20 € (T-22f1)", () => {
+    for (const [text, value] of [["20000,5", 20000.5], ["20000.50", 20000.5], [" 19990 ", 19990]] as const) {
+      expect(vehicleSchema.parse({ ...valid, price: text, finance_price: text })).toMatchObject({ price: value, finance_price: value });
+    }
+    const format = "Escribe solo el número, sin puntos de miles y con dos decimales como máximo";
+    for (const text of ["20.000", "20.000,50", "20000 €", "20000,555", "veinte"]) {
+      expect(errorsOf({ ...valid, price: text, finance_price: text })).toEqual({ price: format, finance_price: format });
+    }
+    expect(errorsOf({ ...valid, price: "", finance_price: "" })).toEqual({ price: "El precio debe ser mayor a 0" });
+    expect(errorsOf({ ...valid, price: "-5", finance_price: "-5" })).toEqual({
+      price: "El precio debe ser mayor a 0",
+      finance_price: "No puede ser negativo",
+    });
+  });
+
   it("el formulario vacío de un alta da los mensajes de los campos obligatorios", () => {
     expect(errorsOf(getVehicleFormDefaults(null))).toEqual({
       brand: "La marca es obligatoria",

@@ -152,7 +152,7 @@ export function VehiclesManager({ initialVehicles, loadFailed, initialFeatures, 
       />
 
       {loadFailed && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive-text">
           {VEHICLE_MESSAGES.loadFailed}
         </p>
       )}

@@ -83,7 +83,7 @@ export function VehicleFormDialog({
         <Form {...form}>
           <form noValidate onSubmit={form.handleSubmit(onSave, onInvalid)} className="space-y-6">
             <Tabs value={tab} onValueChange={(value) => setTab(value as VehicleFormTab)} className="w-full">
-              <TabsList className="grid grid-cols-4 mb-4">
+              <TabsList className="grid grid-cols-2 mb-4 sm:grid-cols-4">
                 <TabsTrigger value="general">General</TabsTrigger>
                 <TabsTrigger value="technical">Técnico</TabsTrigger>
                 <TabsTrigger value="pricing">Precios</TabsTrigger>

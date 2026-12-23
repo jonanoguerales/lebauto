@@ -50,7 +50,7 @@ const car: Car = {
 describe("valores del formulario de vehículos (T-12e AC-24)", () => {
   it("un alta empieza en «Seminuevo» (una opción del select), con el año actual y sin id (T-15c1b)", () => {
     const empty = getVehicleFormDefaults(null);
-    expect(empty).toMatchObject({ condition: "Seminuevo", year: new Date().getFullYear(), doors: 5, seats: 5, price: 0 });
+    expect(empty).toMatchObject({ condition: "Seminuevo", year: new Date().getFullYear(), doors: 5, seats: 5, price: "0" });
     expect(empty).not.toHaveProperty("id");
     expect(empty).not.toHaveProperty("images");
   });
@@ -119,6 +119,18 @@ describe("valores del formulario de vehículos (T-12e AC-24)", () => {
     expect(getMonthlyPayment({ price: "30900", finance_price: "0" })).toBe(393);
     expect(getMonthlyPayment({ price: 30900 })).toBe(393);
     for (const price of ["", "-", undefined]) expect(getMonthlyPayment({ price, finance_price: "" })).toBe(0);
+  });
+
+  it("la cuota entiende la coma, también a medio escribir, y no toma los miles por euros (AC-9, T-22f1)", () => {
+    expect(getMonthlyPayment({ price: "30900,00", finance_price: "" })).toBe(393);
+    expect(getMonthlyPayment({ price: "30900,", finance_price: "0" })).toBe(393);
+    expect(getMonthlyPayment({ price: "30.900", finance_price: "0" })).toBe(0);
+  });
+
+  it("los precios salen con coma decimal y se guardan igual (AC-24, T-22f1)", () => {
+    const defaults = getVehicleFormDefaults({ ...car, price: 20000.5, financePrice: undefined });
+    expect(defaults).toMatchObject({ price: "20000,5", finance_price: "0" });
+    expect(vehicleSchema.parse(defaults)).toMatchObject({ price: 20000.5, finance_price: 0 });
   });
 
   it("la fila optimista lleva la cuota calculada, no la que tenía el coche (AC-9, T-22g4)", () => {

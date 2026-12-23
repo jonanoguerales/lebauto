@@ -78,7 +78,7 @@ export function SortSelect() {
   const { sort, setSort } = useCatalogFilters();
   return (
     <Select value={sort} onValueChange={(value) => setSort(parseSort(value))}>
-      <SelectTrigger aria-label="Ordenar vehículos por" className="data-[size=default]:h-11">
+      <SelectTrigger aria-label="Ordenar vehículos por">
         <SelectValue placeholder="Ordenar resultados" />
       </SelectTrigger>
       <SelectContent>

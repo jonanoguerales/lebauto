@@ -83,7 +83,7 @@ export function BrandModelFilter({ facets }: { facets: CatalogFacets }) {
             <Input
               id={`${id}-search`}
               placeholder="Buscar marca o modelo..."
-              className="h-11 pl-10 pr-11"
+              className="pl-10 pr-11"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -148,7 +148,7 @@ export function BrandModelFilter({ facets }: { facets: CatalogFacets }) {
           {filteredBrands.length > 6 && (
             <Button
               variant="link"
-              className="mt-4 h-11 w-full text-center"
+              className="mt-4 w-full text-center"
               aria-expanded={showAllBrands}
               aria-controls={brandListId}
               onClick={() => setShowAllBrands(!showAllBrands)}

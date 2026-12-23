@@ -5,7 +5,6 @@ import { Calendar1, DollarSign, Gauge } from "lucide-react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/common/components/ui/accordion";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
-import { cn } from "@/common/helpers/cn";
 import { useDebouncedRange, type RangeBound } from "@/common/hooks/useDebouncedRange";
 import { useDraftState } from "@/common/hooks/useDraftState";
 import { useCatalogFilters } from "../../car-catalog.hooks";
@@ -99,7 +98,7 @@ export function RangeFilter({ name, error, onErrorChange }: RangeFilterProps) {
                     aria-describedby={invalid ? errorId : undefined}
                     onFocus={(e) => e.target.select()}
                     onChange={(e) => handleChange(bound, e.target.value)}
-                    className={cn("h-11", ui.inputClassName)}
+                    className={ui.inputClassName}
                   />
                 </div>
               );

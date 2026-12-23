@@ -11,7 +11,8 @@ export function DashboardLayout({ email, children }: { email?: string; children:
         Saltar al contenido
       </a>
       <Sidebar account={<AuthButton email={email} />} />
-      <main id="contenido" tabIndex={-1} className="flex-1 overflow-y-auto bg-background p-6 focus:outline-none">
+      {/* `pt-24` en móvil: la barra superior es fija y taparía el título y el botón de cada página. */}
+      <main id="contenido" tabIndex={-1} className="flex-1 overflow-y-auto bg-background p-6 pt-24 md:pt-6 focus:outline-none">
         {children}
       </main>
     </div>

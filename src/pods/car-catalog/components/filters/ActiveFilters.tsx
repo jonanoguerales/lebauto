@@ -20,7 +20,7 @@ export function ActiveFilters({ activeFilters, onRemove, onClear }: ActiveFilter
     <div className="mt-4">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-medium">Tu búsqueda</h3>
-        <Button variant="link" className="text-sm h-11 px-0" onClick={onClear}>
+        <Button variant="link" className="px-0" onClick={onClear}>
           Eliminar filtros
         </Button>
       </div>

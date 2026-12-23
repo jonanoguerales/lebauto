@@ -111,7 +111,7 @@ export function FilterSelectRange({ legend, from, to, options, optional = false 
               {label}
             </Label>
             <Select value={bounds[key].value} onValueChange={bounds[key].onChange}>
-              <SelectTrigger id={`${id}-${key}`} className={cn("data-[size=default]:h-11", optional && "w-[120px]")}>
+              <SelectTrigger id={`${id}-${key}`} className={optional ? "w-[120px]" : undefined}>
                 <SelectValue placeholder={label} />
               </SelectTrigger>
               <SelectContent>

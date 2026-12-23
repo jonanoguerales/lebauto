@@ -94,12 +94,12 @@ export function VehiclesTable({
     <>
       <div className="flex items-center justify-between mb-4">
         <div className="relative w-full max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Buscar vehículos..."
             aria-label="Buscar vehículos"
-            className="pl-8 h-[2.2rem]"
+            className="pl-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -174,7 +174,7 @@ export function VehiclesTable({
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleDeleteClick(vehicle.id)}
-                          className="text-destructive focus:text-destructive"
+                          className="text-destructive-text focus:text-destructive-text"
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
                           Eliminar

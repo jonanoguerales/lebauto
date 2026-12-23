@@ -31,7 +31,7 @@ export function SortableHead<F>({ sort, field, onSort, className, buttonClassNam
         aria-description="Ordenable"
         onClick={() => onSort(field)}
         className={cn(
-          "min-h-6 w-full cursor-pointer rounded-sm [text-align:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "min-h-11 w-full cursor-pointer rounded-sm [text-align:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           buttonClassName,
         )}
       >

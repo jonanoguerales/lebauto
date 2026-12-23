@@ -20,7 +20,7 @@ interface CarGalleryMainProps {
   expandRef: React.Ref<HTMLButtonElement>;
 }
 
-const ARROW = "size-11 rounded-full bg-black/50 text-white pointer-events-auto hover:bg-black/60 hover:text-white active:bg-black/70";
+const ARROW = "rounded-full bg-black/50 text-white pointer-events-auto hover:bg-black/60 hover:text-white active:bg-black/70";
 
 export function CarGalleryMain({
   images, altPrefix, total, slide, onSettled, onPrevious, onNext, onKeyDown, onOpen, expandRef,
@@ -49,7 +49,7 @@ export function CarGalleryMain({
           type="button"
           variant="ghost"
           size="icon"
-          className="size-11 rounded-full bg-black/50 text-white hover:bg-black/60 hover:text-white active:bg-black/70"
+          className="rounded-full bg-black/50 text-white hover:bg-black/60 hover:text-white active:bg-black/70"
           aria-label="Expandir imagen"
           onClick={(e) => { e.stopPropagation(); onOpen(); }}
         >

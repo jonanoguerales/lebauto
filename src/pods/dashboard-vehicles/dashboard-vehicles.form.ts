@@ -14,7 +14,7 @@ function getEmptyVehicleFormValues(): VehicleFormInput {
     model: "",
     variant: "",
     condition: "Seminuevo",
-    price: 0,
+    price: "0",
     location: "",
     year: new Date().getFullYear(),
     mileage: 0,
@@ -34,7 +34,7 @@ function getEmptyVehicleFormValues(): VehicleFormInput {
     fast_charge: false,
     charging_port: "",
     iva_deductible: false,
-    finance_price: 0,
+    finance_price: "0",
     description: "",
     length_mm: "",
     width_mm: "",
@@ -50,7 +50,7 @@ function getEmptyVehicleFormValues(): VehicleFormInput {
   };
 }
 
-// Los datos técnicos se escriben en campos de texto: coma decimal, y vacío (no 0) si no hay dato.
+// Los precios y los datos técnicos se escriben en campos de texto: coma decimal, y vacío (no 0) si no hay dato.
 const toText = (value: number | undefined) => (value === undefined ? "" : String(value).replace(".", ","));
 
 /** Valores con los que se monta el formulario: los del coche que se edita o los de uno nuevo. */
@@ -62,7 +62,7 @@ export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
     model: vehicle.model || "",
     variant: vehicle.variant || "",
     condition: vehicle.condition || "Seminuevo",
-    price: vehicle.price || 0,
+    price: toText(vehicle.price || 0),
     location: vehicle.location || "",
     year: vehicle.year || new Date().getFullYear(),
     mileage: vehicle.mileage || 0,
@@ -82,7 +82,7 @@ export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
     fast_charge: vehicle.fastCharge || false,
     charging_port: vehicle.chargingPort || "",
     iva_deductible: vehicle.ivaDeductible || false,
-    finance_price: vehicle.financePrice || 0,
+    finance_price: toText(vehicle.financePrice || 0),
     description: vehicle.description || "",
     length_mm: toText(vehicle.lengthMm),
     width_mm: toText(vehicle.widthMm),
@@ -99,11 +99,23 @@ export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
 }
 
 /**
+ * Precio escrito a mano: coma o punto decimal y como mucho dos decimales, así que «20.000» no se toma por 20 €. Vacío
+ * es 0, como hasta ahora; lo que no es un precio se queda como texto y el esquema da su mensaje.
+ */
+export function parsePrice(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const text = value.trim();
+  if (text === "") return 0;
+  return /^-?\d+([.,]\d{0,2})?$/.test(text) ? Number(text.replace(",", ".")) : text;
+}
+
+/**
  * Cuota mensual (AC-9) con la fórmula de la ficha: sobre el precio financiado o, si es 0 o falta, el precio. La guardan las
  * acciones y la enseña el formulario mientras se escribe, así que admite también el texto de los campos a medias.
  */
 export function getMonthlyPayment(prices: { price: unknown; finance_price?: unknown }): number {
-  const amount = getFinancedAmount({ price: Number(prices.price) || 0, financePrice: Number(prices.finance_price) || 0 });
+  const [price, financePrice] = [prices.price, prices.finance_price].map((value) => Number(parsePrice(value)) || 0);
+  const amount = getFinancedAmount({ price, financePrice });
   return calculateMonthlyPayment(amount, CARD_FINANCING_MONTHS);
 }
 

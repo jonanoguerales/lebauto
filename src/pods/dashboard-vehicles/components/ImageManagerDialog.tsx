@@ -124,7 +124,7 @@ export function ImageManagerDialog({
           <div className="flex justify-between items-center">
             <div className="space-y-1">
               <Label htmlFor="image-upload">Añadir imágenes</Label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                 <Input
                   id="image-upload"
                   type="file"

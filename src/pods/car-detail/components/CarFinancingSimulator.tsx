@@ -48,7 +48,7 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
                   aria-pressed={selectedMonths === months}
                   variant={selectedMonths === months ? "default" : "outline"}
                   onClick={() => { if (months !== selectedMonths) setChosenMonths(months); }}
-                  className={`min-h-11 min-w-11 px-4 py-2 rounded-md ${selectedMonths === months ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}
+                  className={`${selectedMonths === months ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}
                 >
                   {months}<span className="sr-only"> meses</span>
                 </Button>

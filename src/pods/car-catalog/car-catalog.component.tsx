@@ -114,7 +114,7 @@ function NoResults({ total, clearHref, firstPageHref }: NoResultsProps) {
           : "Intenta cambiar los filtros de búsqueda para ver más resultados."}
       </p>
       {action && (
-        <Link href={action.href} className={buttonVariants({ variant: "outline", className: "mt-6 h-11" })}>
+        <Link href={action.href} className={buttonVariants({ variant: "outline", className: "mt-6" })}>
           {action.label}
         </Link>
       )}

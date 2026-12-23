@@ -11,11 +11,11 @@ export function DashboardChargersSkeleton() {
       <DashboardHeader
         title="Gestión de Cargadores"
         description="Administra el inventario de cargadores eléctricos"
-        action={<Skeleton aria-hidden="true" className="h-10 w-44" />}
+        action={<Skeleton aria-hidden="true" className="h-11 w-44" />}
       />
       <div aria-hidden="true">
-        <div className="mb-4 flex items-center justify-between">
-          <Skeleton className="h-[2.2rem] w-full max-w-sm" />
+        <div className="mb-6 flex items-center justify-between">
+          <Skeleton className="h-11 w-full max-w-sm" />
         </div>
         <div className="overflow-x-auto rounded-md border">
           <div className="flex h-12 items-center gap-4 border-b px-4">
@@ -28,8 +28,8 @@ export function DashboardChargersSkeleton() {
               <Skeleton className="size-12 shrink-0" />
               <Skeleton className="h-4 flex-1" />
               <div className="flex w-[100px] gap-1">
-                <Skeleton className="size-10" />
-                <Skeleton className="size-10" />
+                <Skeleton className="size-11" />
+                <Skeleton className="size-11" />
               </div>
             </div>
           ))}

@@ -115,9 +115,9 @@ export function FeaturesManagerDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-2">
             <div className="relative w-full max-w-sm">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
                 placeholder="Buscar características..."
@@ -150,7 +150,7 @@ export function FeaturesManagerDialog({
                   onInput={() => setNameError(null)}
                 />
                 {nameError && (
-                  <p id={NAME_ERROR_ID} className="text-sm text-destructive">
+                  <p id={NAME_ERROR_ID} className="text-sm text-destructive-text">
                     {nameError}
                   </p>
                 )}
@@ -167,7 +167,7 @@ export function FeaturesManagerDialog({
           )}
 
           {loadFailed && (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive-text">
               {VEHICLE_MESSAGES.featuresLoadFailed}
             </p>
           )}
@@ -185,24 +185,16 @@ export function FeaturesManagerDialog({
             <div className="space-y-6">
               <fieldset className="space-y-2">
                 <legend className="font-medium text-lg">Características</legend>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2">
                   {filteredFeatures.map((feature) => (
-                    <div
-                      key={feature.id}
-                      className="flex items-center space-x-2"
-                    >
+                    // La casilla va dentro de su etiqueta: la fila entera (44 px) es el área táctil.
+                    <Label key={feature.id} className="flex min-h-11 cursor-pointer items-center gap-2 font-normal">
                       <Checkbox
-                        id={`feature-${feature.id}`}
                         checked={selectedFeatures.includes(feature.id)}
                         onCheckedChange={() => handleFeatureToggle(feature.id)}
                       />
-                      <label
-                        htmlFor={`feature-${feature.id}`}
-                        className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
-                        {feature.name}
-                      </label>
-                    </div>
+                      {feature.name}
+                    </Label>
                   ))}
                 </div>
               </fieldset>

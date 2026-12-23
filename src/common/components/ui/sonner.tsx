@@ -24,7 +24,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       visibleToasts={1}
       duration={5000}
       customAriaLabel="Notificaciones"
-      toastOptions={{ closeButtonAriaLabel: "Cerrar aviso" }}
+      toastOptions={{
+        closeButtonAriaLabel: "Cerrar aviso",
+        // Área táctil de 44 px sin agrandar el dibujo de 20 px (D-23).
+        classNames: { closeButton: "after:absolute after:-inset-[13px] after:content-['']" },
+      }}
       icons={{
         success: null,
         info: <InfoIcon className="size-4" />,

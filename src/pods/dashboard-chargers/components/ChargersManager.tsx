@@ -106,7 +106,7 @@ export function ChargersManager({ initialChargers, loadFailed }: ChargersManager
       />
 
       {loadFailed && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive-text">
           {CHARGER_MESSAGES.loadFailed}
         </p>
       )}

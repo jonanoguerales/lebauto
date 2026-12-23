@@ -41,7 +41,13 @@ export function Sidebar({ account }: { account: React.ReactNode }) {
     <>
       <div className="fixed top-0 left-0 z-40 w-full bg-background md:hidden flex items-center justify-between p-4 border-b">
         <div className="font-bold text-xl">Lebauto</div>
-        <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+        >
           {isOpen ? <X /> : <Menu />}
         </Button>
       </div>
@@ -64,7 +70,7 @@ export function Sidebar({ account }: { account: React.ReactNode }) {
                 href={item.href}
                 onClick={() => setIsOpen(false)} 
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  "flex items-center gap-3 min-h-11 rounded-lg px-3 py-2 text-sm transition-colors",
                   pathname === item.href ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                 )}
               >

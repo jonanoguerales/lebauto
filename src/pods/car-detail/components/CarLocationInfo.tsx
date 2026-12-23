@@ -32,14 +32,14 @@ export default function CarLocationInfo({ car }: { car: CarDetail }) {
 
       <div className="flex flex-col sm:flex-row gap-2">
         {telHref && (
-          <Button variant="outline" className="min-h-11 sm:flex-1" asChild>
+          <Button variant="outline" className="sm:flex-1" asChild>
             <a href={telHref} aria-label={name ? `Llamar a ${name}` : "Llamar al concesionario"}>
               <Phone aria-hidden="true" className="mr-2 h-4 w-4" /> Llamar
             </a>
           </Button>
         )}
         {mapQuery && (
-          <Button className="min-h-11 sm:flex-1" asChild>
+          <Button className="sm:flex-1" asChild>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
               target="_blank"

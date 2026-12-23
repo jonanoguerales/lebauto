@@ -48,7 +48,7 @@ export function ImageSection({
                       type="button" 
                       variant="destructive" 
                       size="icon" 
-                      className="absolute top-1 right-1 size-11 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 motion-safe:transition-opacity"
+                      className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 motion-safe:transition-opacity"
                       onClick={handleRemoveImage}
                       aria-label="Eliminar imagen"
                       disabled={isProcessing}
@@ -64,7 +64,7 @@ export function ImageSection({
                   accept={CHARGER_IMAGE_TYPES.join(",")}
                   onChange={handleImageFileChange} 
                   disabled={isProcessing}
-                  className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                  className="block w-full py-1 text-sm text-slate-500 file:mr-4 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
               />
           </FormControl>
           <FormDescription>Sube la imagen principal del cargador (JPG, PNG, WebP o AVIF; máx. 5 MB).</FormDescription>

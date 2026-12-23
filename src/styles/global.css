@@ -103,7 +103,9 @@
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.137 0.036 258.526);
   --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  /* Borde de los campos: 3.6:1 sobre --background (3.3:1 sobre --muted) y 4.3:1 en oscuro; WCAG 1.4.11 pide 3:1.
+     Los bordes decorativos usan --border. */
+  --input: oklch(0.62 0 0);
   --primary: oklch(0.208 0.04 265.727);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.895);
@@ -115,7 +117,8 @@
   /* Texto de error sobre --background: 6.4:1 (claro) y 6.9:1 (oscuro), WCAG AA (D-24). --destructive no
      llega a 4.5:1 como texto (3.8:1 en claro, 2.0:1 en oscuro) y --destructive-foreground es para usar sobre él. */
   --destructive-text: oklch(0.505 0.213 27.518);
-  --ring: oklch(0.711 0.035 256.788);
+  /* Anillo de foco: 4.8:1 (mínimo 3:1); más oscuro que --input para que el foco se distinga del borde. */
+  --ring: oklch(0.555 0.041 257.44);
   --radius: 0.5rem;
   --sidebar-background: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.37 0.012 285.801);
@@ -142,7 +145,7 @@
   --card: oklch(0.137 0.036 258.526);
   --card-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
+  --input: oklch(0.56 0 0);
   --primary: oklch(0.984 0.003 247.858);
   --primary-foreground: oklch(0.208 0.04 265.727);
   --secondary: oklch(0.28 0.037 259.974);

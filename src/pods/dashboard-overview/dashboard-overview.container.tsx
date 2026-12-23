@@ -11,7 +11,7 @@ export async function DashboardOverviewContainer() {
   const overview = await getDashboardOverview();
   if (!overview) {
     return (
-      <p role="alert" className="rounded-md border border-destructive/50 p-4 text-sm text-destructive">
+      <p role="alert" className="rounded-md border border-destructive/50 p-4 text-sm text-destructive-text">
         No se han podido cargar las estadísticas. Vuelve a intentarlo en unos minutos.
       </p>
     );

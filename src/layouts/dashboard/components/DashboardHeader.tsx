@@ -10,7 +10,7 @@ interface DashboardHeaderProps {
 export function DashboardHeader({ title, description, action }: DashboardHeaderProps) {
   return (
     <div
-      className={cn("flex items-center justify-between", {
+      className={cn("flex flex-wrap items-center justify-between gap-4", {
         "mb-2": !description,
       })}
     >

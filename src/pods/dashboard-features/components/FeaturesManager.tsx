@@ -88,7 +88,7 @@ export function FeaturesManager({ initialFeatures, loadFailed }: FeaturesManager
       />
 
       {loadFailed && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive-text">
           {FEATURE_MESSAGES.loadFailed}
         </p>
       )}

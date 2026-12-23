@@ -102,12 +102,12 @@ export function FeaturesTable({
     <>
       <div className="flex items-center justify-between mb-4">
         <div className="relative w-full max-w-sm">
-          <Search aria-hidden="true" className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search aria-hidden="true" className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Buscar características..."
             aria-label="Buscar características"
-            className="pl-8 h-[2.2rem]"
+            className="pl-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -154,7 +154,7 @@ export function FeaturesTable({
                           autoFocus
                         />
                         {editError && (
-                          <p id={EDIT_ERROR_ID} className="mt-1 text-sm text-destructive">
+                          <p id={EDIT_ERROR_ID} className="mt-1 text-sm text-destructive-text">
                             {editError}
                           </p>
                         )}
@@ -206,7 +206,7 @@ export function FeaturesTable({
                             onClick={() => handleDeleteClick(feature.id)}
                             disabled={isPending(feature.id)}
                             aria-label={`Eliminar ${feature.name}`}
-                            className="text-destructive focus:text-destructive"
+                            className="text-destructive-text focus:text-destructive-text"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </Button>

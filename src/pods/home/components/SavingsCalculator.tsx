@@ -22,7 +22,7 @@ const DEFAULTS = {
   yearsOfUse: 5,
 }
 
-const TAB_TRIGGER_CLASS = "min-h-11 whitespace-normal text-center"
+const TAB_TRIGGER_CLASS = "whitespace-normal text-center"
 // forceMount deja los dos paneles en el HTML del servidor (y conserva lo escrito al cambiar de
 // pestaña); Radix no los oculta por sí solo, así que el inactivo se esconde con su data-state.
 const TAB_CONTENT_CLASS = "space-y-4 pt-4 data-[state=inactive]:hidden"
@@ -98,7 +98,7 @@ export function SavingsCalculator() {
               </div>
 
               <Tabs defaultValue="combustion" className="w-full">
-                <TabsList className="grid h-auto w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="combustion" className={TAB_TRIGGER_CLASS}>
                     Vehículo combustión
                   </TabsTrigger>

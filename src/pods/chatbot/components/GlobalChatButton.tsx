@@ -48,7 +48,7 @@ export default function GlobalChatButton() {
               <Button
                 ref={buttonRef}
                 size="icon"
-                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full size-11 shadow-lg"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-lg"
                 onClick={() => setIsChatOpen(true)}
                 onPointerEnter={preloadChatPopup}
                 onPointerDown={preloadChatPopup}
