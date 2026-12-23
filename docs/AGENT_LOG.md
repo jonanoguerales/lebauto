@@ -506,4 +506,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-36 nuevo, AC-20 a AC-31) · directrices D-20 a D-26, D-28, D-31
 - Vuelta 1 · Develop: menú móvil modal con `inert` y Escape, `useReturnFocus` común en `Dialog`/`AlertDialog`, foco en `InputTags`, `--destructive` a 5,89:1, cinco `ui/` sin uso borrados, `/gestion-de-venta` sin scroll a 320 px · Testing: FAIL (D-33/AC-36: en WebKit con ratón el foco vuelve a `<main>` y no al botón; D-31: `currentOpener` sin tests)
 - Vuelta 2 · Develop: `currentOpener` corregido y con tests, `aria-disabled` al guardar, «Eliminar» de confirmación en rojo · Testing: PASS (WebKit real con ratón nativo)
-- Commit: pendiente
+- Commit: ce63ed2
