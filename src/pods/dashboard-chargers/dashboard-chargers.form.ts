@@ -1,3 +1,4 @@
+import { formatDecimalInput } from "@/common/helpers/decimal-input";
 import type { ChargerFormInput, ChargerFormValues } from "./dashboard-chargers.schema";
 import type { Charger } from "./dashboard-chargers.vm";
 
@@ -7,17 +8,17 @@ export function getChargerFormDefaults(charger: Charger | null): ChargerFormInpu
     return {
       name: "",
       brand: undefined,
-      power_kw: 7.4,
+      power_kw: "7,4",
       connector_type: "Tipo 2",
-      price_eur: 0,
-      installation_cost_eur: undefined,
+      price_eur: "0",
+      installation_cost_eur: "",
       features: [],
       description: undefined,
       image_url: undefined,
       category: "home",
-      efficiency: undefined,
+      efficiency: "",
       dimensions: undefined,
-      weight_kg: undefined,
+      weight_kg: "",
       warranty_years: undefined,
       compatibility_notes: undefined,
     };
@@ -27,17 +28,17 @@ export function getChargerFormDefaults(charger: Charger | null): ChargerFormInpu
     id: charger.id,
     name: charger.name || "",
     brand: charger.brand || undefined,
-    power_kw: charger.power_kw || 0,
+    power_kw: formatDecimalInput(charger.power_kw || 0),
     connector_type: charger.connector_type || "",
-    price_eur: charger.price_eur || 0,
-    installation_cost_eur: charger.installation_cost_eur ?? undefined,
+    price_eur: formatDecimalInput(charger.price_eur || 0),
+    installation_cost_eur: formatDecimalInput(charger.installation_cost_eur),
     features: charger.features || [],
     description: charger.description || undefined,
     image_url: charger.image_url || undefined,
     category: charger.category || "home",
-    efficiency: charger.efficiency ?? undefined,
+    efficiency: formatDecimalInput(charger.efficiency),
     dimensions: charger.dimensions || undefined,
-    weight_kg: charger.weight_kg ?? undefined,
+    weight_kg: formatDecimalInput(charger.weight_kg),
     warranty_years: charger.warranty_years ?? undefined,
     compatibility_notes: charger.compatibility_notes || undefined,
   };

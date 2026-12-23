@@ -5,7 +5,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/common/components/ui/form";
-import { Input } from "@/common/components/ui/input";
+import { DecimalInput } from "@/common/components/DecimalInput";
 import type { ChargerFormSectionProps } from "./charger-form.types";
 
 // Precio y coste de instalación (opcional).
@@ -19,7 +19,7 @@ export function PricingSection({ control }: ChargerFormSectionProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Precio (€) <span aria-hidden="true">*</span></FormLabel>
-              <FormControl><Input type="number" step="0.01" placeholder="Ej: 699.99" required {...field} /></FormControl>
+              <FormControl><DecimalInput placeholder="Ej: 699,99" required {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -31,13 +31,7 @@ export function PricingSection({ control }: ChargerFormSectionProps) {
             <FormItem>
               <FormLabel>Coste Instalación (€) (Opcional)</FormLabel>
               <FormControl>
-                <Input 
-                  type="number" 
-                  step="0.01" 
-                  placeholder="Ej: 350" 
-                  value={field.value === undefined ? '' : field.value}
-                  onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))} 
-                />
+                <DecimalInput placeholder="Ej: 350" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

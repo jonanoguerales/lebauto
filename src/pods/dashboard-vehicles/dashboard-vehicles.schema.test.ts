@@ -157,7 +157,7 @@ describe("datos técnicos del vehículo (AC-9, T-22g4)", () => {
   });
 
   it("lo que no es un número da un mensaje en español, no se guarda como vacío", () => {
-    for (const value of ["abc", "4694 mm", "1e3", "1.234,5", "0x10"]) {
+    for (const value of ["abc", "4694 mm", "1e3", "1.234,5", "1.234", "0x10"]) {
       expect(errorsOf({ ...valid, length_mm: value })).toEqual({ length_mm: "Escribe solo el número, sin unidades ni puntos de miles" });
     }
   });
@@ -187,16 +187,6 @@ describe("datos técnicos del vehículo (AC-9, T-22g4)", () => {
     expect(updateVehicleSchema.parse({ ...valid, id, fuel: "Eléctrico", fuel_tank_liters: 60 })).toMatchObject({ id, fuel_tank_liters: null });
   });
 
-  it("batería y carga ocultas no bloquean el envío: lo no válido se descarta y lo válido se conserva", () => {
-    const hidden = { electric_range: -1, battery_capacity: 75, charging_time: 10_000, charging_port: "a".repeat(41), fast_charge: true };
-    const parsed = parse({ ...hidden, fuel: "Gasolina" });
-    expect(parsed).toMatchObject({ battery_capacity: 75, fast_charge: true });
-    for (const field of ["electric_range", "charging_time", "charging_port"] as const) expect(parsed[field]).toBeUndefined();
-    for (const fuel of ["Eléctrico", "Híbrido enchufable"]) {
-      expect(Object.keys(errorsOf({ ...valid, ...hidden, fuel }))).toEqual(["electric_range", "charging_time", "charging_port"]);
-    }
-  });
-
   it("la cuota mensual no es un campo: el esquema la descarta", () => {
     expect(vehicleSchema.parse({ ...valid, monthly_price: 1 })).not.toHaveProperty("monthly_price");
   });
@@ -204,6 +194,53 @@ describe("datos técnicos del vehículo (AC-9, T-22g4)", () => {
   it("el precio más alto admitido da una cuota que cabe en numeric(10, 2)", () => {
     expect(errorsOf({ ...valid, price: 1_000_000_000 })).toEqual({ price: "El precio es demasiado alto" });
     expect(getMonthlyPayment(parse({ price: 999_999_999 }))).toBeLessThan(100_000_000);
+  });
+});
+
+// T-22g5 · AC-9 (Dashboard): sin batería que cargar no hay datos eléctricos.
+describe("datos eléctricos del vehículo (AC-9, T-22g5)", () => {
+  const electric = { electric_range: 600, battery_capacity: "75,5", charging_time: "8.5", charging_port: "CCS", fast_charge: true };
+  const saved = { electric_range: 600, battery_capacity: 75.5, charging_time: 8.5, charging_port: "CCS", fast_charge: true };
+  const cleared = { electric_range: null, battery_capacity: null, charging_time: null, charging_port: null, fast_charge: false };
+  const id = "3f1c7a52-8a43-4b8e-9d2f-0c6b1e2a4d5f";
+
+  it.each(["Gasolina", "Diésel", "Híbrido", "Gas licuado (GLP)", "Gas natural (GNC)", "Otros", " Gasolina "])(
+    "%s: se vacían en el alta y en la edición, sean válidos o no",
+    (fuel) => {
+      expect(vehicleSchema.parse({ ...valid, ...electric, fuel })).toMatchObject(cleared);
+      const invalid = { electric_range: -1, battery_capacity: "abc", charging_time: 10_000, charging_port: "a".repeat(41), fast_charge: "x" };
+      expect(updateVehicleSchema.parse({ ...valid, ...invalid, id, fuel })).toMatchObject({ id, ...cleared });
+    },
+  );
+
+  it.each(["Eléctrico", "Híbrido enchufable", " Eléctrico ", "eléctrico", "Ele\u0301ctrico"])("%s: se conservan", (fuel) => {
+    expect(vehicleSchema.parse({ ...valid, ...electric, fuel })).toMatchObject(saved);
+  });
+
+  it("lo que valida el diálogo vuelve a pasar igual por la acción", () => {
+    const first = vehicleSchema.parse({ ...valid, ...electric, fuel: "Gasolina" });
+    expect(vehicleSchema.parse(first)).toEqual(first);
+  });
+
+  it("un eléctrico escrito con espacios tampoco tiene depósito", () => {
+    expect(vehicleSchema.parse({ ...valid, fuel: " Eléctrico ", fuel_tank_liters: 60 })).toMatchObject({ fuel: "Eléctrico", fuel_tank_liters: null });
+  });
+
+  it("en un eléctrico lo no válido da su mensaje, y vacío se sigue guardando como 0", () => {
+    const fuel = "Eléctrico";
+    expect(errorsOf({ ...valid, fuel, battery_capacity: "75 kWh", charging_time: "1.200" })).toEqual({
+      battery_capacity: "Escribe solo el número, sin unidades ni puntos de miles",
+      charging_time: "Escribe solo el número, sin unidades ni puntos de miles",
+    });
+    expect(errorsOf({ ...valid, fuel, battery_capacity: "77,45", charging_time: "-1" })).toEqual({
+      battery_capacity: "Usa un decimal como máximo",
+      charging_time: "No puede ser negativo",
+    });
+    expect(vehicleSchema.parse({ ...valid, fuel, battery_capacity: "", charging_time: "" })).toMatchObject({ battery_capacity: 0, charging_time: 0 });
+  });
+
+  it("un combustible que no es texto da error, no una excepción", () => {
+    expect(vehicleSchema.safeParse({ ...valid, fuel: 5 }).success).toBe(false);
   });
 });
 

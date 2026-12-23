@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DECIMAL_FORMAT_MESSAGE, parseDecimalInput } from "@/common/helpers/decimal-input";
 import { CHARGER_IMAGE_MAX_BYTES, CHARGER_IMAGE_TYPES } from "./dashboard-chargers.storage";
 
 // Los campos numéricos opcionales llegan como "" (o null) desde el formulario: se tratan como vacíos.
@@ -9,6 +10,13 @@ const emptyAsUndefined = <T extends z.ZodType>(schema: T) =>
     (val: unknown) => (val === "" || val === null ? undefined : val),
     schema,
   );
+
+// Cantidades con decimales (coma o punto). Vacía, una obligatoria es 0 (y da su mensaje) y una opcional, no informada.
+type DecimalField = string | number | null | undefined;
+const requiredDecimal = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value: DecimalField) => parseDecimalInput(value, 0), schema);
+const optionalDecimal = (schema: z.ZodNumber) =>
+  z.preprocess((value: DecimalField) => parseDecimalInput(value, undefined) ?? undefined, schema.optional()).optional();
 
 // Mismo límite que el `check (char_length(name) between 3 and 120)` de la tabla chargers (0001_schema.sql).
 export const CHARGER_NAME_MAX_LENGTH = 120;
@@ -21,12 +29,10 @@ export const chargerSchema = z.object({
     .min(3, "El nombre debe tener al menos 3 caracteres.")
     .max(CHARGER_NAME_MAX_LENGTH, `El nombre no puede superar los ${CHARGER_NAME_MAX_LENGTH} caracteres.`),
   brand: z.string().optional(),
-  power_kw: z.coerce.number<number>().positive("La potencia debe ser un número positivo."),
+  power_kw: requiredDecimal(z.number(DECIMAL_FORMAT_MESSAGE).positive("La potencia debe ser un número positivo.")),
   connector_type: z.string().min(1, "El tipo de conector es obligatorio."),
-  price_eur: z.coerce.number<number>().positive("El precio debe ser un número positivo."),
-  installation_cost_eur: emptyAsUndefined(
-    z.coerce.number<number>().nonnegative("El coste de instalación no puede ser negativo.").optional()
-  ),
+  price_eur: requiredDecimal(z.number(DECIMAL_FORMAT_MESSAGE).positive("El precio debe ser un número positivo.")),
+  installation_cost_eur: optionalDecimal(z.number(DECIMAL_FORMAT_MESSAGE).nonnegative("El coste de instalación no puede ser negativo.")),
   features: z.array(z.string()).optional().default([]),
   description: z.string().optional(),
   // URL http(s) (Storage) o ruta interna de `public/` («/cargadores/…», como los cargadores ya guardados, que
@@ -43,13 +49,11 @@ export const chargerSchema = z.object({
     error: (issue) =>
       issue.input === undefined ? "La categoría es obligatoria." : undefined,
   }),
-  efficiency: emptyAsUndefined(
-    z.coerce.number<number>().min(0).max(100, "La eficiencia debe estar entre 0 y 100.").optional()
+  efficiency: optionalDecimal(
+    z.number(DECIMAL_FORMAT_MESSAGE).min(0, "La eficiencia debe estar entre 0 y 100.").max(100, "La eficiencia debe estar entre 0 y 100."),
   ),
   dimensions: z.string().optional(),
-  weight_kg: emptyAsUndefined(
-    z.coerce.number<number>().nonnegative("El peso no puede ser negativo.").optional()
-  ),
+  weight_kg: optionalDecimal(z.number(DECIMAL_FORMAT_MESSAGE).nonnegative("El peso no puede ser negativo.")),
   warranty_years: emptyAsUndefined(
     z.coerce.number<number>().int("Los años de garantía deben ser un número entero.").nonnegative("Los años de garantía no pueden ser negativos.").optional()
   ),

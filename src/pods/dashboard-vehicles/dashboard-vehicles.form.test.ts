@@ -133,6 +133,19 @@ describe("valores del formulario de vehículos (T-12e AC-24)", () => {
     expect(vehicleSchema.parse(defaults)).toMatchObject({ price: 20000.5, finance_price: 0 });
   });
 
+  it("los decimales eléctricos salen con coma y se guardan igual (AC-24, T-22g5)", () => {
+    const defaults = getVehicleFormDefaults({ ...car, batteryCapacity: 75.5, chargingTime: undefined });
+    expect(defaults).toMatchObject({ battery_capacity: "75,5", charging_time: "0" });
+    expect(vehicleSchema.parse(defaults)).toMatchObject({ battery_capacity: 75.5, charging_time: 0 });
+  });
+
+  it("al pasar de eléctrico a gasolina la fila optimista pierde los datos eléctricos (AC-9, T-22g5)", () => {
+    const data = vehicleSchema.parse({ ...getVehicleFormDefaults(car), fuel: "Gasolina" });
+    const row = toOptimisticVehicle(data, "v1", car);
+    for (const field of ["electricRange", "batteryCapacity", "chargingTime", "chargingPort"] as const) expect(row[field]).toBeUndefined();
+    expect(row.fastCharge).toBe(false);
+  });
+
   it("la fila optimista lleva la cuota calculada, no la que tenía el coche (AC-9, T-22g4)", () => {
     const data = vehicleSchema.parse({ ...getVehicleFormDefaults(car), finance_price: 30900 });
     expect(toOptimisticVehicle(data, "v1", car).monthlyPrice).toBe(393);
@@ -141,6 +154,7 @@ describe("valores del formulario de vehículos (T-12e AC-24)", () => {
   it("solo eléctricos e híbridos enchufables muestran los campos de batería y carga", () => {
     expect(hasElectricFields("Eléctrico")).toBe(true);
     expect(hasElectricFields("Híbrido enchufable")).toBe(true);
+    expect(hasElectricFields(" híbrido enchufable ")).toBe(true);
     expect(hasElectricFields("Híbrido")).toBe(false);
     expect(hasElectricFields("")).toBe(false);
     expect(hasElectricFields(undefined)).toBe(false);

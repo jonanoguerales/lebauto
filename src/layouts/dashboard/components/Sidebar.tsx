@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/common/helpers/cn"
 import { LayoutDashboard, Car, Menu, X, ListTodo, Zap } from "lucide-react" 
 import { Button } from "@/common/components/ui/button"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 const navItems: { title: string; href: Route; icon: typeof LayoutDashboard }[] = [
   {
@@ -36,26 +36,39 @@ const navItems: { title: string; href: Route; icon: typeof LayoutDashboard }[] =
 export function Sidebar({ account }: { account: React.ReactNode }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  // El enlace pulsado se oculta con el menú: el foco vuelve al botón. En escritorio el botón no se ve y no hace nada.
+  const closeMenu = () => {
+    setIsOpen(false)
+    toggleRef.current?.focus()
+  }
 
   return (
     <>
       <div className="fixed top-0 left-0 z-40 w-full bg-background md:hidden flex items-center justify-between p-4 border-b">
         <div className="font-bold text-xl">Lebauto</div>
         <Button
+          ref={toggleRef}
+          type="button"
           variant="ghost"
           size="icon"
           aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={isOpen}
+          aria-controls="dashboard-menu"
           onClick={() => setIsOpen(!isOpen)}
         >
           {isOpen ? <X /> : <Menu />}
         </Button>
       </div>
 
+      {/* Cerrado en móvil, `invisible` lo saca del tabulador y del lector de pantalla. `visibility` entra en la transición
+          para que se vea hasta que termina de salir; sin movimiento, el cambio es inmediato. */}
       <div
+        id="dashboard-menu"
         className={cn(
-          "fixed inset-0 z-30 bg-background transform transition-transform duration-300 ease-in-out md:translate-x-0 md:static md:w-64 md:h-screen md:border-r",
-          isOpen ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-0 z-30 bg-background motion-safe:transition-[translate,visibility] motion-safe:duration-300 ease-in-out md:visible md:translate-x-0 md:static md:w-64 md:h-screen md:border-r",
+          isOpen ? "translate-x-0" : "invisible -translate-x-full",
         )}
       >
         <div className="flex flex-col h-full pt-16 md:pt-0">
@@ -68,7 +81,7 @@ export function Sidebar({ account }: { account: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setIsOpen(false)} 
+                onClick={closeMenu}
                 className={cn(
                   "flex items-center gap-3 min-h-11 rounded-lg px-3 py-2 text-sm transition-colors",
                   pathname === item.href ? "bg-primary text-primary-foreground" : "hover:bg-muted",

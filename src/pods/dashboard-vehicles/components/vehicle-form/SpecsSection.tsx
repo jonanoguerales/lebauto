@@ -9,7 +9,7 @@ import {
 } from "@/common/components/ui/form";
 import { Input } from "@/common/components/ui/input";
 import { getConsumptionUnit } from "@/common/helpers/consumption-unit";
-import { hasFuelTank } from "../../dashboard-vehicles.schema";
+import { hasFuelTank } from "../../dashboard-vehicles.form";
 import { CONSUMPTION_CYCLES } from "../../dashboard-vehicles.vm";
 import type { VehicleFormSectionProps } from "./vehicle-form.types";
 

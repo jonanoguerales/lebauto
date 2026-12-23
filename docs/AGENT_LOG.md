@@ -476,3 +476,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: botones, campos, selects, pestañas, menús y cabeceras de `ui/` a 44 px (casilla y cerrar aviso con área ampliada); `--input` separado de `--border` (1,26 → 3,64 en claro, 1,32 → 4,28 en oscuro) y `--ring` más oscuro; `FormControl` sin ids rotos; precios de vehículos con coma o punto; skeletons y cabeceras del dashboard ajustados a 375 px; fuera `embla-carousel-react` y `ui/carousel.tsx` · Testing: PASS (pruebas de impacto a ±21 px, sin solapes; CLS igual)
 - Fallos heredados encontrados por Testing: no se pueden editar características; cerrar un aviso cierra el diálogo → PENDIENTES
 - Commit: 20d36c2
+
+## T-22g5 · Dashboard: características editables, datos eléctricos, decimales y menú móvil
+- Spec: specs/001-lebauto.md (AC-9 mejora T-22g, AC-23 a AC-26) · directrices D-03, D-12, D-20, D-21, D-26, D-31
+- Vuelta 1 · Develop: botones con `key` propia en `FeatureTable` (el lápiz ya no envía el formulario) y foco que va y vuelve; un coche no enchufable guarda sin datos eléctricos; `DecimalInput` y `parseDecimalInput` comunes; menú móvil cerrado con `visibility: hidden`; `InputTags` asociado a su etiqueta y error · Testing: PASS con build real y React Compiler (doble clic en el lápiz → PENDIENTES)
+- Con esto T-22g queda completa (T-22g1 a T-22g5)
+- Commit: pendiente

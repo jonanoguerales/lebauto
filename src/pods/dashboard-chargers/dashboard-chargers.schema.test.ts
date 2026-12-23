@@ -55,6 +55,38 @@ describe("chargerSchema (AC-8 · Zod 4)", () => {
     expect(messages).toContain("Debe ser una URL válida.");
   });
 
+  // T-22g5 · AC-25: coma o punto, sin convertir «7,4» en 74 ni «1.200» en 1,2.
+  it("los decimales admiten coma o punto (T-22g5)", () => {
+    for (const [text, value] of [["7,4", 7.4], ["7.4", 7.4], [" 12,55 ", 12.55]] as const) {
+      const all = { power_kw: text, price_eur: text, installation_cost_eur: text, efficiency: text, weight_kg: text };
+      expect(chargerSchema.parse({ ...validCharger, ...all })).toMatchObject({
+        power_kw: value, price_eur: value, installation_cost_eur: value, efficiency: value, weight_kg: value,
+      });
+    }
+  });
+
+  it("lo que no es un número da un mensaje en español junto a su campo (T-22g5)", () => {
+    const fields = ["power_kw", "price_eur", "installation_cost_eur", "efficiency", "weight_kg"];
+    for (const text of ["1.200", "7,4 kW", "7,455"]) {
+      const result = chargerSchema.safeParse({ ...validCharger, ...Object.fromEntries(fields.map((field) => [field, text])) });
+      expect(result.error?.issues.map((issue) => [issue.path[0], issue.message])).toEqual(
+        fields.map((field) => [field, "Escribe solo el número, sin puntos de miles y con dos decimales como máximo"]),
+      );
+    }
+  });
+
+  it("vacíos o fuera de rango conservan su mensaje; la eficiencia negativa, en español (T-22g5)", () => {
+    const messages = (input: object) => chargerSchema.safeParse({ ...validCharger, ...input }).error?.issues.map((issue) => issue.message);
+    expect(messages({ power_kw: "", price_eur: "0" })).toEqual([
+      "La potencia debe ser un número positivo.",
+      "El precio debe ser un número positivo.",
+    ]);
+    expect(messages({ efficiency: "-1", weight_kg: "-1" })).toEqual([
+      "La eficiencia debe estar entre 0 y 100.",
+      "El peso no puede ser negativo.",
+    ]);
+  });
+
   it("mantiene el mensaje de categoría obligatoria", () => {
     const result = chargerSchema.safeParse({ ...validCharger, category: undefined });
     expect(result.error?.issues[0]?.message).toBe("La categoría es obligatoria.");

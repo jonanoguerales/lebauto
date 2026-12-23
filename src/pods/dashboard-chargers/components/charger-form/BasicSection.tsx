@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/common/components/ui/select";
+import { DecimalInput } from "@/common/components/DecimalInput";
 import { Input } from "@/common/components/ui/input";
 import { CHARGER_NAME_MAX_LENGTH } from "../../dashboard-chargers.schema";
 import type { ChargerFormSectionProps } from "./charger-form.types";
@@ -54,7 +55,7 @@ export function BasicSection({ control }: ChargerFormSectionProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Potencia (kW) <span aria-hidden="true">*</span></FormLabel>
-              <FormControl><Input type="number" step="0.1" placeholder="Ej: 7.4" required {...field} /></FormControl>
+              <FormControl><DecimalInput placeholder="Ej: 7,4" required {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}

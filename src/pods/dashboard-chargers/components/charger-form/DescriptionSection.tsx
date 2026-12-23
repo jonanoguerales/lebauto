@@ -22,7 +22,9 @@ export function DescriptionSection({ control }: ChargerFormSectionProps) {
             <FormLabel>Características</FormLabel>
             <FormControl>
               <InputTags
-                value={field.value || []} 
+                ref={field.ref}
+                onBlur={field.onBlur}
+                value={field.value || []}
                 onChange={field.onChange}
                 placeholder="Añade características y presiona Enter"
               />

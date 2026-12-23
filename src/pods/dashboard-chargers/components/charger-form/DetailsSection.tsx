@@ -5,6 +5,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/common/components/ui/form";
+import { DecimalInput } from "@/common/components/DecimalInput";
 import { Input } from "@/common/components/ui/input";
 import { Textarea } from "@/common/components/ui/textarea";
 import type { ChargerFormSectionProps } from "./charger-form.types";
@@ -22,13 +23,7 @@ export function DetailsSection({ control }: ChargerFormSectionProps) {
             <FormItem>
               <FormLabel>Eficiencia (%)</FormLabel>
               <FormControl>
-                  <Input 
-                      type="number" 
-                      step="0.1" 
-                      placeholder="Ej: 95" 
-                      value={field.value === undefined ? '' : field.value}
-                      onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))} 
-                  />
+                  <DecimalInput placeholder="Ej: 95" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -52,13 +47,7 @@ export function DetailsSection({ control }: ChargerFormSectionProps) {
             <FormItem>
               <FormLabel>Peso (kg)</FormLabel>
               <FormControl>
-                  <Input 
-                      type="number" 
-                      step="0.1" 
-                      placeholder="Ej: 5.5" 
-                      value={field.value === undefined ? '' : field.value}
-                      onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))} 
-                  />
+                  <DecimalInput placeholder="Ej: 5,5" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

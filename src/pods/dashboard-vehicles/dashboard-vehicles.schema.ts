@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { DECIMAL_FORMAT_MESSAGE, parseDecimalInput } from "@/common/helpers/decimal-input";
 import { featureNameSchema } from "@/core/features/feature-name";
-import { hasElectricFields, parsePrice } from "./dashboard-vehicles.form";
+import { hasElectricFields, hasFuelTank } from "./dashboard-vehicles.form";
 import { CAR_IMAGE_MAX_BYTES, CAR_IMAGE_TYPES } from "./dashboard-vehicles.storage";
 import { CONSUMPTION_CYCLES } from "./dashboard-vehicles.vm";
 
@@ -21,10 +22,11 @@ const MAX_INTEGER = 2_147_483_647;
 // Más bajo que numeric(12, 2) para que la cuota que se calcula a partir del precio quepa en monthly_price, numeric(10, 2).
 const MAX_PRICE = 999_999_999;
 
-const PRICE_FORMAT = "Escribe solo el número, sin puntos de miles y con dos decimales como máximo";
 const price = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((value: string | number | undefined) => parsePrice(value), schema);
+  z.preprocess((value: string | number | undefined) => parseDecimalInput(value, 0), schema);
 
+const SPEC_FORMAT = "Escribe solo el número, sin unidades ni puntos de miles";
+const ONE_DECIMAL = "Usa un decimal como máximo";
 const formatLimit = (value: number) => new Intl.NumberFormat("es-ES").format(value);
 /**
  * Dato técnico opcional. Vacío = null (z.coerce.number convertiría "" en 0) y un 0 escrito es un dato. El campo es de
@@ -32,19 +34,27 @@ const formatLimit = (value: number) => new Intl.NumberFormat("es-ES").format(val
  */
 const spec = (min: number, max: number, { decimal = false } = {}) => {
   const range = `Debe estar entre ${formatLimit(min)} y ${formatLimit(max)}`;
-  const number = z.number("Escribe solo el número, sin unidades ni puntos de miles").min(min, range).max(max, range);
+  const number = z.number(SPEC_FORMAT).min(min, range).max(max, range);
   return z
     .preprocess(
-      (value: string | number | null | undefined) => {
-        if (typeof value !== "string") return value;
-        const text = value.trim();
-        if (text === "") return null;
-        return /^-?\d+([.,]\d+)?$/.test(text) ? Number(text.replace(",", ".")) : text;
-      },
-      (decimal ? number.multipleOf(0.1, "Usa un decimal como máximo") : number.int("Debe ser un número entero")).nullable(),
+      (value: string | number | null | undefined) => parseDecimalInput(value, null),
+      (decimal ? number.multipleOf(0.1, ONE_DECIMAL) : number.int("Debe ser un número entero")).nullable(),
     )
     .optional();
 };
+// Batería y tiempo de carga: un decimal, como numeric(5, 1). Vacío es 0, como hasta ahora; null, si el coche no se enchufa.
+const electricAmount = () =>
+  z
+    .preprocess(
+      (value: string | number | null | undefined) => parseDecimalInput(value, 0),
+      z
+        .number(SPEC_FORMAT)
+        .nonnegative("No puede ser negativo")
+        .max(9_999.9, "El valor es demasiado alto")
+        .multipleOf(0.1, ONE_DECIMAL)
+        .nullable(),
+    )
+    .optional();
 const units = (label: string) =>
   z.coerce.number<number>().int("Debe ser un número entero").min(1, `El número de ${label} debe ser al menos 1`).max(9, `Máximo 9 ${label}`);
 
@@ -54,7 +64,7 @@ export const vehicleFields = z.object({
   variant: text(80),
   condition: requiredText(30, "El estado es obligatorio"),
   // Mínimo 0,01: numeric(12, 2) redondearía un precio menor a 0 y violaría el CHECK price > 0.
-  price: price(z.number(PRICE_FORMAT).min(0.01, "El precio debe ser mayor a 0").max(MAX_PRICE, "El precio es demasiado alto")),
+  price: price(z.number(DECIMAL_FORMAT_MESSAGE).min(0.01, "El precio debe ser mayor a 0").max(MAX_PRICE, "El precio es demasiado alto")),
   location: text(80),
   // El año máximo (el siguiente al actual) se calcula al validar, no al cargar el módulo.
   year: z.coerce
@@ -77,11 +87,11 @@ export const vehicleFields = z.object({
   color: requiredText(40, "El color es obligatorio"),
   doors: units("puertas"),
   seats: units("asientos"),
-  electric_range: amount(MAX_INTEGER, true),
-  battery_capacity: amount(9_999.9),
-  charging_time: amount(9_999.9),
+  electric_range: amount(MAX_INTEGER, true).nullable(),
+  battery_capacity: electricAmount(),
+  charging_time: electricAmount(),
   fast_charge: z.boolean().optional(),
-  charging_port: text(40),
+  charging_port: text(40).nullable(),
   length_mm: spec(1500, 10_000),
   width_mm: spec(1000, 3000),
   height_mm: spec(800, 4000),
@@ -102,37 +112,31 @@ export const vehicleFields = z.object({
   iva_deductible: z.boolean().optional(),
   // Sin monthly_price: la cuota no se escribe, se calcula al guardar (AC-9).
   finance_price: price(
-    z.number(PRICE_FORMAT).nonnegative("No puede ser negativo").max(MAX_PRICE, "El valor es demasiado alto").optional(),
+    z.number(DECIMAL_FORMAT_MESSAGE).nonnegative("No puede ser negativo").max(MAX_PRICE, "El valor es demasiado alto").optional(),
   ).optional(),
   description: text(5000),
 });
 
-const ELECTRIC_FIELDS = ["electric_range", "battery_capacity", "charging_time", "charging_port"] as const;
+const NO_ELECTRIC_DATA = {
+  electric_range: null, battery_capacity: null, charging_time: null, charging_port: null, fast_charge: false,
+};
 
-// Los campos que el formulario oculta según el combustible no pueden bloquear el envío con un error que no se ve. El
-// depósito de un eléctrico se vacía siempre; de batería y carga solo se descarta lo no válido, lo demás se guarda igual.
-const withoutHiddenErrors = <T extends z.ZodType>(schema: T) =>
+// Lo que el formulario oculta según el combustible se vacía al guardar (AC-9): el depósito de un eléctrico y los datos
+// eléctricos de un coche que no se enchufa. Así tampoco bloquean el envío con un error que no se ve.
+const withoutHiddenFields = <T extends z.ZodType>(schema: T) =>
   z.preprocess((input: z.input<T>) => {
     if (typeof input !== "object" || input === null) return input;
-    const values = { ...input } as Record<string, unknown>;
-    const fuel = values.fuel as string | undefined;
-    if (!hasFuelTank(fuel)) values.fuel_tank_liters = null;
-    if (!hasElectricFields(fuel)) {
-      for (const field of ELECTRIC_FIELDS) {
-        if (!vehicleFields.shape[field].safeParse(values[field]).success) values[field] = undefined;
-      }
-    }
-    return values;
+    const { fuel } = input as { fuel?: unknown };
+    return {
+      ...input,
+      ...(!hasFuelTank(fuel) && { fuel_tank_liters: null }),
+      ...(!hasElectricFields(fuel) && NO_ELECTRIC_DATA),
+    };
   }, schema);
 
 export const vehicleIdSchema = z.uuid();
-export const vehicleSchema = withoutHiddenErrors(vehicleFields);
-export const updateVehicleSchema = withoutHiddenErrors(vehicleFields.extend({ id: vehicleIdSchema }));
-
-/** Todos llevan depósito menos los eléctricos; decide también si el formulario enseña el campo. */
-export function hasFuelTank(fuel: string | undefined): boolean {
-  return fuel !== "Eléctrico";
-}
+export const vehicleSchema = withoutHiddenFields(vehicleFields);
+export const updateVehicleSchema = withoutHiddenFields(vehicleFields.extend({ id: vehicleIdSchema }));
 
 // Imagen que se va a subir: los mismos tipos y tamaño que el bucket. Lo comprueban el diálogo y la acción que firma.
 export const carImageFileSchema = z.object({

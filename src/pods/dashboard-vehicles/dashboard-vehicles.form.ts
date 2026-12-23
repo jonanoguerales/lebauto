@@ -1,3 +1,4 @@
+import { formatDecimalInput, parseDecimalInput } from "@/common/helpers/decimal-input";
 import {
   calculateMonthlyPayment,
   CARD_FINANCING_MONTHS,
@@ -29,8 +30,8 @@ function getEmptyVehicleFormValues(): VehicleFormInput {
     doors: 5,
     seats: 5,
     electric_range: 0,
-    battery_capacity: 0,
-    charging_time: 0,
+    battery_capacity: "0",
+    charging_time: "0",
     fast_charge: false,
     charging_port: "",
     iva_deductible: false,
@@ -50,9 +51,6 @@ function getEmptyVehicleFormValues(): VehicleFormInput {
   };
 }
 
-// Los precios y los datos técnicos se escriben en campos de texto: coma decimal, y vacío (no 0) si no hay dato.
-const toText = (value: number | undefined) => (value === undefined ? "" : String(value).replace(".", ","));
-
 /** Valores con los que se monta el formulario: los del coche que se edita o los de uno nuevo. */
 export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
   if (!vehicle) return getEmptyVehicleFormValues();
@@ -62,7 +60,7 @@ export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
     model: vehicle.model || "",
     variant: vehicle.variant || "",
     condition: vehicle.condition || "Seminuevo",
-    price: toText(vehicle.price || 0),
+    price: formatDecimalInput(vehicle.price || 0),
     location: vehicle.location || "",
     year: vehicle.year || new Date().getFullYear(),
     mileage: vehicle.mileage || 0,
@@ -77,36 +75,25 @@ export function getVehicleFormDefaults(vehicle: Car | null): VehicleFormInput {
     doors: vehicle.doors || 5,
     seats: vehicle.seats || 5,
     electric_range: vehicle.electricRange || 0,
-    battery_capacity: vehicle.batteryCapacity || 0,
-    charging_time: vehicle.chargingTime || 0,
+    battery_capacity: formatDecimalInput(vehicle.batteryCapacity || 0),
+    charging_time: formatDecimalInput(vehicle.chargingTime || 0),
     fast_charge: vehicle.fastCharge || false,
     charging_port: vehicle.chargingPort || "",
     iva_deductible: vehicle.ivaDeductible || false,
-    finance_price: toText(vehicle.financePrice || 0),
+    finance_price: formatDecimalInput(vehicle.financePrice || 0),
     description: vehicle.description || "",
-    length_mm: toText(vehicle.lengthMm),
-    width_mm: toText(vehicle.widthMm),
-    height_mm: toText(vehicle.heightMm),
-    weight_kg: toText(vehicle.weightKg),
-    trunk_liters: toText(vehicle.trunkLiters),
-    fuel_tank_liters: toText(vehicle.fuelTankLiters),
-    top_speed_kmh: toText(vehicle.topSpeedKmh),
-    acceleration_0_100: toText(vehicle.acceleration0To100),
-    consumption_combined: toText(vehicle.consumptionCombined),
-    co2_g_km: toText(vehicle.co2GKm),
+    length_mm: formatDecimalInput(vehicle.lengthMm),
+    width_mm: formatDecimalInput(vehicle.widthMm),
+    height_mm: formatDecimalInput(vehicle.heightMm),
+    weight_kg: formatDecimalInput(vehicle.weightKg),
+    trunk_liters: formatDecimalInput(vehicle.trunkLiters),
+    fuel_tank_liters: formatDecimalInput(vehicle.fuelTankLiters),
+    top_speed_kmh: formatDecimalInput(vehicle.topSpeedKmh),
+    acceleration_0_100: formatDecimalInput(vehicle.acceleration0To100),
+    consumption_combined: formatDecimalInput(vehicle.consumptionCombined),
+    co2_g_km: formatDecimalInput(vehicle.co2GKm),
     consumption_cycle: vehicle.consumptionCycle ?? "",
   };
-}
-
-/**
- * Precio escrito a mano: coma o punto decimal y como mucho dos decimales, así que «20.000» no se toma por 20 €. Vacío
- * es 0, como hasta ahora; lo que no es un precio se queda como texto y el esquema da su mensaje.
- */
-export function parsePrice(value: unknown): unknown {
-  if (typeof value !== "string") return value;
-  const text = value.trim();
-  if (text === "") return 0;
-  return /^-?\d+([.,]\d{0,2})?$/.test(text) ? Number(text.replace(",", ".")) : text;
 }
 
 /**
@@ -114,7 +101,7 @@ export function parsePrice(value: unknown): unknown {
  * acciones y la enseña el formulario mientras se escribe, así que admite también el texto de los campos a medias.
  */
 export function getMonthlyPayment(prices: { price: unknown; finance_price?: unknown }): number {
-  const [price, financePrice] = [prices.price, prices.finance_price].map((value) => Number(parsePrice(value)) || 0);
+  const [price, financePrice] = [prices.price, prices.finance_price].map((value) => Number(parseDecimalInput(value, 0)) || 0);
   const amount = getFinancedAmount({ price, financePrice });
   return calculateMonthlyPayment(amount, CARD_FINANCING_MONTHS);
 }
@@ -145,11 +132,11 @@ export function toOptimisticVehicle(data: VehicleFormValues, id: string, previou
     color: data.color,
     doors: data.doors,
     seats: data.seats,
-    electricRange: data.electric_range,
-    batteryCapacity: data.battery_capacity,
-    chargingTime: data.charging_time,
+    electricRange: data.electric_range ?? undefined,
+    batteryCapacity: data.battery_capacity ?? undefined,
+    chargingTime: data.charging_time ?? undefined,
     fastCharge: data.fast_charge,
-    chargingPort: data.charging_port,
+    chargingPort: data.charging_port ?? undefined,
     ivaDeductible: data.iva_deductible,
     monthlyPrice: getMonthlyPayment(data),
     financePrice: data.finance_price,
@@ -197,7 +184,16 @@ export function firstInvalidField(fields: string[]): { tab: VehicleFormTab; fiel
   return null;
 }
 
-/** Los campos de batería y carga solo se muestran para eléctricos e híbridos enchufables. */
-export function hasElectricFields(fuel: string | undefined): boolean {
-  return fuel === "Eléctrico" || fuel === "Híbrido enchufable";
+// Sin espacios alrededor, mayúsculas ni tildes descompuestas: el combustible decide qué datos se borran al guardar.
+const isFuel = (fuel: unknown, ...names: string[]) =>
+  typeof fuel === "string" && names.includes(fuel.normalize("NFC").trim().toLowerCase());
+
+/** Todos llevan depósito menos los eléctricos; decide si el formulario enseña el campo y si se guarda. */
+export function hasFuelTank(fuel: unknown): boolean {
+  return !isFuel(fuel, "eléctrico");
+}
+
+/** Batería y carga: solo eléctricos e híbridos enchufables. En los demás, ni se muestran ni se guardan. */
+export function hasElectricFields(fuel: unknown): boolean {
+  return isFuel(fuel, "eléctrico", "híbrido enchufable");
 }

@@ -111,6 +111,12 @@ describe("formulario de vehículos por secciones (T-12e AC-24)", () => {
     expect(html).toContain(">Impecable</textarea>");
   });
 
+  it("batería y tiempo de carga son campos de texto con teclado decimal (AC-24, T-22g5)", () => {
+    const html = renderForm({ ...car, batteryCapacity: 75.5 });
+    expect(html).toMatch(/<input[^>]*type="text"[^>]*inputMode="decimal"[^>]*name="battery_capacity"[^>]*value="75,5"/);
+    expect(html).toMatch(/<input[^>]*type="text"[^>]*inputMode="decimal"[^>]*name="charging_time"/);
+  });
+
   it("la unidad del consumo y el depósito dependen del combustible (AC-9, T-22g4)", () => {
     expect(renderForm(car)).not.toContain(">Depósito (l)<");
     const petrol = renderForm({ ...car, fuel: "Gasolina" });

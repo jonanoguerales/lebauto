@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/common/components/ui/select";
+import { DecimalInput } from "@/common/components/DecimalInput";
 import { Input } from "@/common/components/ui/input";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import type { VehicleFormSectionProps } from "./vehicle-form.types";
@@ -33,7 +34,7 @@ export function ElectricSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Autonomía eléctrica (km)</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Input type="number" {...field} value={field.value ?? ""} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -46,7 +47,7 @@ export function ElectricSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Capacidad de batería (kWh)</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <DecimalInput {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -62,7 +63,7 @@ export function ElectricSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Tiempo de carga (horas)</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <DecimalInput {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -76,8 +77,7 @@ export function ElectricSection({ control }: VehicleFormSectionProps) {
               <FormLabel>Tipo de conector</FormLabel>
               <Select
                 onValueChange={field.onChange}
-                defaultValue={field.value}
-                value={field.value}
+                value={field.value ?? ""}
               >
                 <FormControl>
                   <SelectTrigger ref={field.ref} onBlur={field.onBlur}>

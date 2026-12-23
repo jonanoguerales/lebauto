@@ -127,6 +127,19 @@ describe("alta y edición · guardado (AC-24, D-16, D-36)", () => {
     expect(builder.select.mock.calls[0][0]).toContain("consumption_cycle");
   });
 
+  it("sin batería que cargar, el null de los datos eléctricos llega al insert y al update (AC-9, T-22g5)", async () => {
+    const electric = { electric_range: 600, battery_capacity: 75, charging_time: 8, charging_port: "CCS", fast_charge: true };
+    const cleared = { electric_range: null, battery_capacity: null, charging_time: null, charging_port: null, fast_charge: false };
+    const builder = mockQueries({ data: row(ID), error: null }, { data: [row(ID)], error: null }, { data: [row(ID)], error: null });
+    await createCarAction({ ...values, ...electric });
+    await updateCarAction({ ...values, ...electric, id: ID });
+    await updateCarAction({ ...values, ...electric, id: ID, fuel: " Eléctrico " });
+    const sent = [builder.insert.mock.calls[0], ...builder.update.mock.calls].map(([payload]) => JSON.parse(JSON.stringify(payload)));
+    expect(sent[0]).toMatchObject(cleared);
+    expect(sent[1]).toMatchObject(cleared);
+    expect(sent[2]).toMatchObject({ ...electric, fuel: "Eléctrico" });
+  });
+
   it("la cuota se calcula en el servidor al crear y al editar; la del cliente se ignora (AC-9, T-22g4)", async () => {
     const builder = mockQueries({ data: row(ID), error: null }, { data: [row(ID)], error: null });
     await createCarAction({ ...values, price: 31900, finance_price: 30900, monthly_price: 1 } as never);

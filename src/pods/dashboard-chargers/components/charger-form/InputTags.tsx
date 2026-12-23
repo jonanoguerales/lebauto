@@ -6,13 +6,13 @@ import { Badge } from '@/common/components/ui/badge';
 import { X } from 'lucide-react';
 import { addTag } from '../../dashboard-chargers.form';
 
-interface InputTagsProps {
+// El resto de props (id, aria-*, ref…) van al campo de texto: así `FormControl` le asocia etiqueta, ayuda y error.
+interface InputTagsProps extends Omit<React.ComponentProps<typeof Input>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'onKeyDown'> {
   value: string[];
   onChange: (tags: string[]) => void;
-  placeholder?: string;
 }
 
-export function InputTags({ value = [], onChange, placeholder }: InputTagsProps) {
+export function InputTags({ value = [], onChange, placeholder, ...props }: InputTagsProps) {
   const [inputValue, setInputValue] = useState('');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -20,6 +20,8 @@ export function InputTags({ value = [], onChange, placeholder }: InputTagsProps)
   };
 
   const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Enter que confirma una composición (IME): no añade la etiqueta. 229 es el código que da Safari en ese caso.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter' && inputValue.trim() !== '') {
       e.preventDefault();
       const nextTags = addTag(value, inputValue);
@@ -53,6 +55,7 @@ export function InputTags({ value = [], onChange, placeholder }: InputTagsProps)
         ))}
       </div>
       <Input
+        {...props}
         type="text"
         value={inputValue}
         onChange={handleInputChange}

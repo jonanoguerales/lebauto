@@ -84,6 +84,9 @@ contra estos criterios en las zonas que toque.
 - AC-17 Los errores de validación se muestran junto a cada campo, en español, y se validan también en el servidor.
 - AC-18 **[mejora]** Los formularios funcionan sin JavaScript (también el caso de error), los datos del usuario
   van escapados en el HTML del email y hay honeypot + límite de envíos.
+  **[mejora, T-22f2]** Si falla la red o el servidor al enviar un formulario o en el chatbot, la página no desaparece:
+  se ve un aviso en español junto al formulario, lo escrito se conserva y se puede reintentar. Cualquier otro error
+  inesperado muestra una página en español con «Reintentar» y un enlace al inicio, sin detalles internos.
 
 ### Chatbot guiado
 - AC-19 Un botón flotante abre el chatbot en todas las páginas públicas. Ofrece los flujos: comprar coche,

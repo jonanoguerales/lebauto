@@ -88,6 +88,27 @@ describe("formulario de cargadores por secciones (T-12c AC-25)", () => {
     expect(file).toMatch(/aria-describedby="[^"]*-form-item-description"/);
   });
 
+  // T-22g5 · AC-25 y D-21.
+  it("los decimales son campos de texto con teclado decimal y su `name`", () => {
+    const html = renderForm(null);
+    for (const name of ["power_kw", "price_eur", "installation_cost_eur", "efficiency", "weight_kg"]) {
+      const input = html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0];
+      expect(input).toContain('type="text"');
+      expect(input).toContain('inputMode="decimal"');
+    }
+    expect(html).toMatch(/<input[^>]*name="power_kw"[^>]*value="7,4"/);
+  });
+
+  it("la etiqueta y la ayuda de «Características» apuntan a su campo", () => {
+    const html = renderForm(null);
+    const input = html.match(/<input[^>]*placeholder="Añade características[^>]*>/)?.[0] ?? "";
+    const id = input.match(/ id="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toMatch(new RegExp(`<label[^>]*for="${id}"[^>]*>Características<`));
+    expect(input).toContain(`aria-describedby="${id}-description"`);
+    expect(input).toContain('aria-invalid="false"');
+  });
+
   it("al editar, rellena los campos con los datos del cargador", () => {
     const html = renderForm({
       id: "c1",

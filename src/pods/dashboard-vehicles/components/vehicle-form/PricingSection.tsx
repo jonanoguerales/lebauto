@@ -6,13 +6,12 @@ import {
   FormMessage,
   FormDescription,
 } from "@/common/components/ui/form";
-import { Input } from "@/common/components/ui/input";
+import { DecimalInput } from "@/common/components/DecimalInput";
 import { Checkbox } from "@/common/components/ui/checkbox";
 import { MonthlyPaymentOutput } from "./MonthlyPaymentOutput";
 import type { VehicleFormSectionProps } from "./vehicle-form.types";
 
-// Precio, precio financiado, cuota mensual calculada e IVA deducible (pestaña Precios). Los precios son campos de texto
-// con teclado numérico, como los datos técnicos: type="number" se come la coma y «20000,5» acabaría en 200005.
+// Precio, precio financiado, cuota mensual calculada e IVA deducible (pestaña Precios).
 export function PricingSection({ control }: VehicleFormSectionProps) {
   return (
     <>
@@ -24,7 +23,7 @@ export function PricingSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Precio (€)</FormLabel>
               <FormControl>
-                <Input type="text" inputMode="decimal" autoComplete="off" required {...field} />
+                <DecimalInput required {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -37,7 +36,7 @@ export function PricingSection({ control }: VehicleFormSectionProps) {
             <FormItem>
               <FormLabel>Precio financiado (€)</FormLabel>
               <FormControl>
-                <Input type="text" inputMode="decimal" autoComplete="off" {...field} />
+                <DecimalInput {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Table,
   TableBody,
@@ -58,6 +58,9 @@ export function FeaturesTable({
   const [editFeatureName, setEditFeatureName] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
   const editInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const editButtonsRef = useRef(new Map<string, HTMLButtonElement>());
+  const returnFocusIdRef = useRef<string | null>(null);
 
   const handleSort = (field: FeatureSortField) => setSort((current) => nextSort(current, field));
 
@@ -77,13 +80,24 @@ export function FeaturesTable({
   const handleEditClick = (feature: Feature) => {
     setEditFeatureId(feature.id);
     setEditFeatureName(feature.name);
+    setEditError(null);
   };
 
-  const handleCancelEdit = () => {
+  const closeEdit = (featureId: string) => {
+    returnFocusIdRef.current = featureId;
     setEditFeatureId(null);
     setEditFeatureName("");
     setEditError(null);
   };
+
+  // Al cerrar la edición el foco vuelve al lápiz de esa fila, que no está en la página hasta que se pinta; por eso es un
+  // efecto (con flushSync en el envío, React se queda sin el formulario). Si la fila ya no sale en la búsqueda, al buscador.
+  useEffect(() => {
+    const featureId = returnFocusIdRef.current;
+    if (editFeatureId !== null || featureId === null) return;
+    returnFocusIdRef.current = null;
+    (editButtonsRef.current.get(featureId) ?? searchInputRef.current)?.focus();
+  }, [editFeatureId]);
 
   // Misma validación que la Server Action; si falla, el error queda junto al campo y el foco vuelve a él.
   const handleSaveEdit = (event: React.FormEvent<HTMLFormElement>, featureId: string) => {
@@ -95,7 +109,7 @@ export function FeaturesTable({
       return;
     }
     onEdit(featureId, parsed.name);
-    handleCancelEdit();
+    closeEdit(featureId);
   };
 
   return (
@@ -104,6 +118,7 @@ export function FeaturesTable({
         <div className="relative w-full max-w-sm">
           <Search aria-hidden="true" className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            ref={searchInputRef}
             type="search"
             placeholder="Buscar características..."
             aria-label="Buscar características"
@@ -168,10 +183,13 @@ export function FeaturesTable({
                     )}
                   </TableCell>
                   <TableCell>
+                    {/* Cada botón lleva su `key`: sin ella React reutiliza el del lápiz para «Guardar» y el mismo clic
+                        que abre la edición envía el formulario. */}
                     <div className="flex items-center space-x-2">
                       {editFeatureId === feature.id ? (
                         <>
                           <Button
+                            key="save"
                             type="submit"
                             form={EDIT_FORM_ID}
                             variant="ghost"
@@ -181,9 +199,11 @@ export function FeaturesTable({
                             <Save className="h-4 w-4" aria-hidden="true" />
                           </Button>
                           <Button
+                            key="cancel"
+                            type="button"
                             variant="ghost"
                             size="icon"
-                            onClick={handleCancelEdit}
+                            onClick={() => closeEdit(feature.id)}
                             aria-label="Cancelar edición"
                           >
                             <X className="h-4 w-4" aria-hidden="true" />
@@ -192,6 +212,14 @@ export function FeaturesTable({
                       ) : (
                         <>
                           <Button
+                            key="edit"
+                            ref={(button) => {
+                              if (button) editButtonsRef.current.set(feature.id, button);
+                              return () => {
+                                editButtonsRef.current.delete(feature.id);
+                              };
+                            }}
+                            type="button"
                             variant="ghost"
                             size="icon"
                             onClick={() => handleEditClick(feature)}
@@ -201,6 +229,8 @@ export function FeaturesTable({
                             <Edit className="h-4 w-4" aria-hidden="true" />
                           </Button>
                           <Button
+                            key="delete"
+                            type="button"
                             variant="ghost"
                             size="icon"
                             onClick={() => handleDeleteClick(feature.id)}
