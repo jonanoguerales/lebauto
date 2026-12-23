@@ -437,4 +437,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 ## T-22e2 · Chatbot: foco, anuncios, objetivos de 44 px y cierre del diálogo
 - Spec: specs/001-lebauto.md (AC-19, AC-20, AC-31) · directrices D-20 a D-24, D-26, D-28, D-35, D-37
 - Vuelta 1 · Develop: `ChatMessages` y `ChatAnswerBar` extraídos de `ChatBot`; foco inicial en la primera opción o el campo y foco que pasa al paso nuevo tras responder, Atrás, procesar y compactar (`useLayoutEffect` en vez de `setTimeout`; antes caía a `body`); conversación en `role="log"` con «Lebi:»/«Tú:»; error en `role="alert"` asociado al campo, nombres de campo por paso y `autocomplete`; título `h1`; controles de 44 px; `closedby="any"` con alternativa; contraste de opciones 3,57 → 5,13:1; skeleton con el alto real; −0,3 KiB de primera carga. ~385 líneas de código (exceso aceptado: JSX extraído por D-35) · Testing: PASS (86 combinaciones de validación iguales a HEAD; la caída de la página si falla la red y el doble envío al reabrir son heredados → PENDIENTES)
-- Commit: pendiente
+- Commit: 1cc4ee5
