@@ -443,4 +443,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Spec: specs/001-lebauto.md (AC-1, AC-11 a AC-14, AC-31) · directrices D-03, D-20, D-22, D-23, D-24, D-26, D-28, D-32, D-37
 - Vuelta 1 · Develop: un `h1` y sin saltos en portada, renting, contacto, venta, cargadores y ficha de cargador (en `/cargadores`, `h2` oculto nuevo «Cargadores disponibles»); FAQ de contacto y renting con `<details name>` en `FaqAccordion` común (se leen sin JS; las preguntas dejan de ser `h3` según la guía `accordion`); `data-scroll-behavior="smooth"` (al cambiar de página ya no se anima el scroll); `formatMeasure` («7,4 kW») y ceros que ya no se pintan; no pedidos y aceptados: «1 años» → «1 año» y `scroll-smooth` inútil fuera de `/gestion-de-venta`; JS −6,0 kB gzip en `/renting` y −5,5 en `/contacto` · Testing: PASS (capturas idénticas a HEAD salvo la coma decimal)
 - Con esto T-22e queda completa (T-22e1 a T-22e3).
-- Commit: pendiente
+- Commit: 078ee7e
