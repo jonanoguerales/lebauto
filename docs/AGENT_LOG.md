@@ -450,3 +450,9 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: `common/helpers/financing.ts` (TAE 9,5 %, plazos y cuota desde la TAE) como único origen; tarjeta y simulador dan el mismo euro en los 12 coches; textos «Cuota orientativa: no es una oferta vinculante»; seed y migración 0006 (solo los 12 coches de demo que conserven la cuota antigua) · Testing: PASS
 - La migración 0006 no está aplicada (pendiente de permiso del humano → PENDIENTES)
 - Commit: f631158
+
+## T-22g2 · Ficha de coche: formulario «Solicitar información» y botones que funcionan
+- Spec: specs/001-lebauto.md (AC-9 mejora T-22g, AC-16, AC-17, AC-18) · directrices D-03, D-12, D-15, D-20, D-21, D-23, D-26, D-28
+- Vuelta 1 · Develop: Server Action propia del pod (solo viaja el slug; el coche se lee en el servidor), plantilla `car-lead` y `escapeHtml` en `core/mail`, motivo en un `<select>` al que llevan por ancla «Email», «Reservar cita» y «QUIERO ESTA FINANCIACIÓN», «Llamar» con `tel:`; funciona sin JavaScript · Testing: PASS (POST manipulados, cabeceras del correo, reinicio tras el éxito con acción simulada)
+- Envío real de correo sin probar. Fallo de red al enviar (heredado, también en `/contacto`) → PENDIENTES
+- Commit: pendiente

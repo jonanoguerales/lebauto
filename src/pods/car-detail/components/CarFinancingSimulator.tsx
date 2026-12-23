@@ -13,6 +13,7 @@ import {
 } from "@/common/helpers/financing";
 import { formatPrice } from "@/common/helpers/format-price";
 import Link from "next/link";
+import { ContactReasonLink } from "./ContactReasonLink";
 
 // Isla de cliente (el plazo elegido cambia la cuota y la nota). Recibe solo los dos precios que usa
 // para no serializar la ficha entera en el payload de la página.
@@ -92,8 +93,8 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
                 Pregúntanos
               </Link>
             </div>
-            <Button size="lg" className="w-full mt-6 bg-yellow-400 text-black hover:bg-yellow-500 font-semibold">
-              QUIERO ESTA FINANCIACIÓN
+            <Button size="lg" className="w-full mt-6 bg-yellow-400 text-black hover:bg-yellow-500 font-semibold" asChild>
+              <ContactReasonLink reason="financing">QUIERO ESTA FINANCIACIÓN</ContactReasonLink>
             </Button>
           </div>
         </div>

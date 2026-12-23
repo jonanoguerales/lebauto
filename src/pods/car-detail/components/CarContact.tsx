@@ -6,36 +6,44 @@ import {
   getFinancedAmount,
 } from "@/common/helpers/financing";
 import { formatPrice } from "@/common/helpers/format-price";
+import { getCarName, toTelHref } from "../car-contact.vm";
 import type { CarDetail } from "../car-detail.vm";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent } from "@/common/components/ui/card";
-import { Input } from "@/common/components/ui/input";
-import { Textarea } from "@/common/components/ui/textarea";
-import { Label } from "@/common/components/ui/label";
 import { Phone, Mail, Calendar } from "lucide-react";
+import { CarContactForm } from "./CarContactForm";
+import { ContactReasonLink } from "./ContactReasonLink";
 
 interface CarContactProps {
   car: CarDetail;
 }
 
 export default function CarContact({ car }: CarContactProps) {
+  const telHref = toTelHref(car.dealershipPhone);
+
   return (
     <aside className="space-y-6" aria-label="Precio y contacto">
       <Card>
         <CardContent className="p-6">
           <PriceDetails car={car} />
           <div className="flex gap-2 pt-4">
-            <Button className="flex-1">
-              <Phone className="mr-2 h-4 w-4" /> Llamar
-            </Button>
-            <Button variant="outline" className="flex-1">
-              <Mail className="mr-2 h-4 w-4" /> Email
+            {telHref && (
+              <Button className="h-11 flex-1" asChild>
+                <a href={telHref} aria-label={`Llamar a ${car.dealershipName || "nuestro concesionario"}`}>
+                  <Phone aria-hidden="true" className="mr-2 h-4 w-4" /> Llamar
+                </a>
+              </Button>
+            )}
+            <Button variant="outline" className="h-11 flex-1" asChild>
+              <ContactReasonLink reason="information" aria-label="Email: escríbenos con el formulario">
+                <Mail aria-hidden="true" className="mr-2 h-4 w-4" /> Email
+              </ContactReasonLink>
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      <ContactForm car={car} />
+      <InformationCard car={car} />
       <AppointmentCard />
     </aside>
   );
@@ -68,37 +76,14 @@ function PriceDetails({ car }: { car: CarDetail }) {
   );
 }
 
-function ContactForm({ car }: { car: CarDetail }) {
+function InformationCard({ car }: { car: CarDetail }) {
   return (
     <Card>
       <CardContent className="p-6">
-        <h2 className="text-lg font-semibold mb-4">Solicitar información</h2>
-        <form className="space-y-4">
-          <InputField id="name" label="Nombre" placeholder="Tu nombre" />
-          <InputField id="email" label="Email" type="email" placeholder="tu@email.com" />
-          <InputField id="phone" label="Teléfono" type="tel" placeholder="123 456 789" />
-          <div className="space-y-2">
-            <Label htmlFor="message">Mensaje</Label>
-            <Textarea
-              id="message"
-              placeholder="Estoy interesado en este vehículo..."
-              defaultValue={`Hola, estoy interesado en el ${car.brand} ${car.model} ${car.variant || ""}. ¿Podrían darme más información?`}
-              rows={3}
-            />
-          </div>
-          <Button className="w-full">Enviar</Button>
-        </form>
+        <h2 id="car-contact-title" className="text-lg font-semibold mb-4">Solicitar información</h2>
+        <CarContactForm slug={car.slug ?? ""} carName={getCarName(car)} titleId="car-contact-title" />
       </CardContent>
     </Card>
-  );
-}
-
-function InputField({ id, label, type = "text", placeholder }: { id: string; label: string; type?: string; placeholder: string }) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type={type} placeholder={placeholder} />
-    </div>
   );
 }
 
@@ -108,8 +93,10 @@ function AppointmentCard() {
       <CardContent className="p-6">
         <h2 className="text-lg font-semibold mb-4">Concertar cita</h2>
         <p className="text-sm text-muted-foreground mb-4">Reserva una cita para ver este vehículo en nuestro concesionario.</p>
-        <Button variant="outline" className="w-full">
-          <Calendar className="mr-2 h-4 w-4" /> Reservar cita
+        <Button variant="outline" className="h-11 w-full" asChild>
+          <ContactReasonLink reason="appointment">
+            <Calendar aria-hidden="true" className="mr-2 h-4 w-4" /> Reservar cita
+          </ContactReasonLink>
         </Button>
       </CardContent>
     </Card>

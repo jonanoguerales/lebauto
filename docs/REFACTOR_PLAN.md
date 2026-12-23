@@ -218,7 +218,7 @@ Al terminar cada fase:
     - [x] T-22e3 Portada, renting, contacto y cargadores: encabezados, `data-scroll-behavior`, potencia en formato español
   - [ ] T-22g Ficha de coche con datos reales (decisión del humano, 23-12-2026)
     - [x] T-22g1 Una sola TAE orientativa y cuotas coherentes
-    - [ ] T-22g2 Formulario «Solicitar información» y botones que funcionan
+    - [x] T-22g2 Formulario «Solicitar información» y botones que funcionan
     - [ ] T-22g3 Datos técnicos en la base de datos y en la ficha
     - [ ] T-22g4 Datos técnicos en el formulario de vehículos del dashboard
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
