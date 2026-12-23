@@ -9,7 +9,7 @@ interface CarDimensionsPerformanceProps {
 const PerformanceMetric: React.FC<{icon: React.ReactNode; value: string; label: string; unit?: string;}> = ({ icon, value, label, unit }) => (
   <div className="flex flex-col items-center text-center">
     <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-2 group">
-      <div className="absolute inset-0 border-2 border-sky-500 rounded-full flex items-center justify-center transition-all duration-300 group-hover:border-sky-600 group-hover:scale-105">
+      <div className="absolute inset-0 border-2 border-sky-500 rounded-full flex items-center justify-center transition-all duration-300 group-hover:border-sky-600 motion-safe:group-hover:scale-105">
         <div className="text-center">
           <div className="text-2xl sm:text-3xl font-bold text-sky-600 group-hover:text-sky-700 transition-colors">
             {value}
@@ -25,26 +25,27 @@ const PerformanceMetric: React.FC<{icon: React.ReactNode; value: string; label: 
   </div>
 );
 
+// La silueta es decorativa: el dato es la medida, que lleva su nombre («Longitud: …») para lectores de pantalla.
 const DimensionFigureWithCuesCSS: React.FC<{
   svgSrc: string;
-  altText: string;
+  sizes: string;
+  dimensionLabel: string;
   dimensionValue: string;
-  dimensionType: 'length' | 'width';
-  figureClasses?: string; 
-  aspectRatioClass?: string;
-  colorClass?: string;
-}> = ({ svgSrc, altText, dimensionValue, figureClasses, aspectRatioClass, colorClass = "text-sky-600" }) => {
+  figureClasses: string;
+  aspectRatioClass: string;
+}> = ({ svgSrc, sizes, dimensionLabel, dimensionValue, figureClasses, aspectRatioClass }) => {
   
   const lineClasses = "absolute bg-slate-400";
   const capThickness = "w-[1.5px]";
 
   return (
     <div className={`flex flex-col items-center ${figureClasses}`}>
-      <div className={`relative w-full ${aspectRatioClass || 'aspect-video'} ${colorClass} mb-1.5`}>
+      <div className={`relative w-full ${aspectRatioClass} mb-1.5`}>
         <Image
           src={svgSrc}
-          alt={altText}
+          alt=""
           fill
+          sizes={sizes}
           className="object-contain"
         />
         
@@ -55,7 +56,7 @@ const DimensionFigureWithCuesCSS: React.FC<{
         </div>
       </div>
       <p className="text-sm font-medium text-slate-700 mt-1">
-        {dimensionValue}
+        <span className="sr-only">{dimensionLabel}: </span>{dimensionValue}
       </p>
     </div>
   );
@@ -98,9 +99,9 @@ export default function CarDimensionsPerformance({ car }: CarDimensionsPerforman
             <div className="flex flex-row justify-center items-end w-full max-w-lg mx-auto gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12 mb-6 px-8">
               <DimensionFigureWithCuesCSS
                 svgSrc="/icons/car-side-silhouette.svg"
-                altText="Dimensiones laterales del vehículo"
+                sizes="(max-width: 767px) 55vw, 200px"
+                dimensionLabel="Longitud"
                 dimensionValue={dimensions.length}
-                dimensionType="length"
                 aspectRatioClass="aspect-[2.5/1]" 
                 figureClasses="w-[60%] xs:w-[55%]" 
               />
@@ -108,9 +109,9 @@ export default function CarDimensionsPerformance({ car }: CarDimensionsPerforman
               <div className="relative flex items-center w-[40%] xs:w-[45%]"> 
                 <DimensionFigureWithCuesCSS
                   svgSrc="/icons/car-front-silhouette.svg"
-                  altText="Dimensiones frontales del vehículo"
+                  sizes="(max-width: 767px) 40vw, 160px"
+                  dimensionLabel="Anchura"
                   dimensionValue={dimensions.width}
-                  dimensionType="width"
                   aspectRatioClass="aspect-[1.5]" 
                   figureClasses="w-full" 
                 />
@@ -120,7 +121,7 @@ export default function CarDimensionsPerformance({ car }: CarDimensionsPerforman
                   <div className={`${lineClasses} w-full h-[1.5px] bottom-0 left-0`}></div>
                 </div>
                 <p className="text-sm font-medium text-slate-700 transform -rotate-90 absolute top-1/2 -translate-y-1/2 right-[-39px] sm:right-[-45px] origin-center whitespace-nowrap">
-                    {dimensions.height}
+                    <span className="sr-only">Altura: </span>{dimensions.height}
                 </p>
               </div>
             </div>
@@ -138,10 +139,10 @@ export default function CarDimensionsPerformance({ car }: CarDimensionsPerforman
               <h3 className="relative inline-block text-sm font-semibold uppercase tracking-wider text-muted-foreground bg-slate-50 px-4">Prestaciones y Consumo</h3>
             </div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-6 w-full max-w-xs sm:max-w-sm mx-auto">
-              <PerformanceMetric icon={<TrendingUp className="w-5 h-5 text-sky-500"/>} value={performance.maxSpeed} unit="km/h" label="Velocidad Máxima" />
-              <PerformanceMetric icon={<Timer className="w-5 h-5 text-sky-500"/>} value={performance.zeroToHundred} unit="seg" label="0-100km/h" />
-              <PerformanceMetric icon={<Droplets className="w-5 h-5 text-sky-500"/>} value={performance.fuelConsumption} unit={car.fuel === "Eléctrico" ? "kWh/100" : "L/100"} label="Consumo Mixto" />
-              <PerformanceMetric icon={<Sigma className="w-5 h-5 text-sky-500"/>} value={performance.co2Emissions} unit="g/km CO₂" label="Emisiones" />
+              <PerformanceMetric icon={<TrendingUp className="w-5 h-5 text-sky-600"/>} value={performance.maxSpeed} unit="km/h" label="Velocidad Máxima" />
+              <PerformanceMetric icon={<Timer className="w-5 h-5 text-sky-600"/>} value={performance.zeroToHundred} unit="seg" label="0-100km/h" />
+              <PerformanceMetric icon={<Droplets className="w-5 h-5 text-sky-600"/>} value={performance.fuelConsumption} unit={car.fuel === "Eléctrico" ? "kWh/100" : "L/100"} label="Consumo Mixto" />
+              <PerformanceMetric icon={<Sigma className="w-5 h-5 text-sky-600"/>} value={performance.co2Emissions} unit="g/km CO₂" label="Emisiones" />
             </div>
           </div>
         </div>

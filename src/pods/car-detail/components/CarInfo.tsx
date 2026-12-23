@@ -9,7 +9,7 @@ interface CarInfoProps {
 
 export default function CarInfo({ car }: CarInfoProps) {
   return (
-    <div className="mb-8" role="region" aria-labelledby="car-info-title">
+    <section className="mb-8">
       <div className="mb-6">
         <div className="flex flex-wrap gap-2 mb-2">
           <Badge>{car.condition}</Badge>
@@ -17,7 +17,7 @@ export default function CarInfo({ car }: CarInfoProps) {
         </div>
         <div className="flex justify-between gap-2 mb-4">
           <div className="flex flex-col">
-            <h1 id="car-info-title" className="text-3xl font-bold">
+            <h1 className="text-3xl font-bold">
               {car.brand} {car.model}
             </h1>
             <p className="text-xl text-muted-foreground">{car.variant}</p>
@@ -37,7 +37,7 @@ export default function CarInfo({ car }: CarInfoProps) {
           <InfoItem label="Potencia" value={`${car.power} CV`} />
           <InfoItem
             label="Kilómetros"
-            value={`${car.mileage.toLocaleString()} km`}
+            value={`${car.mileage.toLocaleString("es-ES")} km`}
           />
           <InfoItem
             label="Transmisión"
@@ -53,9 +53,9 @@ export default function CarInfo({ car }: CarInfoProps) {
       </div>
 
       <Tabs defaultValue="descripcion">
-        <TabsList className="w-full grid grid-cols-2">
-          <TabsTrigger value="descripcion">Descripción</TabsTrigger>
-          <TabsTrigger value="detalles">Detalles técnicos</TabsTrigger>
+        <TabsList className="w-full h-auto grid grid-cols-2">
+          <TabsTrigger value="descripcion" className="min-h-11 text-slate-600">Descripción</TabsTrigger>
+          <TabsTrigger value="detalles" className="min-h-11 text-slate-600">Detalles técnicos</TabsTrigger>
         </TabsList>
         <TabsContent
           value="descripcion"
@@ -70,7 +70,7 @@ export default function CarInfo({ car }: CarInfoProps) {
           <TechnicalDetails car={car} />
         </TabsContent>
       </Tabs>
-    </div>
+    </section>
   );
 }
 
@@ -87,7 +87,7 @@ function TechnicalDetails({ car }: { car: CarDetail }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-        <h3 className="font-semibold mb-2">Motor</h3>
+        <h2 className="font-semibold mb-2">Motor</h2>
         <ul className="space-y-1 text-sm">
           <li>
             <InfoItem label="Combustible" value={car.fuel} />
@@ -110,7 +110,7 @@ function TechnicalDetails({ car }: { car: CarDetail }) {
         </ul>
       </div>
       <div>
-        <h3 className="font-semibold mb-2">Dimensiones</h3>
+        <h2 className="font-semibold mb-2">Dimensiones</h2>
         <ul className="space-y-1 text-sm">
           <li>
             <InfoItem label="Longitud" value="4.050 mm" />

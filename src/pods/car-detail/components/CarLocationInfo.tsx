@@ -40,7 +40,7 @@ export default function CarLocationInfo({ car }: CarLocationInfoProps) {
           </a>
         </Button>
         <Button className="min-h-11 sm:flex-1" asChild>
-          <a href={directionsHref} target="_blank" rel="noopener noreferrer" aria-label={`Obtener cómo llegar a ${dealershipName}`}>
+          <a href={directionsHref} target="_blank" rel="noopener noreferrer" aria-label={`Cómo llegar a ${dealershipName} (se abre en una pestaña nueva)`}>
             Cómo llegar
           </a>
         </Button>

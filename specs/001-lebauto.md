@@ -43,6 +43,10 @@ contra estos criterios en las zonas que toque.
   formas de contacto.
   **[mejora]** El equipamiento se muestra agrupado por tipo, en un orden fijo guardado en la base de datos
   (`features.position`), no por orden alfabético (decisión del humano, T-14).
+  **[mejora, T-22e1]** La galería se usa entera con ratón, teclado y pantalla táctil: «Expandir imagen» se ve
+  siempre en dispositivos sin hover; las flechas del teclado cambian de imagen sin quitarle esa tecla a otros
+  controles; el visor devuelve el foco a quien lo abrió. El plazo de financiación elegido se comunica también a los
+  lectores de pantalla, y los enlaces que abren otra pestaña lo avisan.
 - AC-10 Metadatos SEO propios (título y descripción del coche). Un slug inexistente devuelve la página 404 **con estado HTTP 404** **[mejora, T-19]**.
 
 ### Cargadores (`/cargadores`, `/cargadores/[slug]`)

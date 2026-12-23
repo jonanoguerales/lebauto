@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { Skeleton } from "@/common/components/ui/skeleton";
+import { cn } from "@/common/helpers/cn";
 import { gallerySrc } from "../car-detail.gallery";
-import { markLoaded } from "./CarGallerySlides";
+import { markLoaded, PHOTO_FOCUS_RING } from "./CarGallerySlides";
 
 // Tira de miniaturas de la galería. Solo pinta; la miniatura activa llega por props. El skeleton queda
-// debajo de cada imagen y se oculta al cargarla (sin estado de React).
+// debajo de cada imagen y se oculta al cargarla (sin estado de React). El nombre lo pone el botón («Ver imagen 2»),
+// así que la imagen va con `alt=""` para no repetirlo.
 interface CarGalleryThumbnailsProps {
   images: string[];
   activeIndex: number;
@@ -20,14 +22,16 @@ export function CarGalleryThumbnails({ images, activeIndex, onSelect }: CarGalle
           type="button"
           onClick={() => onSelect(index)}
           aria-current={activeIndex === index ? "true" : undefined}
-          className={`relative isolate aspect-square rounded-md overflow-hidden bg-muted
-                      focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1
-                      ${activeIndex === index ? "ring-2 ring-primary ring-offset-1" : "hover:opacity-75 transition-opacity"}`}
+          className={cn(
+            "relative isolate aspect-square rounded-md overflow-hidden bg-muted",
+            PHOTO_FOCUS_RING,
+            activeIndex === index ? "ring-2 ring-primary ring-offset-1" : "hover:opacity-75 transition-opacity",
+          )}
           aria-label={`Ver imagen ${index + 1}`}
         >
           <Image
             src={gallerySrc(imageSrc)}
-            alt={`Miniatura ${index + 1}`}
+            alt=""
             fill
             className="peer object-cover"
             onLoad={markLoaded}

@@ -14,7 +14,7 @@ export function buildCarDetailMetadata(car: CarDetail | null): Metadata {
     title: `${car.brand} ${car.model} - Lebauto`,
     description: `Descubre el ${car.brand} ${car.model} del año ${
       car.year
-    } con ${car.mileage.toLocaleString()} km, disponible por ${car.price.toLocaleString()}€.`,
+    } con ${car.mileage.toLocaleString("es-ES")} km, disponible por ${car.price.toLocaleString("es-ES")}€.`,
     openGraph: {
       images: car.images[0] || "/placeholder.svg",
     },

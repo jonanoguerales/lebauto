@@ -8,6 +8,7 @@ import {
   slideBy,
   slideTo,
   wrapIndex,
+  type GalleryKeyEvent,
 } from "./car-detail.gallery"
 
 // T-08b / T-20d · AC-9: la galería de la ficha navega con vuelta, anima en la dirección correcta (ahora con
@@ -85,19 +86,37 @@ describe("gallerySrc (T-08b AC-9)", () => {
   })
 })
 
-describe("galleryKeyAction (T-20d AC-9)", () => {
+describe("galleryKeyAction (T-20d, T-22e1 AC-9)", () => {
+  const image = {}
+  const keyEvent = (key: string, extra: Partial<GalleryKeyEvent> = {}): GalleryKeyEvent => ({
+    key, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, target: image, currentTarget: image, ...extra,
+  })
+
   it("AC-9: las flechas navegan con varias imágenes", () => {
-    expect(galleryKeyAction("ArrowLeft", 4)).toBe("previous")
-    expect(galleryKeyAction("ArrowRight", 4)).toBe("next")
+    expect(galleryKeyAction(keyEvent("ArrowLeft"), 4)).toBe("previous")
+    expect(galleryKeyAction(keyEvent("ArrowRight"), 4)).toBe("next")
   })
 
   it("AC-9: con una sola imagen las flechas no navegan", () => {
-    expect(galleryKeyAction("ArrowLeft", 1)).toBeNull()
-    expect(galleryKeyAction("ArrowRight", 1)).toBeNull()
+    expect(galleryKeyAction(keyEvent("ArrowLeft"), 1)).toBeNull()
+    expect(galleryKeyAction(keyEvent("ArrowRight"), 1)).toBeNull()
   })
 
   it("AC-9: Escape y otras teclas no las gestiona la galería (Escape lo cierra el <dialog>)", () => {
-    expect(galleryKeyAction("Escape", 4)).toBeNull()
-    expect(galleryKeyAction("Enter", 4)).toBeNull()
+    expect(galleryKeyAction(keyEvent("Escape"), 4)).toBeNull()
+    expect(galleryKeyAction(keyEvent("Enter"), 4)).toBeNull()
+  })
+
+  it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"] as const)(
+    "AC-9: con %s la flecha es un atajo del navegador y la galería no la captura",
+    (modifier) => {
+      expect(galleryKeyAction(keyEvent("ArrowLeft", { [modifier]: true }), 4)).toBeNull()
+      expect(galleryKeyAction(keyEvent("ArrowRight", { [modifier]: true }), 4)).toBeNull()
+    },
+  )
+
+  it("AC-9: con el foco en otro control (botón o miniatura) la flecha no cambia de imagen", () => {
+    expect(galleryKeyAction(keyEvent("ArrowLeft", { target: {} }), 4)).toBeNull()
+    expect(galleryKeyAction(keyEvent("ArrowRight", { target: {} }), 4)).toBeNull()
   })
 })

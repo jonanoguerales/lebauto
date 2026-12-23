@@ -10,9 +10,9 @@ import { CarGallerySlides } from "./CarGallerySlides";
 // `motion-safe`. Donde el navegador no anima la salida del top layer (Firefox, Safari), `closeTopLayer` marca
 // `data-closing` y espera al fundido antes de `close()`: por eso el estado abierto se escribe con
 // `not-data-closing`. Con movimiento reducido el fundido dura 100 ms. El scroll de la página no se encadena
-// gracias a `overscroll-behavior` en diálogo y fondo.
+// gracias a `overscroll-behavior` en diálogo y fondo. `m-0!`: el `space-y-*` de la ficha le pondría margen arriba.
 const DIALOG = cn(
-  "m-0 size-full max-h-none max-w-none overflow-hidden overscroll-contain border-0 p-1 sm:p-2 bg-black/90 backdrop-blur-lg",
+  "m-0! size-full max-h-none max-w-none overflow-hidden overscroll-contain border-0 p-1 sm:p-2 bg-black/90 backdrop-blur-lg",
   "open:flex flex-col items-center justify-center",
   "opacity-0 open:not-data-closing:opacity-100 starting:open:opacity-0",
   "motion-safe:scale-95 motion-safe:open:not-data-closing:scale-100 motion-safe:starting:open:scale-95",
@@ -21,7 +21,7 @@ const DIALOG = cn(
   "backdrop:opacity-0 open:not-data-closing:backdrop:opacity-100 starting:open:backdrop:opacity-0",
   "backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 motion-reduce:backdrop:duration-100",
 );
-const ARROW = "absolute top-1/2 -translate-y-1/2 z-50 size-11 sm:size-12 p-0 rounded-full bg-black/20 text-white hover:bg-black/40 active:bg-black/50 focus-visible:bg-black/40";
+const ARROW = "absolute top-1/2 -translate-y-1/2 z-50 size-11 sm:size-12 p-0 rounded-full bg-black/50 text-white hover:bg-black/60 hover:text-white active:bg-black/70";
 
 interface CarGalleryLightboxProps {
   ref: React.Ref<HTMLDialogElement>;
@@ -48,40 +48,47 @@ export function CarGalleryLightbox({
       aria-labelledby="car-lightbox-title"
       aria-describedby="car-lightbox-description"
       className={DIALOG}
-      onKeyDown={onKeyDown}
       onCancel={onCancel}
     >
-      <h2 id="car-lightbox-title" className="sr-only">Visor de imágenes del vehículo</h2>
+      {/* h1: el modal deja inerte la página, así que es el primer encabezado de su ámbito (guía `dialog`). Cerrado no
+          se pinta ni está en el árbol de accesibilidad: solo hay un h1 visible en cada momento. */}
+      <h1 id="car-lightbox-title" className="sr-only">Visor de imágenes del vehículo</h1>
       <p id="car-lightbox-description" className="sr-only">
-        Navega por las imágenes del vehículo en tamaño completo con las flechas. Imagen actual {slide.index + 1} de {total}.
+        Imágenes del vehículo en tamaño completo. Imagen actual {slide.index + 1} de {total}.
+      </p>
+      <p role="status" className="sr-only">
+        {slide.direction !== 0 && `Imagen ${slide.index + 1} de ${total}`}
       </p>
 
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-        {/* Primer elemento enfocable: showModal() le da el foco al abrir. */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onCloseRequest}
-          className="absolute top-3 right-3 md:top-4 md:right-4 z-60 size-11 rounded-full bg-black/40 text-white hover:bg-black/60 active:bg-black/70"
-          aria-label="Cerrar galería"
-        >
-          <XIcon className="w-5 h-5" />
-        </Button>
-
+        {/* La imagen va antes que los botones: showModal() da el foco a lo primero enfocable y ahí funcionan las
+            flechas. Con una sola imagen, el foco va a «Cerrar galería». */}
         <div className="relative w-full h-full max-w-[100vw] max-h-screen sm:max-w-[90vw] sm:max-h-[90vh]">
           {mounted && (
             <CarGallerySlides
               images={images}
               slide={slide}
               alt={(index) => `${altPrefix} ${index + 1} de ${total} (ampliada)`}
+              label="Imagen ampliada"
               sizes="(max-width: 768px) 100vw, 90vw"
               fit="contain"
               skeletonClassName="bg-gray-700/50"
               onSettled={onSettled}
+              onKeyDown={onKeyDown}
             />
           )}
         </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onCloseRequest}
+          className="absolute top-3 right-3 md:top-4 md:right-4 z-60 size-11 rounded-full bg-black/50 text-white hover:bg-black/60 hover:text-white active:bg-black/70"
+          aria-label="Cerrar galería"
+        >
+          <XIcon className="w-5 h-5" />
+        </Button>
 
         {total > 1 && (
           <>

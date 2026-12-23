@@ -56,10 +56,26 @@ export function gallerySrc(src: string | undefined): string {
 
 export type GalleryKeyAction = "previous" | "next" | null;
 
-/** Flechas del teclado: navegan si hay más de una imagen (Escape lo gestiona el propio `<dialog>`). */
-export function galleryKeyAction(key: string, total: number): GalleryKeyAction {
-  if (total <= 1) return null;
-  if (key === "ArrowLeft") return "previous";
-  if (key === "ArrowRight") return "next";
+/** Lo que se mira de un evento de teclado (lo cumplen el de React y el del DOM). */
+export interface GalleryKeyEvent {
+  key: string;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  target: unknown;
+  currentTarget: unknown;
+}
+
+/**
+ * Flechas del teclado: navegan si hay más de una imagen y el foco está en la propia imagen, nunca en un botón
+ * o una miniatura (guía `carousel`: no interceptar teclas de otros controles). Con modificadores son atajos del
+ * navegador (Alt+Izquierda es «atrás»). Escape lo gestiona el propio `<dialog>`.
+ */
+export function galleryKeyAction(event: GalleryKeyEvent, total: number): GalleryKeyAction {
+  if (total <= 1 || event.target !== event.currentTarget) return null;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null;
+  if (event.key === "ArrowLeft") return "previous";
+  if (event.key === "ArrowRight") return "next";
   return null;
 }

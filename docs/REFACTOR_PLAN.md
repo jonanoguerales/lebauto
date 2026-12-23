@@ -213,6 +213,9 @@ Al terminar cada fase:
     - [x] T-22d1 Accesibilidad de los filtros (agrupación, etiquetas, anuncios, 44 px)
     - [x] T-22d2 Una sola tarjeta por vista, sin salto lista/cuadrícula ni CLS con respuestas lentas
   - [ ] T-22e Ficha, chatbot y páginas de contenido: restos de accesibilidad
+    - [x] T-22e1 Ficha de coche: teclado de la galería, botones de ampliar y plazos, encabezados, pestaña nueva, contraste
+    - [ ] T-22e2 Chatbot: foco, objetivos de 44 px, título y cierre del diálogo
+    - [ ] T-22e3 Portada, renting, contacto y cargadores: encabezados, `data-scroll-behavior`, potencia en formato español
   - [ ] T-22f Controles de 44 px en `ui/` y restos del dashboard
 - [ ] T-23 SEO (JSON-LD real, sitemap, robots, OG)
 - [ ] T-24 IA (core/ai, /api/chat seguro, reindexado)

@@ -20,13 +20,17 @@ const financingPeriods = [
     { months: 120, interestRate: 0.0949, label: "120" },
 ];
 
+const DEFAULT_PERIOD = financingPeriods[financingPeriods.length - 1];
 
 export default function CarFinancingSimulator({ price, financePrice }: CarFinancingSimulatorProps) {
-  const [selectedPeriod, setSelectedPeriod] = useState(financingPeriods.find(p => p.months === 108) || financingPeriods[financingPeriods.length -1]); 
+  // Plazo elegido por el usuario; hasta entonces, el de partida (y no se anuncia nada).
+  const [chosenPeriod, setChosenPeriod] = useState<typeof DEFAULT_PERIOD | null>(null);
+  const selectedPeriod = chosenPeriod ?? DEFAULT_PERIOD;
   const priceToFinance = financePrice || price;
   const financingDiscount = price - priceToFinance;
   // Estado derivado: la cuota se calcula en render a partir del plazo elegido y del precio.
   const monthlyPayment = calculateMonthlyPayment(priceToFinance, selectedPeriod.interestRate, selectedPeriod.months);
+  const paymentText = `${monthlyPayment > 0 ? formatPrice(Math.round(monthlyPayment)) : "---"} €`;
 
   return (
     <div className="space-y-6 pt-6 border-t">
@@ -36,25 +40,30 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
         </h2>
         <div className="grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-12 items-center">
           <div className="flex flex-col items-center">
-            <p className="text-sm text-muted-foreground mb-2">Periodo de financiación:</p>
-            <div className="flex justify-center gap-2 mb-8 flex-wrap">
+            <p id="financing-period-label" className="text-sm text-muted-foreground mb-2">Periodo de financiación:</p>
+            <div role="group" aria-labelledby="financing-period-label" className="flex justify-center gap-2 mb-8 flex-wrap">
               {financingPeriods.map((period) => (
                 <Button
                   key={period.months}
+                  type="button"
+                  aria-pressed={selectedPeriod.months === period.months}
                   variant={selectedPeriod.months === period.months ? "default" : "outline"}
-                  onClick={() => setSelectedPeriod(period)}
-                  className={`px-4 py-2 rounded-md ${selectedPeriod.months === period.months ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}
+                  onClick={() => { if (period !== selectedPeriod) setChosenPeriod(period); }}
+                  className={`min-h-11 min-w-11 px-4 py-2 rounded-md ${selectedPeriod.months === period.months ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}
                 >
-                  {period.label}
+                  {period.label}<span className="sr-only"> meses</span>
                 </Button>
               ))}
             </div>
             <div className="bg-slate-100 rounded-full w-48 h-48 sm:w-56 sm:h-56 flex flex-col items-center justify-center text-center p-4 shadow-sm">
-              <p className="text-sm text-muted-foreground mb-1">Tu cuota mensual</p>
+              <p className="text-sm text-slate-600 mb-1">Tu cuota mensual</p>
               <p className="text-4xl sm:text-5xl font-bold text-blue-600">
-                {monthlyPayment > 0 ? formatPrice(Math.round(monthlyPayment)) : "---"} €
+                {paymentText}
               </p>
             </div>
+            <p role="status" className="sr-only">
+              {chosenPeriod && `Cuota mensual: ${paymentText} a ${chosenPeriod.months} meses`}
+            </p>
           </div>
 
           <div className="bg-white p-6 md:p-8 rounded-lg shadow-md border">
@@ -65,7 +74,7 @@ export default function CarFinancingSimulator({ price, financePrice }: CarFinanc
                 <span>{formatPrice(price)} €</span>
               </div>
               {financingDiscount > 0 && (
-                <div className="flex justify-between text-green-600">
+                <div className="flex justify-between text-green-700">
                   <span>Descuento financiación</span>
                   <span>-{formatPrice(financingDiscount)} €</span>
                 </div>

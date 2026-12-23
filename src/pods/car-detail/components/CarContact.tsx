@@ -13,7 +13,7 @@ interface CarContactProps {
 
 export default function CarContact({ car }: CarContactProps) {
   return (
-    <div className="space-y-6" role="complementary" aria-labelledby="car-contact-title">
+    <aside className="space-y-6" aria-label="Precio y contacto">
       <Card>
         <CardContent className="p-6">
           <PriceDetails car={car} />
@@ -30,7 +30,7 @@ export default function CarContact({ car }: CarContactProps) {
 
       <ContactForm car={car} />
       <AppointmentCard />
-    </div>
+    </aside>
   );
 }
 
@@ -40,7 +40,7 @@ function PriceDetails({ car }: { car: CarDetail }) {
       <div>
         <p className="text-sm text-muted-foreground">Precio al contado</p>
         <p className="text-3xl font-bold">{formatPrice(car.price)} €</p>
-        {car.ivaDeductible && <p className="text-sm text-green-600">IVA deducible incluido</p>}
+        {car.ivaDeductible && <p className="text-sm text-green-700">IVA deducible incluido</p>}
       </div>
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">Financiación desde</p>
@@ -62,7 +62,7 @@ function ContactForm({ car }: { car: CarDetail }) {
   return (
     <Card>
       <CardContent className="p-6">
-        <h3 className="text-lg font-semibold mb-4">Solicitar información</h3>
+        <h2 className="text-lg font-semibold mb-4">Solicitar información</h2>
         <form className="space-y-4">
           <InputField id="name" label="Nombre" placeholder="Tu nombre" />
           <InputField id="email" label="Email" type="email" placeholder="tu@email.com" />
@@ -96,7 +96,7 @@ function AppointmentCard() {
   return (
     <Card>
       <CardContent className="p-6">
-        <h3 className="text-lg font-semibold mb-4">Concertar cita</h3>
+        <h2 className="text-lg font-semibold mb-4">Concertar cita</h2>
         <p className="text-sm text-muted-foreground mb-4">Reserva una cita para ver este vehículo en nuestro concesionario.</p>
         <Button variant="outline" className="w-full">
           <Calendar className="mr-2 h-4 w-4" /> Reservar cita

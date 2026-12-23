@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { closeTopLayer, supportsTopLayerExit } from "@/common/helpers/wait-for-transitions";
 import { useGallerySlides } from "../car-detail.hooks";
 import { CarGalleryMain } from "./CarGalleryMain";
@@ -15,12 +16,13 @@ interface CarGalleryProps {
 
 // Isla de cliente de la galería (AC-9). Se prerenderiza en el servidor, así que la imagen principal inicial
 // (la LCP) va en el HTML. Sin librerías de animación: deslizamiento y visor con CSS y <dialog> nativo.
-// Las flechas del teclado navegan cuando el foco está en la galería o en el visor.
+// Las flechas del teclado navegan cuando el foco está en la imagen (principal o del visor), no en los botones.
 export default function CarGallery({ images, altPrefix = "Imagen del vehículo" }: CarGalleryProps) {
   const total = images?.length ?? 0;
   const main = useGallerySlides(total);
   const lightbox = useGallerySlides(total);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const expandRef = useRef<HTMLButtonElement>(null);
   const [lightboxMounted, setLightboxMounted] = useState(false);
 
   if (total === 0) {
@@ -28,8 +30,14 @@ export default function CarGallery({ images, altPrefix = "Imagen del vehículo" 
   }
 
   const openLightbox = () => {
-    lightbox.reset(main.slide.index);
-    setLightboxMounted(true);
+    // El contenido tiene que estar en el DOM antes de showModal(): el foco va a la imagen, que es lo primero.
+    flushSync(() => {
+      lightbox.reset(main.slide.index);
+      setLightboxMounted(true);
+    });
+    // El navegador devuelve el foco al cerrar a lo que lo tenía al abrir. Con un clic en la imagen (o en un botón
+    // en Safari) no lo tendría el botón de ampliar, así que se le da antes.
+    expandRef.current?.focus({ preventScroll: true });
     const dialog = dialogRef.current;
     if (!dialog) return;
     dialog.removeAttribute("data-closing"); // reabrir durante la salida la cancela
@@ -49,9 +57,8 @@ export default function CarGallery({ images, altPrefix = "Imagen del vehículo" 
 
   return (
     <>
-      <div className="mb-8" role="region" aria-roledescription="galería" aria-labelledby="gallery-title" onKeyDown={main.onKeyDown}>
-        <h2 id="gallery-title" className="sr-only">Galería de imágenes del vehículo</h2>
-
+      {/* Nombre con aria-label y no con un encabezado: el primero de la página es el h1 de los datos del coche. */}
+      <section className="mb-8" aria-roledescription="galería" aria-label="Galería de imágenes del vehículo">
         <CarGalleryMain
           images={images}
           altPrefix={altPrefix}
@@ -60,7 +67,9 @@ export default function CarGallery({ images, altPrefix = "Imagen del vehículo" 
           onSettled={main.settle}
           onPrevious={main.previous}
           onNext={main.next}
+          onKeyDown={main.onKeyDown}
           onOpen={openLightbox}
+          expandRef={expandRef}
         />
 
         {total > 1 && <CarGalleryThumbnails images={images} activeIndex={main.slide.index} onSelect={main.select} />}
@@ -68,7 +77,7 @@ export default function CarGallery({ images, altPrefix = "Imagen del vehículo" 
         <p role="status" className="sr-only">
           {main.slide.direction !== 0 && `Imagen ${main.slide.index + 1} de ${total}`}
         </p>
-      </div>
+      </section>
 
       <CarGalleryLightbox
         ref={dialogRef}
