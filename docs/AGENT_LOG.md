@@ -500,4 +500,4 @@ Una entrada por tarea `T-NN` (formato en `CLAUDE.md`).
 - Vuelta 1 · Develop: menú de escritorio desde `lg`, título `h1`, barra de «cargando», enlaces en el pie sin JS; paginación fuera del skeleton, reserva negrita de la fuente (CLS 0,0156 → 0,0002), `aria-busy` y contraste forzado; un solo banner; cuadrícula de portada como lista; ficha sin scroll a 320 px; y recuperación del catálogo sin red interceptando la navegación · Testing: FAIL (D-33, D-21, D-22: la recuperación deja el listado bloqueado tras un enlace `#` o si se hace otra cosa mientras comprueba el servidor)
 - Decisión del Orquestador: retirar la intercepción (dependía de interioridades de Next) y aceptar la página de error del navegador
 - Vuelta 2 · Develop: `CatalogResults` reinicia su espera al cambiar de búsqueda o de vista y al salir de la página; foco conservado al paginar · Testing: PASS
-- Commit: pendiente
+- Commit: 1d05b4a
